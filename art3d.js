@@ -125,7 +125,7 @@ export async function mount(stage, works, ui, setsIn) {
   let pending = works.length;
   works.forEach(w => {
     w.tex = loader.load(w.src, () => { pending--; }, undefined, () => { pending--; });
-    w.tex.colorSpace = THREE.SRGBColorSpace; w.tex.anisotropy = maxAniso;
+    w.tex.colorSpace = THREE.SRGBColorSpace; w.tex.anisotropy = maxAniso; w.alpha = /\.(webp|png)(\?|$)/i.test(w.src);
     w.label = labelTexture(w);
   });
   const sizeOf = (w, maxH) => { const ratio = w.aspect || 1.3; let h = maxH, wd = h * ratio; if (wd > MAX_W) { wd = MAX_W; h = wd / ratio; } return [wd, h]; };
@@ -165,13 +165,15 @@ export async function mount(stage, works, ui, setsIn) {
     s.art.visible = s.label.visible = !!w; if (s.div) s.div.visible = isDiv;
     if (isDiv) {
       s.divMat.map = divTex[e.div]; s.divMat.needsUpdate = true;
+      s.shadow.visible = true;
       s.shadow.scale.set(DIV_W * 1.08, DIV_H * 1.05, 1); s.shadow.position.set(.07, DIV_Y - .08, .02);
       return;
     }
     const [wd, h] = sizeOf(w, maxH);
     s.art.scale.set(wd, h, 1); s.art.position.set(0, ART_Y, .03);
     s.shadow.scale.set(wd * 1.14, h * 1.14, 1); s.shadow.position.set(.06, ART_Y - .08, .02);
-    s.artMat.map = w.tex; s.artMat.needsUpdate = true;
+    s.artMat.map = w.tex; s.artMat.transparent = s.inner || !!w.alpha; s.artMat.needsUpdate = true;
+    s.shadow.visible = !w.alpha;
     s.labMat.map = w.label; s.labMat.needsUpdate = true;
     s.label.position.set(-wd / 2 + .475, ART_Y - h / 2 - .2, .03);
     s.art.userData.work = w;
