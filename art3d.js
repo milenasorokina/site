@@ -10,6 +10,7 @@ const DIR = -1;                            // walk round the ring this way (forw
 const ART_Y = 1.6, ART_H = 1.45, IN_H = 1.3, MAX_W = 2.15;
 const C = { bg: '#11151f', floor: '#2a2a2e', outer: '#e9e7e1', inner: '#e2e0da' };
 const SET = { kicker: 'You are walking through', title: 'Psychological Disorders', sub: 'IB Visual Arts exhibition' };
+const DIV_W = 1.5, DIV_H = 2.37, DIV_Y = 1.64;   // the title wall at the start of each set
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mod = (n, m) => ((n % m) + m) % m;
 
@@ -46,9 +47,36 @@ function labelTexture(w) {
   return canvasTex(c);
 }
 
-export async function mount(stage, works, ui) {
+// the dark title wall that opens a set: its number, name, what it is and its years
+function dividerTexture(S, i, total) {
+  const W = 760, H = Math.round(W * DIV_H / DIV_W), c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), pad = 64;
+  g.fillStyle = '#1b1a17'; g.fillRect(0, 0, W, H);
+  const two = n => String(n).padStart(2, '0');
+  const spaced = (t, x, y, sp) => { for (const ch of t) { g.fillText(ch, x, y); x += g.measureText(ch).width + sp; } };
+  g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '700 26px "Schibsted Grotesk", sans-serif';
+  spaced('SET ' + two(i + 1) + '  /  ' + two(total), pad, pad + 26, 5);
+  g.fillStyle = '#ff91af'; g.fillRect(pad, pad + 66, 74, 7);
+  // the name, wrapped to the width of the wall
+  let size = 124; const words = S.title.toUpperCase().split(' '); let lines;
+  for (;;) {
+    g.font = '800 ' + size + 'px "Big Shoulders Display", sans-serif'; lines = [''];
+    for (const w of words) { const t = (lines[lines.length - 1] + ' ' + w).trim(); if (g.measureText(t).width > W - 2 * pad && lines[lines.length - 1]) lines.push(w); else lines[lines.length - 1] = t; }
+    if (lines.every(l => g.measureText(l).width <= W - 2 * pad) || size < 70) break; size -= 6;
+  }
+  g.fillStyle = '#ffffff'; let y = pad + 120 + size * .82;
+  lines.forEach(l => { g.fillText(l, pad - 4, y); y += size * .92; });
+  g.fillStyle = 'rgba(255,255,255,.72)'; g.font = '400 30px "Schibsted Grotesk", sans-serif';
+  y += 34; (S.sub ? [S.sub] : []).forEach(l => { g.fillText(l, pad, y); y += 42; });
+  g.fillStyle = 'rgba(255,255,255,.5)'; g.font = '700 24px "Schibsted Grotesk", sans-serif';
+  const n = S.works.length; spaced((n + (n === 1 ? ' WORK' : ' WORKS')), pad, H - pad, 4);
+  if (S.years) { g.textAlign = 'right'; g.fillText(S.years, W - pad, H - pad); g.textAlign = 'left'; }
+  return canvasTex(c);
+}
+
+export async function mount(stage, works, ui, setsIn) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  try { await document.fonts.load('700 40px "Schibsted Grotesk"') } catch (e) {}
+  try { await Promise.all([document.fonts.load('700 40px "Schibsted Grotesk"'), document.fonts.load('800 100px "Big Shoulders Display"')]) } catch (e) {}
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
@@ -78,13 +106,20 @@ export async function mount(stage, works, ui) {
   const shadowMat = basic({ map: shadowTex, transparent: true, opacity: SHADOW, depthWrite: false });
   const innerShadowMat = basic({ map: shadowTex, transparent: true, opacity: SHADOW, depthWrite: false });
 
-  // which piece hangs where: most on the outer wall, a few on the inner wall, repeating forever
-  const OUTER = works.slice(0, Math.min(9, works.length)), INNER = works.slice(OUTER.length);
-  const P = OUTER.length;
-  const innerAt = k => { const m = mod(k, P); return m % 2 === 0 && m / 2 < INNER.length ? INNER[m / 2] : null; };
-  const workAt = (k, inner) => inner ? innerAt(k) : OUTER[mod(k, P)];
-  const years = works.map(w => +w.year).filter(Boolean);
-  const yearText = years.length ? (Math.min(...years) === Math.max(...years) ? '' + years[0] : Math.min(...years) + '–' + Math.max(...years)) : '';
+  // which piece hangs where. One lap of the corridor: each set opens with a dark title wall,
+  // then its pieces, most on the outer wall and every third on the inner wall; the lap repeats forever
+  const yearsOf = ws => { const y = ws.map(w => +w.year).filter(Boolean); if (!y.length) return ''; const a = Math.min(...y), b = Math.max(...y); return a === b ? '' + a : a + '–' + b; };
+  const sets = (setsIn && setsIn.length ? setsIn : [SET]).map((S, i) => ({ ...S, works: works.filter(w => (w.set || 0) === i) })).filter(S => S.works.length);
+  const outerSeq = [], innerSeq = [], slotSet = [];
+  sets.forEach((S, si) => {
+    S.years = yearsOf(S.works);
+    const nIn = Math.floor(S.works.length / 3), outs = S.works.slice(0, S.works.length - nIn), ins = S.works.slice(S.works.length - nIn);
+    if (sets.length > 1) { outerSeq.push({ div: si }); innerSeq.push(null); slotSet.push(si); }
+    outs.forEach((w, j) => { outerSeq.push({ work: w }); innerSeq.push(j % 2 === 0 && j / 2 < ins.length ? ins[j / 2] : null); slotSet.push(si); });
+  });
+  const P = outerSeq.length;
+  const workAt = (k, inner) => inner ? innerSeq[mod(k, P)] : (outerSeq[mod(k, P)].work || null);
+  const divTex = sets.map((S, i) => dividerTexture(S, i, sets.length));
 
   const loader = new THREE.TextureLoader(), maxAniso = renderer.capabilities.getMaxAnisotropy();
   let pending = works.length;
@@ -110,18 +145,29 @@ export async function mount(stage, works, ui) {
     const labMat = basic({ transparent: true, depthWrite: false });
     const label = new THREE.Mesh(new THREE.PlaneGeometry(.95, .95 * 132 / 640), labMat);
     label.renderOrder = 3; g.add(label);
+    let div = null, divMat = null;
     if (!isInner) {
       const pool = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2), poolMat);
       pool.rotation.x = -Math.PI / 2; pool.position.set(0, .02, 1.1); g.add(pool);
+      divMat = basic({ color: 0xffffff });
+      div = new THREE.Mesh(new THREE.PlaneGeometry(DIV_W, DIV_H), divMat);
+      div.position.set(0, DIV_Y, .03); div.renderOrder = 3; div.visible = false; g.add(div);
     }
     scene.add(g);
-    return { g, art, artMat, label, labMat, shadow, work: undefined, inner: isInner };
+    return { g, art, artMat, label, labMat, shadow, div, divMat, work: undefined, key: undefined, inner: isInner };
   }
   function hang(s, k, maxH) {
-    const w = workAt(k, s.inner);
-    s.g.visible = !!w; s.art.userData.k = k; s.art.userData.inner = s.inner;
-    if (s.work === w || !w) { s.work = w; return; }
-    s.work = w;
+    const e = s.inner ? innerSeq[mod(k, P)] : outerSeq[mod(k, P)];
+    const w = s.inner ? e : e.work || null, isDiv = !s.inner && e.div !== undefined;
+    s.g.visible = !!(w || isDiv); s.art.userData.k = k; s.art.userData.inner = s.inner;
+    if (s.key === e || !e) return;
+    s.key = e; s.work = w;
+    s.art.visible = s.label.visible = !!w; if (s.div) s.div.visible = isDiv;
+    if (isDiv) {
+      s.divMat.map = divTex[e.div]; s.divMat.needsUpdate = true;
+      s.shadow.scale.set(DIV_W * 1.08, DIV_H * 1.05, 1); s.shadow.position.set(.07, DIV_Y - .08, .02);
+      return;
+    }
     const [wd, h] = sizeOf(w, maxH);
     s.art.scale.set(wd, h, 1); s.art.position.set(0, ART_Y, .03);
     s.shadow.scale.set(wd * 1.14, h * 1.14, 1); s.shadow.position.set(.06, ART_Y - .08, .02);
@@ -142,13 +188,14 @@ export async function mount(stage, works, ui) {
   const camPos = new THREE.Vector3(), camTgt = new THREE.Vector3(), wantPos = new THREE.Vector3(), wantTgt = new THREE.Vector3();
   let first = true;
 
-  // caption and hints in the page: the name of the set, hidden while looking closer
+  // caption and hints in the page: the name of the set you are in, hidden while looking closer
   let shownKey = '';
   function caption() {
-    const key = focus ? 'f' : 'w';
+    const S = sets[slotSet[mod(Math.round((st.at + .3) / SLOT), P)]] || sets[0];
+    const key = focus ? 'f' : 'w' + sets.indexOf(S);
     if (key === shownKey) return; shownKey = key;
     if (focus) { ui.caption(null); ui.hint(['Arrows move along the wall', 'Click the painting to open it', 'Esc or click away to step back']); return; }
-    ui.caption(SET.kicker, SET.title, [SET.sub, yearText].filter(Boolean).join(' · '));
+    ui.caption(S.kicker || SET.kicker, S.title, [S.sub, S.years].filter(Boolean).join(' · '));
     ui.hint(['Scroll or drag to walk round', 'Click a painting to look closer']);
   }
   function setFocus(f) {
@@ -174,7 +221,7 @@ export async function mount(stage, works, ui) {
   // input
   const el = renderer.domElement, ray = new THREE.Raycaster();
   el.style.cursor = 'grab'; el.style.touchAction = 'none';
-  const arts = () => outerSlots.concat(innerSlots).filter(s => s.g.visible).map(s => s.art);
+  const arts = () => outerSlots.concat(innerSlots).filter(s => s.g.visible && s.art.visible && s.work).map(s => s.art);
   function pick(e) {
     const r = el.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), camera);
@@ -328,7 +375,7 @@ export async function mount(stage, works, ui) {
       alive = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
       removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', kick);
       scene.traverse(o => { if (o.geometry) o.geometry.dispose(); [].concat(o.material || []).forEach(m => m.dispose()); });
-      works.forEach(w => { w.tex && w.tex.dispose(); w.label && w.label.dispose(); });
+      works.forEach(w => { w.tex && w.tex.dispose(); w.label && w.label.dispose(); }); divTex.forEach(t => t.dispose());
       lampTex.dispose(); poolTex.dispose(); shadowTex.dispose();
       renderer.dispose(); renderer.domElement.remove();
     }
