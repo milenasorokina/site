@@ -138,7 +138,7 @@ export async function mount(stage, works, ui) {
   }
   function focusPose(i, outPos, outTgt) {
     const it = groups[i], d = Math.max(it.h * 1.35, it.w * 1.05 / camera.aspect * 1.35) + .9;
-    outPos.set(Math.cos(it.a) * (R - d), HANG, Math.sin(it.a) * (R - d));
+    outPos.set(Math.cos(it.a) * (R - .3 - d), HANG, Math.sin(it.a) * (R - .3 - d));
     outTgt.set(Math.cos(it.a) * R, HANG - .05, Math.sin(it.a) * R);
   }
   const nearest = () => { const ta = theta + LOOK_AHEAD; return ((Math.round(ta / step) % items.length) + items.length) % items.length; };
