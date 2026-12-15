@@ -322,7 +322,9 @@ export async function mount(room, games, ui) {
   function placeFrame() {
     if (!frame || !stage._z) return;
     const { z, left, top, w, h } = stage._z, inset = s * z * .5;
-    Object.assign(frame.style, { left: left + inset + 'px', top: top + inset + 'px', width: w - 2 * inset + 'px', height: h - 2 * inset + 'px' });
+    // the game's own embed is made for 621 x 513, so it is kept at that size and scaled to fill the screen: no scroll bar
+    const fw = w - 2 * inset, fh = h - 2 * inset, k = Math.min(fw / 621, fh / 513);
+    Object.assign(frame.style, { left: left + inset + (fw - 621 * k) / 2 + 'px', top: top + inset + (fh - 513 * k) / 2 + 'px', width: '621px', height: '513px', transformOrigin: '0 0', transform: `scale(${k})` });
     ctl.style.top = top + h + s * z * 4 + 'px';
   }
 
@@ -341,7 +343,7 @@ export async function mount(room, games, ui) {
       if (st !== 'zoom') return;
       st = 'play';
       const gm = tapes[fly].gm;
-      frame = document.createElement('iframe'); frame.className = 'tvf'; frame.title = gm.title; frame.allowFullscreen = true;
+      frame = document.createElement('iframe'); frame.className = 'tvf'; frame.setAttribute('scrolling', 'no'); frame.title = gm.title; frame.allowFullscreen = true;
       frame.setAttribute('allow', 'autoplay; fullscreen; gamepad');
       frame.src = 'https://www.lexaloffle.com/bbs/widget.php?pid=' + gm.cart;
       frame.addEventListener('load', () => { if (frame) frame.focus(); });
