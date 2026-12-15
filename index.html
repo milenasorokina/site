@@ -227,6 +227,8 @@ footer p{margin:0 0 10px}footer .also a{color:#d6d0c8}footer .row{display:flex;f
 }
 @media(max-width:600px){.door b{font-size:21px}.door span{display:none}.row{grid-template-columns:minmax(0,1fr)}.list li{grid-template-columns:48px minmax(0,1fr)}.list .lg{width:48px;height:48px}.list em{grid-column:2}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#intro .ask::after{animation:none}.bar,.btn{transition:none}}
+
+.dd{position:relative;display:inline-flex;align-items:center;gap:1px}.ddb{-webkit-appearance:none;appearance:none;border:0;background:none;color:var(--mute);padding:8px 3px;margin:0;cursor:pointer;display:inline-grid;place-items:center;font:inherit}.ddb:hover{color:var(--ink)}.ddb svg{transition:transform .2s}.dd.open .ddb svg{transform:rotate(180deg)}.ddm{position:absolute;top:100%;left:-14px;z-index:40;display:none;flex-direction:column;min-width:150px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 34px rgba(20,18,14,.13)}.ddm::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}.ddm a{display:block!important;padding:8px 12px!important;border-radius:6px;white-space:nowrap;color:var(--mute)!important}.ddm a:hover{background:#f3f1ec;color:var(--ink)!important}@media(hover:hover){.dd:hover .ddm{display:flex}.dd:hover .ddb svg{transform:rotate(180deg)}}.dd.open .ddm{display:flex}.links .dd .ddb{padding:10px 3px}
 </style>
 </head>
 <body class="lock">
@@ -294,12 +296,12 @@ footer p{margin:0 0 10px}footer .also a{color:#d6d0c8}footer .row{display:flex;f
 
 <nav class="bar" id="bar" aria-label="Sections"><div class="wrap">
   <a class="logo" href="#top">Milena Sorokina</a>
-  <ul class="links"><li><a href="#about">About</a></li><li><a href="#cell">Forensic</a></li><li><a href="#ward">Clinical</a></li><li><a href="#capsule">Space</a></li><li><a href="art.html">Art</a></li><li><a href="games.html">Games</a></li><li><a href="papers.html">Papers</a></li><li><a href="https://milenasorokina.substack.com">Newsletter</a></li><li><a href="#contact">Contact</a></li></ul>
+  <ul class="links"><li class="dd"><a href="#about">About</a><button type="button" class="ddb" aria-expanded="false" aria-label="Show Forensic, Clinical and Space"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="ddm"><a href="#cell">Forensic</a><a href="#ward">Clinical</a><a href="#capsule">Space</a></span></li><li><a href="art.html">Art</a></li><li><a href="games.html">Games</a></li><li><a href="papers.html">Papers</a></li><li><a href="https://milenasorokina.substack.com">Newsletter</a></li><li><a href="#contact">Contact</a></li></ul>
 </div></nav>
 
 <main id="top">
 <header class="hero" id="hero"><div class="wrap">
-  <ul class="links" aria-label="Sections"><li><a href="#about">About</a></li><li><a href="#cell">Forensic</a></li><li><a href="#ward">Clinical</a></li><li><a href="#capsule">Space</a></li><li><a href="art.html">Art</a></li><li><a href="games.html">Games</a></li><li><a href="papers.html">Papers</a></li><li><a href="https://milenasorokina.substack.com">Newsletter</a></li><li><a href="#contact">Contact</a></li></ul>
+  <ul class="links" aria-label="Sections"><li class="dd"><a href="#about">About</a><button type="button" class="ddb" aria-expanded="false" aria-label="Show Forensic, Clinical and Space"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="ddm"><a href="#cell">Forensic</a><a href="#ward">Clinical</a><a href="#capsule">Space</a></span></li><li><a href="art.html">Art</a></li><li><a href="games.html">Games</a></li><li><a href="papers.html">Papers</a></li><li><a href="https://milenasorokina.substack.com">Newsletter</a></li><li><a href="#contact">Contact</a></li></ul>
   <div class="top">
     <h1>Milena August Sorokina</h1>
     <div><p class="say">I study what isolation does to people in prison, in hospital and in space.</p>
@@ -477,5 +479,6 @@ addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(p
 paint();
 }
 </script>
+<script>{const dds=document.querySelectorAll(".dd"),shut=()=>dds.forEach(d=>{d.classList.remove("open");d.querySelector(".ddb").setAttribute("aria-expanded","false")});dds.forEach(d=>{const b=d.querySelector(".ddb"),m=d.querySelector(".ddm");b.addEventListener("click",e=>{e.stopPropagation();const o=!d.classList.contains("open");shut();if(!o)return;d.classList.add("open");b.setAttribute("aria-expanded","true");if(getComputedStyle(m).position==="fixed"){const r=d.getBoundingClientRect();m.style.top=r.bottom+"px";m.style.left=Math.max(8,Math.min(r.left-14,innerWidth-m.offsetWidth-8))+"px"}});m.addEventListener("click",shut)});document.addEventListener("click",e=>{if(!e.target.closest(".dd"))shut()});addEventListener("keydown",e=>{if(e.key==="Escape")shut()});addEventListener("scroll",e=>{if(!(e.target.closest&&e.target.closest(".ddm")))shut()},true)}</script>
 </body>
 </html>
