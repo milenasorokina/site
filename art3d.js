@@ -13,13 +13,13 @@ const mod = (n, m) => ((n % m) + m) % m;
 
 function canvasTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 
-// soft arch of warm light behind each piece
+// a pale lit arch (alcove) behind each piece, with a faint warm glow
 function lampTexture() {
   const W = 256, H = 320, c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
-  g.filter = 'blur(24px)';
-  g.fillStyle = '#ffe7c2';
-  g.beginPath(); g.moveTo(52, H - 36); g.lineTo(52, 128); g.arc(W / 2, 128, W / 2 - 52, Math.PI, 0); g.lineTo(W - 52, H - 36); g.closePath(); g.fill();
+  const arch = (pad, bottom) => { g.beginPath(); g.moveTo(pad, H - bottom); g.lineTo(pad, 128); g.arc(W / 2, 128, W / 2 - pad, Math.PI, 0); g.lineTo(W - pad, H - bottom); g.closePath(); g.fill(); };
+  g.filter = 'blur(18px)'; g.fillStyle = 'rgba(255,226,180,.55)'; arch(40, 20);
+  g.filter = 'blur(3px)'; g.fillStyle = '#ffffff'; arch(58, 34);
   return canvasTex(c);
 }
 // pool of light on the floor in front of each piece
@@ -72,9 +72,9 @@ export async function mount(stage, works, ui) {
   skirt.position.y = .05; scene.add(skirt);
 
   const lampTex = lampTexture(), poolTex = poolTexture(), shadowTex = shadowTexture();
-  const LAMP = .55, SHADOW = .4;
-  const lampMat = basic({ map: lampTex, transparent: true, opacity: LAMP, depthWrite: false });
-  const innerLampMat = basic({ map: lampTex, transparent: true, opacity: LAMP, depthWrite: false });
+  const LAMP = .9, SHADOW = .4;
+  const lampMat = basic({ map: lampTex, transparent: true, opacity: LAMP, depthWrite: false, fog: false });
+  const innerLampMat = basic({ map: lampTex, transparent: true, opacity: LAMP, depthWrite: false, fog: false });
   const poolMat = basic({ map: poolTex, transparent: true, opacity: .5, depthWrite: false });
   const shadowMat = basic({ map: shadowTex, transparent: true, opacity: SHADOW, depthWrite: false });
   const innerShadowMat = basic({ map: shadowTex, transparent: true, opacity: SHADOW, depthWrite: false });
