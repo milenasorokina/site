@@ -128,7 +128,13 @@ export async function mount(stage, works, ui) {
   let settled = false, introStart = performance.now(), introDur = reduce ? 600 : 3200;
   const camPos = new THREE.Vector3(), camTgt = new THREE.Vector3();
   const goalPos = new THREE.Vector3(), goalTgt = new THREE.Vector3();
-  const startPos = new THREE.Vector3(0, 15, .3), startTgt = new THREE.Vector3(0, 0, 0);
+  const startPos = new THREE.Vector3(), startTgt = new THREE.Vector3();
+  function setStart() {
+    // high above the open roof, on the far side, looking across at the wall we will walk up to
+    const ta = thetaGoal + LOOK_AHEAD;
+    startPos.set(Math.cos(ta + Math.PI) * R * .35, 11, Math.sin(ta + Math.PI) * R * .35);
+    startTgt.set(Math.cos(ta) * R * .7, 0, Math.sin(ta) * R * .7);
+  }
   let rc = R * .42;
 
   function walkPose(th, outPos, outTgt) {
@@ -270,14 +276,14 @@ export async function mount(stage, works, ui) {
     caption();
     raf = requestAnimationFrame(frame);
   }
-  walkPose(theta, camPos, camTgt);
+  setStart();
   camPos.copy(startPos); camTgt.copy(startTgt);
   raf = requestAnimationFrame(frame);
   ui.ready();
 
   return {
     go, stepBack,
-    replay() { introStart = performance.now(); settled = false; mode = 'walk'; focus = -1; ui.focus(false); shown = -2; },
+    replay() { introStart = performance.now(); settled = false; setStart(); mode = 'walk'; focus = -1; ui.focus(false); shown = -2; },
     destroy() {
       alive = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
       removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', onVis);
