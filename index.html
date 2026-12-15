@@ -10,8 +10,8 @@
 <meta name="author" content="Milena August Sorokina (Милена Сорокина)">
 <meta property="og:description" content="Milena Sorokina is a Psychology (Honors) student at the University of Michigan who researches isolation and forensic psychology, from criminal profiling to life in prisons, hospitals and space.">
 <meta property="og:image" content="https://milenasorokina.com/img/milena-sorokina.jpg"><meta property="og:image:alt" content="Portrait of Milena Sorokina"><meta property="og:type" content="profile"><meta property="og:url" content="https://milenasorokina.com/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://milenasorokina.com/img/milena-sorokina.jpg">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="48x48" href="/icon-48.png"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="icon-48.png"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="canonical" href="https://milenasorokina.com/">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -436,6 +436,9 @@ function open(){if(opening||!intro.isConnected)return;opening=true;peek.style.op
   const step=now=>{const k=Math.min(1,(now-t0)/D);intro.style.setProperty('--r',(26+ease(k)*max)+'px');ask.style.opacity=1-k*2;if(k<1)requestAnimationFrame(step);else done()};
   requestAnimationFrame(step)}
 if(skipIntro){done()}else{
+  // the intro plays again, so the page starts from the top, not where it was left
+  try{history.scrollRestoration='manual'}catch(e){}
+  scrollTo(0,0);addEventListener('load',()=>{if(intro.isConnected)scrollTo(0,0)},{once:true});
   const q=document.getElementById('q');let i=0;
   const type=()=>{q.textContent=Q.slice(0,++i);if(i<Q.length)setTimeout(type,reduce?0:(Q[i-1]===','?260:42));else intro.classList.add('ready')};
   setTimeout(type,reduce?0:700);
