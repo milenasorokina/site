@@ -1,293 +1,309 @@
-// 3D gallery room for the Art page. Loaded only when the 3D view is opened.
+// 3D gallery for the Art page: a ring-shaped corridor you walk round.
+// Loaded only when the 3D view is opened.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
-const R = 11;            // wall radius
-const WALL_H = 5.3;      // wall height
-const EYE = 2.55;        // camera height when walking
-const HANG = 2.85;       // centre height of the paintings
-const LOOK_AHEAD = 0.8;  // radians between the camera and the wall point it looks at
-const PAPER = '#f1f0ec';
+const OUT = 12, IN = 7.4, WALL_H = 3.6;   // outer wall, inner wall, wall height
+const WALK = 9.7, EYE = 1.55;              // the path you walk along
+const SLOT = 2.5 / 12;                     // angle between two pieces on the outer wall
+const AHEAD = .32;                         // how far along the corridor you look
+const ART_Y = 1.6, ART_H = 1.45, IN_H = 1.3, MAX_W = 2.15;
+const C = { bg: '#f0efeb', floor: '#d3d1cb', outer: '#fbfaf7', inner: '#f4f3ef' };
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const mod = (n, m) => ((n % m) + m) % m;
 
-const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-const easeOutBack = t => { const c = 1.4; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+function canvasTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 
-function radial(size, stops) {
-  const c = document.createElement('canvas'); c.width = c.height = size;
-  const g = c.getContext('2d'), gr = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  stops.forEach(([o, col]) => gr.addColorStop(o, col));
-  g.fillStyle = gr; g.fillRect(0, 0, size, size);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-}
-
-function wrapLines(g, text, maxW) {
-  const words = text.split(' '), lines = []; let line = '';
-  for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { lines.push(line); line = w } else line = t }
-  if (line) lines.push(line); return lines;
-}
-
-function labelTexture(work) {
-  const W = 640, H = 230, c = document.createElement('canvas'); c.width = W; c.height = H;
+// soft arch of warm light behind each piece
+function lampTexture() {
+  const W = 256, H = 320, c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
-  g.fillStyle = '#fbfaf7'; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#1b1a17'; g.font = '800 64px "Big Shoulders Display", sans-serif'; g.fillText(work.title.toUpperCase(), 28, 78);
-  g.fillStyle = '#1b1a17'; g.font = '700 30px "Schibsted Grotesk", sans-serif'; g.fillText(work.theme, 28, 124);
-  g.fillStyle = '#6b665e'; g.font = '400 25px "Schibsted Grotesk", sans-serif';
-  wrapLines(g, work.detail, W - 56).slice(0, 2).forEach((l, i) => g.fillText(l, 28, 166 + i * 32));
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  g.filter = 'blur(24px)';
+  g.fillStyle = '#ffe7c2';
+  g.beginPath(); g.moveTo(52, H - 36); g.lineTo(52, 128); g.arc(W / 2, 128, W / 2 - 52, Math.PI, 0); g.lineTo(W - 52, H - 36); g.closePath(); g.fill();
+  return canvasTex(c);
 }
-
-function titleCardTexture(count) {
-  const W = 900, H = 1100, c = document.createElement('canvas'); c.width = W; c.height = H;
+// pool of light on the floor in front of each piece
+function poolTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,236,204,1)'); gr.addColorStop(1, 'rgba(255,236,204,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return canvasTex(c);
+}
+// faint shadow the piece casts on the wall
+function shadowTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'); g.filter = 'blur(9px)'; g.fillStyle = 'rgba(40,34,26,.6)'; g.fillRect(22, 24, 84, 86); return canvasTex(c);
+}
+// the small caption under each piece: text only, straight on the wall
+function labelTexture(w) {
+  const W = 640, H = 132, c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
-  g.fillStyle = '#f4f2ed'; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#1b1a17'; g.font = '800 260px "Big Shoulders Display", sans-serif'; g.fillText('ART', 70, 330);
-  g.font = '800 78px "Big Shoulders Display", sans-serif';
-  ['THE INSIDE OF', 'A CONDITION'].forEach((l, i) => g.fillText(l, 74, 470 + i * 84));
-  g.fillStyle = '#55524c'; g.font = '400 40px "Schibsted Grotesk", sans-serif';
-  ['A series for my IB Visual Arts', 'exhibition, 2023 – 2025.', 'Each piece looks at one', 'psychological condition.'].forEach((l, i) => g.fillText(l, 76, 690 + i * 56));
-  g.fillStyle = '#ff91af'; g.fillRect(76, 960, 90, 10);
-  g.fillStyle = '#1b1a17'; g.font = '700 38px "Schibsted Grotesk", sans-serif'; g.fillText(count + ' WORKS', 76, 1040);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  g.fillStyle = '#1b1a17'; g.font = '700 40px "Schibsted Grotesk", sans-serif'; g.fillText(w.title, 2, 44);
+  g.fillStyle = '#7b766d'; g.font = '400 31px "Schibsted Grotesk", sans-serif';
+  g.fillText([w.theme, w.year].filter(Boolean).join(', '), 2, 98);
+  return canvasTex(c);
 }
 
 export async function mount(stage, works, ui) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  try { await Promise.all([document.fonts.load('800 60px "Big Shoulders Display"'), document.fonts.load('700 30px "Schibsted Grotesk"')]) } catch (e) {}
+  try { await document.fonts.load('700 40px "Schibsted Grotesk"') } catch (e) {}
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.domElement.setAttribute('aria-hidden', 'true');
   stage.prepend(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(PAPER);
-  scene.fog = new THREE.Fog(PAPER, 14, 30);
-  const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 80);
+  scene.background = new THREE.Color(C.bg);
+  scene.fog = new THREE.Fog(C.bg, 8, 24);
+  const camera = new THREE.PerspectiveCamera(62, 1, .1, 60);
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d3c8, 2.1));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.1); sun.position.set(4, 12, 3); scene.add(sun);
-
-  // room
-  const wall = new THREE.Mesh(new THREE.CylinderGeometry(R, R, WALL_H, 128, 1, true),
-    new THREE.MeshBasicMaterial({ color: 0xeeede8, side: THREE.BackSide }));
-  wall.position.y = WALL_H / 2; scene.add(wall);
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(R, 128), new THREE.MeshBasicMaterial({ color: 0xffffff, map: radial(1024, [[0, '#d6d2ca'], [.7, '#dcd8d0'], [.97, '#e6e3dc'], [1, '#cfcbc2']]) }));
+  const basic = o => new THREE.MeshBasicMaterial(o);
+  const floor = new THREE.Mesh(new THREE.RingGeometry(IN - .2, OUT + .2, 160), basic({ color: C.floor }));
   floor.rotation.x = -Math.PI / 2; scene.add(floor);
-  const rug = new THREE.Mesh(new THREE.RingGeometry(R - 1.6, R, 128), new THREE.MeshBasicMaterial({ map: radial(512, [[0, 'rgba(255,255,255,0)'], [.82, 'rgba(255,255,255,0)'], [1, 'rgba(255,255,255,.55)']]), transparent: true, depthWrite: false }));
-  rug.rotation.x = -Math.PI / 2; rug.position.y = .01; scene.add(rug);
-  const skirting = new THREE.Mesh(new THREE.CylinderGeometry(R - .02, R - .02, .16, 128, 1, true), new THREE.MeshBasicMaterial({ color: 0xd8d4cb, side: THREE.BackSide }));
-  skirting.position.y = .08; scene.add(skirting);
+  const outerWall = new THREE.Mesh(new THREE.CylinderGeometry(OUT, OUT, WALL_H, 160, 1, true), basic({ color: C.outer, side: THREE.BackSide }));
+  outerWall.position.y = WALL_H / 2; scene.add(outerWall);
+  const innerMat = basic({ color: C.inner, side: THREE.FrontSide, transparent: true });
+  const innerWall = new THREE.Mesh(new THREE.CylinderGeometry(IN, IN, WALL_H, 120, 1, true), innerMat);
+  innerWall.position.y = WALL_H / 2; scene.add(innerWall);
+  // a slightly darker band where the outer wall meets the floor
+  const skirt = new THREE.Mesh(new THREE.CylinderGeometry(OUT - .01, OUT - .01, .1, 160, 1, true), basic({ color: '#e3e1da', side: THREE.BackSide }));
+  skirt.position.y = .05; scene.add(skirt);
 
-  const glowTex = radial(256, [[0, 'rgba(255,255,255,1)'], [.45, 'rgba(255,255,255,.85)'], [1, 'rgba(255,255,255,0)']]);
-  const shadowTex = radial(256, [[0, 'rgba(40,36,30,.30)'], [.55, 'rgba(40,36,30,.12)'], [1, 'rgba(40,36,30,0)']]);
-  const loader = new THREE.TextureLoader();
-  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  const lampTex = lampTexture(), poolTex = poolTexture(), shadowTex = shadowTexture();
+  const LAMP = .55, SHADOW = .4;
+  const lampMat = basic({ map: lampTex, transparent: true, opacity: LAMP, depthWrite: false });
+  const innerLampMat = basic({ map: lampTex, transparent: true, opacity: LAMP, depthWrite: false });
+  const poolMat = basic({ map: poolTex, transparent: true, opacity: .5, depthWrite: false });
+  const shadowMat = basic({ map: shadowTex, transparent: true, opacity: SHADOW, depthWrite: false });
+  const innerShadowMat = basic({ map: shadowTex, transparent: true, opacity: SHADOW, depthWrite: false });
 
-  const items = [{ card: true }, ...works];
-  const step = Math.PI * 2 / items.length;
-  const pickables = [];
-  const groups = [];
+  // which piece hangs where: most on the outer wall, a few on the inner wall, repeating forever
+  const OUTER = works.slice(0, Math.min(9, works.length)), INNER = works.slice(OUTER.length);
+  const P = OUTER.length;
+  const innerAt = k => { const m = mod(k, P); return m % 2 === 0 && m / 2 < INNER.length ? INNER[m / 2] : null; };
 
-  items.forEach((it, i) => {
-    const a = i * step;
-    const g = new THREE.Group();
-    g.position.set(Math.cos(a) * (R - .3), HANG, Math.sin(a) * (R - .3));
-    g.lookAt(0, HANG, 0);
-    const holder = new THREE.Group(); g.add(holder);
-    let w, h;
-    if (it.card) { h = 2.9; w = h * 900 / 1100; }
-    else { h = 2.3; w = h * (it.aspect || 1.3); if (w > 3.1) { w = 3.1; h = w / it.aspect } }
-
-    const glow = new THREE.Mesh(new THREE.PlaneGeometry(w + 1.7, h + 2.1), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, opacity: .95 }));
-    glow.position.z = .01; holder.add(glow);
-    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(w + .5, h + .5), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
-    shadow.position.set(.08, -.12, .02); holder.add(shadow);
-
-    const front = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 1 });
-    const side = new THREE.MeshLambertMaterial({ color: 0x2a2723, transparent: true });
-    const art = new THREE.Mesh(new THREE.BoxGeometry(w, h, .05), [side, side, side, side, front, side]);
-    art.position.z = .06; holder.add(art);
-    if (it.card) { front.map = titleCardTexture(works.length); front.needsUpdate = true; }
-    else {
-      front.color.set(0xe9e6df);
-      loader.load(it.src, tex => { tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAniso; front.map = tex; front.color.set(0xffffff); front.needsUpdate = true; });
-      art.userData.index = i;
-      pickables.push(art);
-      const lab = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.35 * 230 / 640), new THREE.MeshBasicMaterial({ map: labelTexture(it), transparent: true }));
-      lab.position.set(-w / 2 + .675, -h / 2 - .45, .04); holder.add(lab);
-    }
-    groups.push({ g, holder, w, h, a, mats: holder.children.map(m => m.material).flat() });
-    scene.add(g);
+  const loader = new THREE.TextureLoader(), maxAniso = renderer.capabilities.getMaxAnisotropy();
+  let pending = works.length;
+  works.forEach(w => {
+    w.tex = loader.load(w.src, () => { pending--; }, undefined, () => { pending--; });
+    w.tex.colorSpace = THREE.SRGBColorSpace; w.tex.anisotropy = maxAniso;
+    w.label = labelTexture(w);
   });
 
-  // state
-  let theta = -LOOK_AHEAD, thetaGoal = theta, mode = 'walk', focus = -1, lastInput = performance.now();
-  let settled = false, introStart = performance.now(), introDur = reduce ? 600 : 3200;
-  const camPos = new THREE.Vector3(), camTgt = new THREE.Vector3();
-  const goalPos = new THREE.Vector3(), goalTgt = new THREE.Vector3();
-  const startPos = new THREE.Vector3(), startTgt = new THREE.Vector3();
-  function setStart() {
-    // high above the open roof, on the far side, looking across at the wall we will walk up to
-    const ta = thetaGoal + LOOK_AHEAD;
-    startPos.set(Math.cos(ta + Math.PI) * R * .35, 11, Math.sin(ta + Math.PI) * R * .35);
-    startTgt.set(Math.cos(ta) * R * .7, 0, Math.sin(ta) * R * .7);
+  function makeSlot(isInner) {
+    const g = new THREE.Group();
+    const lamp = new THREE.Mesh(new THREE.PlaneGeometry(isInner ? 2.3 : 2.5, isInner ? 2.8 : 3), isInner ? innerLampMat : lampMat);
+    lamp.position.set(0, 1.8, .01); lamp.renderOrder = 1; g.add(lamp);
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), isInner ? innerShadowMat : shadowMat);
+    shadow.renderOrder = 2; g.add(shadow);
+    const artMat = basic({ color: 0xffffff, transparent: isInner });
+    const art = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), artMat);
+    art.renderOrder = 3; g.add(art);
+    const labMat = basic({ transparent: true, depthWrite: false });
+    const label = new THREE.Mesh(new THREE.PlaneGeometry(.95, .95 * 132 / 640), labMat);
+    label.renderOrder = 3; g.add(label);
+    if (!isInner) {
+      const pool = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2), poolMat);
+      pool.rotation.x = -Math.PI / 2; pool.position.set(0, .02, 1.1); g.add(pool);
+    }
+    scene.add(g);
+    return { g, art, artMat, label, labMat, shadow, work: undefined };
   }
-  let rc = R * .42;
+  function hang(s, w, maxH) {
+    s.g.visible = !!w;
+    if (s.work === w || !w) { s.work = w; return; }
+    s.work = w;
+    const ratio = w.aspect || 1.3; let h = maxH, wd = h * ratio; if (wd > MAX_W) { wd = MAX_W; h = wd / ratio; }
+    s.art.scale.set(wd, h, 1); s.art.position.set(0, ART_Y, .03);
+    s.shadow.scale.set(wd * 1.14, h * 1.14, 1); s.shadow.position.set(.06, ART_Y - .08, .02);
+    s.artMat.map = w.tex; s.artMat.needsUpdate = true;
+    s.labMat.map = w.label; s.labMat.needsUpdate = true;
+    s.label.position.set(-wd / 2 + .475, ART_Y - h / 2 - .2, .03);
+    s.art.userData.work = w;
+  }
+  const RANGE = [-4, 12];
+  const outerSlots = [], innerSlots = [];
+  for (let i = RANGE[0]; i <= RANGE[1]; i++) { outerSlots.push(makeSlot(false)); innerSlots.push(makeSlot(true)); }
 
-  function walkPose(th, outPos, outTgt) {
-    outPos.set(Math.cos(th) * rc, EYE, Math.sin(th) * rc);
-    const ta = th + LOOK_AHEAD;
-    outTgt.set(Math.cos(ta) * R, HANG - .1, Math.sin(ta) * R);
-  }
-  function focusPose(i, outPos, outTgt) {
-    const it = groups[i], d = Math.max(it.h * 1.35, it.w * 1.05 / camera.aspect * 1.35) + .9;
-    outPos.set(Math.cos(it.a) * (R - .3 - d), HANG, Math.sin(it.a) * (R - .3 - d));
-    outTgt.set(Math.cos(it.a) * R, HANG - .05, Math.sin(it.a) * R);
-  }
-  const nearest = () => { const ta = theta + LOOK_AHEAD; return ((Math.round(ta / step) % items.length) + items.length) % items.length; };
+  // walking state
+  const st = { at: -.3, target: -.3, moved: 0 };
+  let focusObj = null, focusWork = null;
+  const intro = { phase: reduce ? 'done' : 'wait', t0: 0, from: 0, to: 0 };
+  const pointer = new THREE.Vector2();
+  const camPos = new THREE.Vector3(), camTgt = new THREE.Vector3(), wantPos = new THREE.Vector3(), wantTgt = new THREE.Vector3();
+  const dir = new THREE.Vector3();
+  let first = true;
 
-  // UI
-  let shown = -2;
-  function caption() {
-    const i = mode === 'focus' ? focus : nearest();
-    const key = i + mode;
-    if (key === shown) return; shown = key;
-    if (i === 0) ui.caption('You are standing in', 'Art, 2023 – 2025', works.length + ' works · drag to walk round');
-    else { const w = items[i]; ui.caption(mode === 'focus' ? 'You are looking at' : 'You are walking past', w.title, w.theme + ' · ' + w.detail); }
-    ui.hint(mode === 'focus' ? ['Click the painting to open it', 'Esc or click away to step back'] : ['Scroll or drag to walk round', 'Click a painting to look closer']);
+  // caption and hints in the page
+  let shownKey = '';
+  const lookingAt = a => mod(Math.round((a + AHEAD) / SLOT), P);
+  function caption(a) {
+    const key = focusWork ? 'f' + focusWork.title : 'w' + lookingAt(a);
+    if (key === shownKey) return; shownKey = key;
+    if (focusWork) { ui.caption(null); ui.hint(['Click the painting to open it', 'Esc or click away to step back']); return; }
+    const w = OUTER[lookingAt(a)];
+    ui.caption('You are walking past', w.title, w.theme + ' · ' + w.detail);
+    ui.hint(['Scroll or drag to walk round', 'Click a painting to look closer']);
   }
-  function go(dir) {
-    lastInput = performance.now();
-    if (mode === 'focus') { focus = (focus + dir + items.length) % items.length; if (focus === 0) focus = (focus + dir + items.length) % items.length; return; }
-    const cur = Math.round((thetaGoal + LOOK_AHEAD) / step);
-    thetaGoal = (cur + dir) * step - LOOK_AHEAD;
+  function unfocus() { if (focusObj) { focusObj = null; focusWork = null; ui.focus(false); } }
+  function go(d) {
+    st.moved = performance.now(); unfocus();
+    const k = Math.round((st.target + .3) / SLOT) + d;
+    st.target = k * SLOT - .3;
   }
-  function lookAt(i) { mode = 'focus'; focus = i; lastInput = performance.now(); ui.focus(true); }
-  function stepBack() {
-    if (mode !== 'focus') return;
-    const g = groups[focus].a; const base = g - LOOK_AHEAD;
-    theta = thetaGoal = theta + wrap(base - theta);
-    mode = 'walk'; focus = -1; ui.focus(false); lastInput = performance.now();
-  }
+  function stepBack() { if (focusObj) { unfocus(); st.moved = performance.now(); } }
 
   // input
-  const el = renderer.domElement, ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-  let down = null, moved = 0, hoverIdx = -1;
+  const el = renderer.domElement, ray = new THREE.Raycaster();
+  el.style.cursor = 'grab'; el.style.touchAction = 'none';
+  const arts = () => outerSlots.concat(innerSlots).filter(s => s.g.visible).map(s => s.art);
   function pick(e) {
     const r = el.getBoundingClientRect();
-    ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
-    ray.setFromCamera(ndc, camera);
-    const hit = ray.intersectObjects(pickables, false)[0];
-    return hit ? hit.object.userData.index : -1;
+    ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), camera);
+    const hit = ray.intersectObjects(arts(), false)[0];
+    if (!hit) return null;
+    if (hit.object.material.transparent && hit.object.material.opacity < .5) return null;
+    return hit.object;
   }
-  el.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, th: thetaGoal }; moved = 0; el.setPointerCapture(e.pointerId); });
+  let drag = null;
+  el.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, t: st.target, lx: e.clientX, lt: e.timeStamp, v: 0, moved: 0 }; el.setPointerCapture(e.pointerId); });
   el.addEventListener('pointermove', e => {
-    if (down) {
-      const dx = e.clientX - down.x; moved = Math.max(moved, Math.abs(dx) + Math.abs(e.clientY - down.y));
-      if (moved > 6 && mode === 'walk') { thetaGoal = down.th - dx * .0045 * (900 / Math.max(500, el.clientWidth)); lastInput = performance.now(); }
+    const r = el.getBoundingClientRect();
+    if (e.pointerType !== 'touch') pointer.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    if (drag) {
+      const dx = e.clientX - drag.x; drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(e.clientY - drag.y));
+      if (drag.moved > 6 && !focusObj) {
+        st.target = drag.t - dx * .0032; st.moved = performance.now();
+        const dt = Math.max(1, e.timeStamp - drag.lt); drag.v = (e.clientX - drag.lx) / dt; drag.lx = e.clientX; drag.lt = e.timeStamp;
+        el.style.cursor = 'grabbing';
+      }
       ui.pill(null); return;
     }
-    if (e.pointerType === 'touch') return;
-    hoverIdx = introDone() ? pick(e) : -1;
-    el.style.cursor = hoverIdx > 0 ? 'pointer' : (mode === 'focus' ? 'zoom-out' : 'grab');
-    ui.pill(hoverIdx > 0 ? (mode === 'focus' && hoverIdx === focus ? 'Open the painting' : 'Look closer') : null, e);
+    if (e.pointerType === 'touch' || intro.phase !== 'done') return;
+    const o = pick(e);
+    el.style.cursor = o ? 'pointer' : (focusObj ? 'zoom-out' : 'grab');
+    ui.pill(o ? (o === focusObj ? 'Open the painting' : 'Look closer') : null, e);
   });
-  el.addEventListener('pointerleave', () => ui.pill(null));
+  el.addEventListener('pointerleave', () => { ui.pill(null); pointer.set(0, 0); });
   el.addEventListener('pointerup', e => {
-    if (!down) return; const wasDrag = moved > 6; down = null;
-    if (wasDrag || !introDone()) return;
-    const i = pick(e);
-    if (i > 0) { if (mode === 'focus' && i === focus) ui.open(i - 1); else lookAt(i); }
+    if (!drag) return; const d = drag; drag = null; el.style.cursor = 'grab';
+    if (d.moved > 6) { if (!focusObj) st.target -= Math.max(-3, Math.min(3, d.v)) * .45; return; }
+    if (intro.phase !== 'done') return;
+    const o = pick(e);
+    if (o && o === focusObj) ui.open(works.indexOf(focusWork));
+    else if (o) { focusObj = o; focusWork = o.userData.work; ui.focus(true); ui.pill(null); }
     else stepBack();
   });
   el.addEventListener('wheel', e => {
     e.preventDefault();
-    if (mode === 'focus') { if (Math.abs(e.deltaY) > 30) stepBack(); return; }
-    thetaGoal += (e.deltaY + e.deltaX) * .0011; lastInput = performance.now();
+    if (focusObj) { if (Math.abs(e.deltaY) > 20) stepBack(); return; }
+    const d = e.deltaMode === 1 ? (e.deltaY + e.deltaX) * 16 : e.deltaY + e.deltaX;
+    st.target += 9e-4 * Math.max(-120, Math.min(120, d)); st.moved = performance.now();
   }, { passive: false });
   const onKey = e => {
-    if (!stage.isConnected || document.querySelector('dialog[open]') || document.querySelector('.fs.on')) return;
-    const r = stage.getBoundingClientRect(); if (r.bottom < 80 || r.top > innerHeight - 80) return;
-    if (e.key === 'ArrowRight') { go(1); e.preventDefault() }
-    else if (e.key === 'ArrowLeft') { go(-1); e.preventDefault() }
+    if (!stage.isConnected || document.querySelector('dialog[open]')) return;
+    const r = stage.getBoundingClientRect(); if (!r.height || r.bottom < 80 || r.top > innerHeight - 80) return;
+    if (e.key === 'ArrowRight') { go(1); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft') { go(-1); e.preventDefault(); }
     else if (e.key === 'Escape') stepBack();
-    else if (e.key === 'Enter' && mode === 'focus' && document.activeElement === document.body) ui.open(focus - 1);
   };
   addEventListener('keydown', onKey);
 
-  // size
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
     renderer.setSize(w, h, false); camera.aspect = w / h;
-    camera.fov = camera.aspect < .8 ? 68 : camera.aspect < 1.2 ? 58 : 50;
-    rc = camera.aspect < .8 ? R * .2 : R * .42;
-    camera.updateProjectionMatrix();
+    camera.fov = camera.aspect < .8 ? 74 : 62; camera.updateProjectionMatrix();
   }
   const ro = new ResizeObserver(resize); ro.observe(stage); resize();
 
-  // loop
   let visible = true, raf = 0, last = performance.now(), alive = true;
-  const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); } });
-  io.observe(stage);
-  const onVis = () => { if (!document.hidden && visible && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
-  document.addEventListener('visibilitychange', onVis);
-  function introDone() { return performance.now() - introStart > introDur * .8; }
+  const kick = () => { if (alive && visible && !document.hidden && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; kick(); }); io.observe(stage);
+  document.addEventListener('visibilitychange', kick);
 
-  const tmpP = new THREE.Vector3(), tmpT = new THREE.Vector3();
   function frame(now) {
     raf = 0; if (!alive || !visible || document.hidden) return;
-    const dt = Math.min(.05, (now - last) / 1000); last = now;
-    const t = clamp((now - introStart) / introDur, 0, 1);
+    const dt = Math.min(1 / 30, (now - last) / 1000); last = now;
 
-    // gentle idle walk, like strolling round the room
-    if (!reduce && mode === 'walk' && t >= 1 && now - lastInput > 5000) thetaGoal += dt * .035;
-    theta += (thetaGoal - theta) * (1 - Math.exp(-dt * 5));
-
-    if (mode === 'focus') focusPose(focus, goalPos, goalTgt); else walkPose(theta, goalPos, goalTgt);
-
-    if (t < 1) {
-      // entrance: drop in from above the open roof and walk up to the wall
-      const k = ease(t);
-      walkPose(theta, tmpP, tmpT);
-      camPos.lerpVectors(startPos, tmpP, k);
-      camPos.y = startPos.y + (tmpP.y - startPos.y) * (1 - Math.pow(1 - k, 2));
-      camTgt.lerpVectors(startTgt, tmpT, Math.pow(k, .7));
-      groups.forEach((gr, i) => {
-        const d = i / items.length * .38, local = clamp((t - .1 - d) / .45, 0, 1);
-        const s = reduce ? 1 : easeOutBack(local);
-        gr.holder.position.z = (1 - s) * 3.2;
-        gr.holder.scale.setScalar(.55 + .45 * s);
-        gr.holder.rotation.y = (1 - s) * .5;
-        gr.mats.forEach(m => { m.opacity = local * (m.userData.base ?? (m.userData.base = m.opacity)); });
-      });
+    // entrance: start in the middle of the round room, then glide out into the corridor
+    let k = 1;
+    if (intro.phase === 'wait') {
+      if (!intro.t0) { intro.t0 = now; intro.to = st.target; intro.from = intro.to - 5; }
+      st.at = intro.from; k = 0;
+      if (pending <= 0 || now - intro.t0 > 6000) { intro.phase = 'run'; intro.t0 = now; ui.ready(); }
+    } else if (intro.phase === 'run') {
+      k = Math.min(1, (now - intro.t0) / 5000);
+      st.at = intro.from + (intro.to - intro.from) * (1 - (1 - k) ** 3);
+      if (st.moved > intro.t0) { st.target = st.at + (st.target - intro.to); intro.phase = 'done'; }
+      else if (k >= 1) intro.phase = 'done';
     } else {
-      if (!settled) { settled = true; groups.forEach(gr => { gr.holder.position.z = 0; gr.holder.scale.setScalar(1); gr.holder.rotation.y = 0; gr.mats.forEach(m => m.opacity = m.userData.base ?? 1); }); }
-      const f = 1 - Math.exp(-dt * (mode === 'focus' ? 3.2 : 6));
-      camPos.lerp(goalPos, f); camTgt.lerp(goalTgt, f);
+      if (!focusObj && !reduce && now - st.moved > 4000) st.target += .03 * dt * .25;
+      st.at += (st.target - st.at) * Math.min(1, 2.4 * dt);
     }
-    // a hovered painting leans out a little
-    groups.forEach((gr, i) => { if (t >= 1) { const want = i === hoverIdx && mode === 'walk' ? .18 : 0; gr.holder.position.z += (want - gr.holder.position.z) * (1 - Math.exp(-dt * 8)); } });
 
+    const a = st.at, bob = reduce ? 0 : .012 * Math.sin(1.4 * now / 1000);
+    const look = a + AHEAD + .25 * pointer.x;
+    if (focusObj) {
+      focusObj.getWorldPosition(wantTgt); focusObj.getWorldDirection(dir);
+      const s = focusObj.scale, vt = Math.tan(camera.fov * Math.PI / 360), ht = vt * camera.aspect;
+      const dist = Math.max(2.2, s.y * 1.3 / (2 * vt) + .4, s.x * 1.2 / (2 * ht));
+      wantPos.copy(wantTgt).addScaledVector(dir, dist); wantPos.y = ART_Y + .05;
+      wantTgt.y -= .32;
+    } else {
+      wantPos.set(Math.sin(a) * WALK, EYE + bob, Math.cos(a) * WALK);
+      wantTgt.set(Math.sin(look) * WALK, 1.5 + .25 * pointer.y, Math.cos(look) * WALK);
+    }
+    if (first && intro.phase === 'done') { camPos.copy(wantPos); camTgt.copy(wantTgt); ui.ready(); }
+    else if (intro.phase === 'wait') {
+      const r0 = WALK / Math.sqrt(10), off = Math.atan(3);
+      camPos.set(Math.sin(a - off) * r0, EYE, Math.cos(a - off) * r0);
+      camTgt.set(Math.sin(look - off) * r0, 1.5, Math.cos(look - off) * r0);
+    } else {
+      const f = Math.min(1, dt * (1 + 1.8 * k * k));
+      camPos.lerp(wantPos, f); camTgt.lerp(wantTgt, f);
+    }
+    first = false;
     camera.position.copy(camPos); camera.lookAt(camTgt);
+
+    // the inner wall only appears once you are out in the corridor
+    const op = smooth(IN + .2, IN + 1.8, Math.hypot(camPos.x, camPos.z));
+    innerMat.opacity = op; innerWall.visible = op > .01;
+    innerLampMat.opacity = LAMP * op; innerShadowMat.opacity = SHADOW * op;
+
+    // hang the pieces in the slots around where you are standing
+    const base = Math.floor(a / SLOT);
+    for (let i = 0; i < outerSlots.length; i++) {
+      const kk = base + RANGE[0] + i, o = kk * SLOT;
+      const so = outerSlots[i];
+      so.g.position.set(Math.sin(o) * (OUT - .03), 0, Math.cos(o) * (OUT - .03)); so.g.rotation.y = o + Math.PI;
+      hang(so, OUTER[mod(kk, P)], ART_H);
+      const si = innerSlots[i], wi = innerAt(kk), oi = o + .04;
+      si.g.position.set(Math.sin(oi) * (IN + .03), 0, Math.cos(oi) * (IN + .03)); si.g.rotation.y = oi;
+      hang(si, wi, IN_H);
+      if (wi) { si.artMat.opacity = op; si.labMat.opacity = op; }
+    }
+    if (focusObj && !focusObj.parent.visible) unfocus();
+
     renderer.render(scene, camera);
-    caption();
+    if (intro.phase !== 'wait') caption(a);
     raf = requestAnimationFrame(frame);
   }
-  setStart();
-  camPos.copy(startPos); camTgt.copy(startTgt);
-  raf = requestAnimationFrame(frame);
-  ui.ready();
+  kick();
 
   return {
     go, stepBack,
-    replay() { introStart = performance.now(); settled = false; setStart(); mode = 'walk'; focus = -1; ui.focus(false); shown = -2; },
+    replay() {
+      if (reduce) return;
+      unfocus(); intro.phase = 'wait'; intro.t0 = 0; shownKey = ''; ui.caption(null); ui.veil();
+    },
     destroy() {
       alive = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
-      removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', onVis);
-      scene.traverse(o => { if (o.geometry) o.geometry.dispose(); const ms = o.material ? [].concat(o.material) : []; ms.forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); });
+      removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', kick);
+      scene.traverse(o => { if (o.geometry) o.geometry.dispose(); [].concat(o.material || []).forEach(m => m.dispose()); });
+      works.forEach(w => { w.tex && w.tex.dispose(); w.label && w.label.dispose(); });
+      lampTex.dispose(); poolTex.dispose(); shadowTex.dispose();
       renderer.dispose(); renderer.domElement.remove();
     }
   };
