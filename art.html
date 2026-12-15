@@ -69,7 +69,9 @@ fs.querySelector('.x').onclick=closeFs;fs.querySelector('.fpv').onclick=()=>cur&
 addEventListener('keydown',e=>{if(!cur)return;if(e.key==='Escape')closeFs();if(e.key==='ArrowRight')cur.go(1);if(e.key==='ArrowLeft')cur.go(-1)});</script><script type="module">
 const root=document.documentElement,room=document.getElementById('room'),vt=document.querySelector('.vt'),row=document.querySelector('.vtrow');
 const gl=(()=>{try{const c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')))}catch(e){return false}})();
-if(!gl)row.remove();
+// phones get the usual grid only; tablets and computers can switch to the 3D gallery
+const phone=Math.min(screen.width,screen.height)<600;
+if(!gl||phone)row.remove();
 const works=[...document.querySelectorAll('.w')].map(a=>{const p=a.querySelector('p').textContent.split(' · ');return{src:a.href,title:a.querySelector('h3').textContent,theme:p[0],detail:p.slice(1).join(' · '),year:(p[p.length-1].match(/\d{4}/)||[''])[0]}});
 const cap=room.querySelector('.cap'),hint=room.querySelector('.hint'),pill=room.querySelector('.pill');
 const setNav=()=>root.style.setProperty('--navh',document.querySelector('.top').offsetHeight+'px');setNav();addEventListener('resize',setNav);
@@ -99,5 +101,5 @@ room.querySelector('.p3').onclick=()=>gallery&&gallery.go(-1);room.querySelector
 vt.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.getAttribute('aria-pressed')!=='true')set(b.dataset.v,true)});
 let start='grid';try{start=localStorage.getItem('art-view')||'grid'}catch(e){}
 const q=new URLSearchParams(location.search).get('view');if(q==='3d'||q==='grid')start=q;
-if(gl&&start==='3d')set('3d');
+if(gl&&!phone&&start==='3d')set('3d');
 </script></main><footer><div class="wrap">© 2026 Milena August Sorokina. The accounts linked on my site are my only ones. Other profiles using my name or my photos are not me.</div></footer><script>{const dds=document.querySelectorAll(".dd"),shut=()=>dds.forEach(d=>{d.classList.remove("open");d.querySelector(".ddb").setAttribute("aria-expanded","false")});dds.forEach(d=>{const b=d.querySelector(".ddb"),m=d.querySelector(".ddm");b.addEventListener("click",e=>{e.stopPropagation();const o=!d.classList.contains("open");shut();if(!o)return;d.classList.add("open");b.setAttribute("aria-expanded","true");if(getComputedStyle(m).position==="fixed"){const r=d.getBoundingClientRect();m.style.top=r.bottom+"px";m.style.left=Math.max(8,Math.min(r.left-14,innerWidth-m.offsetWidth-8))+"px"}});m.addEventListener("click",shut)});document.addEventListener("click",e=>{if(!e.target.closest(".dd"))shut()});addEventListener("keydown",e=>{if(e.key==="Escape")shut()});addEventListener("scroll",e=>{if(!(e.target.closest&&e.target.closest(".ddm")))shut()},true)}</script>

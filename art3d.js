@@ -15,13 +15,13 @@ const mod = (n, m) => ((n % m) + m) % m;
 
 function canvasTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 
-// a soft lit arch (alcove) behind each piece
+// a soft round pool of light on the wall behind each piece
 function lampTexture() {
   const W = 256, H = 320, c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
-  const arch = (pad, bottom) => { g.beginPath(); g.moveTo(pad, H - bottom); g.lineTo(pad, 128); g.arc(W / 2, 128, W / 2 - pad, Math.PI, 0); g.lineTo(W - pad, H - bottom); g.closePath(); g.fill(); };
-  g.filter = 'blur(20px)'; g.fillStyle = 'rgba(255,241,214,.45)'; arch(36, 16);
-  g.filter = 'blur(8px)'; g.fillStyle = '#ffffff'; arch(56, 32);
+  const oval = (rx, ry) => { g.beginPath(); g.ellipse(W / 2, H / 2, rx, ry, 0, 0, Math.PI * 2); g.fill(); };
+  g.filter = 'blur(22px)'; g.fillStyle = 'rgba(255,241,214,.45)'; oval(W / 2 - 34, H / 2 - 30);
+  g.filter = 'blur(12px)'; g.fillStyle = '#ffffff'; oval(W / 2 - 56, H / 2 - 50);
   return canvasTex(c);
 }
 // pool of light on the floor in front of each piece
