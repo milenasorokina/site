@@ -6,7 +6,7 @@ const WALL_H = 7.2;      // wall height
 const EYE = 2.55;        // camera height when walking
 const HANG = 2.85;       // centre height of the paintings
 const LOOK_AHEAD = 0.8;  // radians between the camera and the wall point it looks at
-const PAPER = '#ecebe6';
+const PAPER = '#f1f0ec';
 
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const easeOutBack = t => { const c = 1.4; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
@@ -72,13 +72,13 @@ export async function mount(stage, works, ui) {
 
   // room
   const wall = new THREE.Mesh(new THREE.CylinderGeometry(R, R, WALL_H, 128, 1, true),
-    new THREE.MeshLambertMaterial({ color: 0xf6f4ef, side: THREE.BackSide }));
+    new THREE.MeshBasicMaterial({ color: 0xeeede8, side: THREE.BackSide }));
   wall.position.y = WALL_H / 2; scene.add(wall);
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(R, 128), new THREE.MeshLambertMaterial({ color: 0xd9d5cc }));
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(R, 128), new THREE.MeshBasicMaterial({ color: 0xffffff, map: radial(1024, [[0, '#d6d2ca'], [.7, '#dcd8d0'], [.97, '#e6e3dc'], [1, '#cfcbc2']]) }));
   floor.rotation.x = -Math.PI / 2; scene.add(floor);
   const rug = new THREE.Mesh(new THREE.RingGeometry(R - 1.6, R, 128), new THREE.MeshBasicMaterial({ map: radial(512, [[0, 'rgba(255,255,255,0)'], [.82, 'rgba(255,255,255,0)'], [1, 'rgba(255,255,255,.55)']]), transparent: true, depthWrite: false }));
   rug.rotation.x = -Math.PI / 2; rug.position.y = .01; scene.add(rug);
-  const skirting = new THREE.Mesh(new THREE.CylinderGeometry(R - .02, R - .02, .16, 128, 1, true), new THREE.MeshLambertMaterial({ color: 0xe4e0d8, side: THREE.BackSide }));
+  const skirting = new THREE.Mesh(new THREE.CylinderGeometry(R - .02, R - .02, .16, 128, 1, true), new THREE.MeshBasicMaterial({ color: 0xd8d4cb, side: THREE.BackSide }));
   skirting.position.y = .08; scene.add(skirting);
 
   const glowTex = radial(256, [[0, 'rgba(255,255,255,1)'], [.45, 'rgba(255,255,255,.85)'], [1, 'rgba(255,255,255,0)']]);
@@ -101,7 +101,7 @@ export async function mount(stage, works, ui) {
     if (it.card) { h = 2.9; w = h * 900 / 1100; }
     else { h = 2.3; w = h * (it.aspect || 1.3); if (w > 3.1) { w = 3.1; h = w / it.aspect } }
 
-    const glow = new THREE.Mesh(new THREE.PlaneGeometry(w + 2.2, h + 2.6), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, opacity: .95 }));
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(w + 1.7, h + 2.1), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, opacity: .95 }));
     glow.position.z = .01; holder.add(glow);
     const shadow = new THREE.Mesh(new THREE.PlaneGeometry(w + .5, h + .5), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
     shadow.position.set(.08, -.12, .02); holder.add(shadow);
@@ -116,8 +116,8 @@ export async function mount(stage, works, ui) {
       loader.load(it.src, tex => { tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAniso; front.map = tex; front.color.set(0xffffff); front.needsUpdate = true; });
       art.userData.index = i;
       pickables.push(art);
-      const lab = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1 * 230 / 640), new THREE.MeshBasicMaterial({ map: labelTexture(it), transparent: true }));
-      lab.position.set(-w / 2 + .55, -h / 2 - .42, .04); holder.add(lab);
+      const lab = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.35 * 230 / 640), new THREE.MeshBasicMaterial({ map: labelTexture(it), transparent: true }));
+      lab.position.set(-w / 2 + .675, -h / 2 - .45, .04); holder.add(lab);
     }
     groups.push({ g, holder, w, h, a, mats: holder.children.map(m => m.material).flat() });
     scene.add(g);
@@ -125,7 +125,7 @@ export async function mount(stage, works, ui) {
 
   // state
   let theta = -LOOK_AHEAD, thetaGoal = theta, mode = 'walk', focus = -1, lastInput = performance.now();
-  let introStart = performance.now(), introDur = reduce ? 600 : 3200;
+  let settled = false, introStart = performance.now(), introDur = reduce ? 600 : 3200;
   const camPos = new THREE.Vector3(), camTgt = new THREE.Vector3();
   const goalPos = new THREE.Vector3(), goalTgt = new THREE.Vector3();
   const startPos = new THREE.Vector3(0, 15, .3), startTgt = new THREE.Vector3(0, 0, 0);
@@ -250,7 +250,7 @@ export async function mount(stage, works, ui) {
       camPos.y = startPos.y + (tmpP.y - startPos.y) * (1 - Math.pow(1 - k, 2));
       camTgt.lerpVectors(startTgt, tmpT, Math.pow(k, .7));
       groups.forEach((gr, i) => {
-        const d = (i * .045), local = clamp((t - .12 - d) / .5, 0, 1);
+        const d = i / items.length * .38, local = clamp((t - .1 - d) / .45, 0, 1);
         const s = reduce ? 1 : easeOutBack(local);
         gr.holder.position.z = (1 - s) * 3.2;
         gr.holder.scale.setScalar(.55 + .45 * s);
@@ -258,7 +258,7 @@ export async function mount(stage, works, ui) {
         gr.mats.forEach(m => { m.opacity = local * (m.userData.base ?? (m.userData.base = m.opacity)); });
       });
     } else {
-      if (groups[0].holder.position.z !== 0) groups.forEach(gr => { gr.holder.position.z = 0; gr.holder.scale.setScalar(1); gr.holder.rotation.y = 0; gr.mats.forEach(m => m.opacity = m.userData.base ?? 1); });
+      if (!settled) { settled = true; groups.forEach(gr => { gr.holder.position.z = 0; gr.holder.scale.setScalar(1); gr.holder.rotation.y = 0; gr.mats.forEach(m => m.opacity = m.userData.base ?? 1); }); }
       const f = 1 - Math.exp(-dt * (mode === 'focus' ? 3.2 : 6));
       camPos.lerp(goalPos, f); camTgt.lerp(goalTgt, f);
     }
@@ -277,7 +277,7 @@ export async function mount(stage, works, ui) {
 
   return {
     go, stepBack,
-    replay() { introStart = performance.now(); mode = 'walk'; focus = -1; ui.focus(false); shown = -2; },
+    replay() { introStart = performance.now(); settled = false; mode = 'walk'; focus = -1; ui.focus(false); shown = -2; },
     destroy() {
       alive = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
       removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', onVis);
