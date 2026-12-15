@@ -274,7 +274,7 @@ export async function mount(stage, works, ui) {
       const [wd, h] = sizeOf(focus.work, focus.inner ? IN_H : ART_H);
       const vt = Math.tan(camera.fov * Math.PI / 360), ht = vt * camera.aspect;
       const dist = Math.max(2.2, h * 1.3 / (2 * vt) + .4, wd * 1.2 / (2 * ht));
-      wantTgt.set(Math.sin(o) * r, ART_Y - .32, Math.cos(o) * r);
+      wantTgt.set(Math.sin(o) * r, ART_Y - .12, Math.cos(o) * r);
       wantPos.set(Math.sin(o) * (r + n * dist), ART_Y + .05, Math.cos(o) * (r + n * dist));
     } else {
       wantPos.set(Math.sin(a) * WALK, EYE + bob, Math.cos(a) * WALK);
