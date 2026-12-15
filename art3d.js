@@ -2,7 +2,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
 const R = 11;            // wall radius
-const WALL_H = 7.2;      // wall height
+const WALL_H = 5.3;      // wall height
 const EYE = 2.55;        // camera height when walking
 const HANG = 2.85;       // centre height of the paintings
 const LOOK_AHEAD = 0.8;  // radians between the camera and the wall point it looks at
@@ -94,7 +94,7 @@ export async function mount(stage, works, ui) {
   items.forEach((it, i) => {
     const a = i * step;
     const g = new THREE.Group();
-    g.position.set(Math.cos(a) * (R - .05), HANG, Math.sin(a) * (R - .05));
+    g.position.set(Math.cos(a) * (R - .3), HANG, Math.sin(a) * (R - .3));
     g.lookAt(0, HANG, 0);
     const holder = new THREE.Group(); g.add(holder);
     let w, h;
