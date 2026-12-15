@@ -18,7 +18,7 @@ function lampTexture() {
   const W = 256, H = 320, c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
   const arch = (pad, bottom) => { g.beginPath(); g.moveTo(pad, H - bottom); g.lineTo(pad, 128); g.arc(W / 2, 128, W / 2 - pad, Math.PI, 0); g.lineTo(W - pad, H - bottom); g.closePath(); g.fill(); };
-  g.filter = 'blur(18px)'; g.fillStyle = 'rgba(255,226,180,.55)'; arch(40, 20);
+  g.filter = 'blur(18px)'; g.fillStyle = 'rgba(255,228,186,.32)'; arch(40, 20);
   g.filter = 'blur(3px)'; g.fillStyle = '#ffffff'; arch(58, 34);
   return canvasTex(c);
 }
