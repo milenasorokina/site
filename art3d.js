@@ -63,7 +63,7 @@ function dividerTexture(S) {
   // the block sits a little above eye level
   const blockH = 7 + 46 + lines.length * size * .92 + (S.sub ? 76 : 0);
   let y = Math.round(H * .4 - blockH / 2);
-  g.fillStyle = '#ff91af'; g.fillRect(pad, y, 74, 7);
+  g.fillStyle = 'rgba(233,231,225,.55)'; g.fillRect(pad, y, 74, 5);
   y += 46 + size * .82; g.fillStyle = '#ffffff';
   lines.forEach(l => { g.fillText(l, pad - 4, y); y += size * .92; });
   if (S.sub) { g.fillStyle = 'rgba(255,255,255,.72)'; g.font = '400 30px "Schibsted Grotesk", sans-serif'; g.fillText(S.sub, pad, y + 30); }
