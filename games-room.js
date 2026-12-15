@@ -121,13 +121,20 @@ const PIG_BLINK = ['..bbbww...', '.bbbbwwww.', 'bbbbbwwww.', 'bbbbwwwwwp', '.bbw
 const PIG_PAL = { b: '#a8744a', w: '#efe2cc', k: '#111018', p: '#ff91af' };
 const flip = rows => rows.map(r => [...r].reverse().join(''));
 // a little wired game pad lying on the rug
-const PAD = ['.cccccccccc.', 'ccdcccccccpc', 'cdddcchccpcm', 'ccdcccccccmc', '.ccc....ccc.'];
-const PAD_PAL = { c: '#3a3a4c', d: '#a6a5bd', p: '#ff91af', m: '#7fe0b0', h: '#5d5c72' };
+const PAD = [
+  '..cccccccccccc..',
+  '.chhhhhhhhhhhhc.',
+  'chhdhhhhhhhhphhc',
+  'chdddhhkkhhphmhc',
+  'chhdhhhhhhhhmhhc',
+  '.chhhhcccchhhhc.',
+  '..cccc....cccc..'];
+const PAD_PAL = { c: '#1c1b28', h: '#55546e', d: '#d6d5ea', k: '#8b8aa6', p: '#ff91af', m: '#7fe0b0' };
 
 export async function mount(room, games, ui) {
-  const stage = room.querySelector('.stage'), pxc = room.querySelector('.px'), glc = room.querySelector('.glow'), hic = room.querySelector('.hi'), fgc = room.querySelector('.fg');
+  const stage = room.querySelector('.stage'), pxc = room.querySelector('.px'), glc = room.querySelector('.glow'), hic = room.querySelector('.hi');
   const cap = room.querySelector('.tcap'), ctl = room.querySelector('.ctl'), list = room.querySelector('.tapes');
-  const g = pxc.getContext('2d'), gl = glc.getContext('2d'), h2 = hic.getContext('2d'), fg = fgc.getContext('2d');
+  const g = pxc.getContext('2d'), gl = glc.getContext('2d'), h2 = hic.getContext('2d');
   const bg = canvas(1, 1), bgx = bg.getContext('2d');
 
   await Promise.all(games.map(gm => new Promise(r => { const im = new Image(); im.onload = () => { gm.img = im; r(); }; im.onerror = r; im.src = gm.src; })));
@@ -148,7 +155,7 @@ export async function mount(room, games, ui) {
 
   // layout, worked out again whenever the room changes size
   let HS = 1, s = 1, W = MIN_W, H = BASE_H, cx = 150, fy = 158, oy = 0, bx = 0, by = 0, G = 1;
-  let SX, SY, SW = 54, SH = 45, slotX, slotY, shelfY, shelfL, shelfR, win, stars = [], bulbs = [], lamp, pig = null, pad;
+  let SX, SY, SW = 54, SH = 45, slotX, slotY, shelfY, shelfL, shelfR, win, stars = [], bulbs = [], lamp, pig = null, pad, cage;
   function layout() {
     const rw = room.clientWidth, rh = room.clientHeight;
     s = Math.min(rh / BASE_H, rw / MIN_W);
@@ -174,55 +181,13 @@ export async function mount(room, games, ui) {
       for (let u = .1; u < .95; u += .16) { const x = ax + u * SEG, y = top + SAG * 4 * u * (1 - u); bulbs.push({ x: R(x), y: R(y), c: BULBS[n % BULBS.length], ph: n * .9 }); n++; }
     }
     lamp = { x: cx - 64, y: fy - 102 };
-    pad = { x: cx - 52, y: fy + 8 };
-    if (!pig) pig = { x: cx + 24, y: fy + 6, dir: 1, mode: 'sit', until: 4, tx: 0, ty: 0 };
-    pig.x = clamp(pig.x, 6, W - 16); pig.y = clamp(pig.y, fy + 3, fy + 14);
-    drawPad();
+    pad = { x: cx - 62, y: fy + 6 };
+    cage = { x: win.x - 2, y: fy - 17, w: 56, h: 25 }; cage.wx = cage.x + cage.w - 14; cage.wy = fy - 6; cage.door = cage.x + cage.w + 1; cage.ang = 0;
+    if (!pig) pig = { x: cx + 24, y: fy + 6, dir: 1, mode: 'sit', until: 4, tx: 0, ty: 0, trips: 0, t: 0 };
+    if (pig.mode === 'walk' || pig.mode === 'sit') { pig.x = clamp(pig.x, 6, W - 16); pig.y = clamp(pig.y, fy + 3, fy + 14); pig.mode = 'sit'; }
     drawStatic();
     placeStage(st === 'play' || st === 'zoom');
     if (st === 'play') placeFrame();
-  }
-
-  // close-up for when the camera is on the TV: the corner of the rug with the wired pad on it, bottom left
-  const BIGPAD = [
-    '......cccccccccccccccccc......',
-    '...ccchhhhhhhhhhhhhhhhhhccc...',
-    '..chhhhhhhhhhhhhhhhhhhhhhhhc..',
-    '.chhhhddhhhhhhhhhhhhhhhpphhhc.',
-    '.chhhhddhhhhhhhhhhhhhhhpphhhc.',
-    'chhddddddhhhhhhhhhhhmmhhhhhhhc',
-    'chhddddddhhhkkhhkkhhmmhhpphhhc',
-    'chhhhddhhhhhhhhhhhhhhhhhpphhhc',
-    'cchhhddhhhhhhhhhhhhhhmmhhhhhcc',
-    '.cchhhhhhhhhhccccchhhmmhhhhcc.',
-    '..cchhhhhhhcc.....cchhhhhhcc..',
-    '...cccccccc.........cccccccc..',
-  ];
-  const BIGPAD_PAL = { c: '#22212f', h: '#3d3c52', d: '#b4b3cc', k: '#6c6b84', p: '#ff91af', m: '#7fe0b0' };
-  function drawPad() {
-    const FWD = 84, FHT = 50, rw = room.clientWidth, rh = room.clientHeight;
-    const zb = zoomBox(), below = rh - (zb.top + zb.h + 60);
-    const k = Math.max(2, Math.floor(Math.max(Math.min((zb.left + 10) / FWD, rh * .32 / FHT), Math.min(rw * .4 / FWD, below / FHT))));
-    fgc.width = FWD; fgc.height = FHT; fgc.style.width = FWD * k + 'px'; fgc.style.height = FHT * k + 'px';
-    const f = fg; f.clearRect(0, 0, FWD, FHT);
-    // floor boards
-    for (let y = 8, r = 0; y < FHT; y += 6, r++) {
-      rect(f, P.floor, 0, y, FWD, 6); rect(f, P.seam, 0, y, FWD, 1);
-      for (let x = (r * 23) % 37 - 37; x < FWD; x += 37) { rect(f, P.seam, x, y, 1, 6); rect(f, P.floor2, x + 1, y + 1, 16, 5); }
-    }
-    // the rug's edge, curving in from the right
-    for (let y = 18; y < FHT; y++) { const x0 = R(18 + 500 / (y - 8)); rect(f, P.rugEdge, x0, y, FWD - x0, 1); rect(f, P.rug, x0 + 2, y, FWD - x0 - 2, 1); if (y > 24) rect(f, P.rug2, x0 + 7, y, 2, 1); if (y % 3 === 0) dith(f, P.rug2, x0 + 12, y, FWD - x0 - 12, 1, y); }
-    // fade out softly at the top and the right, so it reads as the floor just in front of you
-    const id = f.getImageData(0, 0, FWD, FHT), d = id.data;
-    for (let y = 0; y < FHT; y++) for (let x = 0; x < FWD; x++) {
-      const a = Math.min(1, Math.max(0, (y - 6) / 18)) * Math.min(1, Math.max(0, (FWD - x) / 18));
-      const o = (y * FWD + x) * 4; d[o + 3] = R(d[o + 3] * a);
-    }
-    f.putImageData(id, 0, 0);
-    // the cable, from the pad over the rug and up towards the TV, then the pad itself
-    for (let i = 0; i <= 120; i++) { const t = i / 120, x = lerp(58, FWD, t), y = lerp(35, 2, t * t) + 6 * Math.sin(Math.PI * t); px(f, '#0d0c18', x, y); px(f, '#2b2a3c', x, y - 1); }
-    f.globalAlpha = .35; oval(f, '#000', 46, 43, 16, 3); f.globalAlpha = 1;
-    sprite(f, BIGPAD, BIGPAD_PAL, 30, 30);
   }
 
   function drawStatic() {
@@ -242,9 +207,26 @@ export async function mount(room, games, ui) {
     oval(b, P.rugEdge, cx, fy + 11, 74, 9); oval(b, P.rug, cx, fy + 11, 72, 8);
     oval(b, P.rug2, cx, fy + 11, 64, 6); oval(b, P.rug, cx, fy + 11, 62, 5);
     dith(b, P.rug2, cx - 40, fy + 9, 80, 5);
-    // the pad's wire, running from the cabinet to the rug
-    for (let k = 0; k <= 60; k++) { const t = k / 60, x = lerp(cx - 30, cx - 41, t), y = lerp(fy - 1, fy + 8, t) + 3 * Math.sin(Math.PI * t); px(b, '#0d0c18', x, y); }
-    sprite(b, PAD, PAD_PAL, cx - 52, fy + 8);
+    // the pad's wire: out of the side of the TV, a loop down the wall, over the floor to the pad on the rug
+    const wire = [[cx - 46, fy - 26], [cx - 50, fy - 25], [cx - 60, fy - 21], [cx - 62, fy - 13], [cx - 53, fy - 7], [cx - 51, fy - 1], [cx - 57, fy + 4], [cx - 50, fy + 8], [cx - 47, fy + 9]];
+    for (let k = 0; k < wire.length - 1; k++) {
+      const p0 = wire[Math.max(0, k - 1)], p1 = wire[k], p2 = wire[k + 1], p3 = wire[Math.min(wire.length - 1, k + 2)];
+      for (let u = 0; u < 1; u += .04) {
+        const u2 = u * u, u3 = u2 * u, cr = (a, b, c, d) => .5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (-a + 3 * b - 3 * c + d) * u3);
+        const x = cr(p0[0], p1[0], p2[0], p3[0]), y = cr(p0[1], p1[1], p2[1], p3[1]);
+        px(b, '#08070f', x, y); px(b, '#08070f', x + 1, y); px(b, '#5b5975', x, y - 1);
+      }
+    }
+    b.globalAlpha = .35; oval(b, '#000', pad.x + 8, pad.y + 7, 8, 1); b.globalAlpha = 1;
+    sprite(b, PAD, PAD_PAL, pad.x, pad.y);
+    // the guinea pig's cage under the window: back, bedding and a little wooden house (bars and wheel are drawn live)
+    { const { x, y, w, h } = cage;
+      rect(b, '#1b1930', x + 1, y + 1, w - 2, h - 6); dith(b, '#252244', x + 1, y + 1, w - 2, h - 6);
+      rect(b, '#c9a96a', x + 1, fy + 1, w - 2, 2); dith(b, '#a88a52', x + 1, fy + 1, w - 2, 2);
+      rect(b, '#7a5038', x + 4, fy - 7, 13, 8); rect(b, '#9a6a48', x + 3, fy - 9, 15, 2); rect(b, '#2a1a14', x + 8, fy - 4, 5, 5);
+      rect(b, '#5fb4ff', x + 21, fy - 1, 6, 2); rect(b, '#3d86c4', x + 21, fy + 1, 6, 1);
+      rect(b, '#3f8f7c', x, fy + 3, w, 5); rect(b, '#5fb4a0', x, fy + 3, w, 1); rect(b, '#2c6a5c', x, fy + 7, w, 1);
+    }
     // window, night sky, trees, sill and curtains
     const { x: wx, y: wy, w: ww, h: wh } = win;
     rect(b, P.frame, wx, wy, ww, wh);
@@ -521,22 +503,54 @@ export async function mount(room, games, ui) {
     px(g, st === 'shelf' || st === 'insert' || st === 'eject' ? '#ff4d6d' : '#6dff9a', cx + 30, fy - 42);
     const inSlot = fly >= 0 && p > .63 && p < .9;
     if (!inSlot) rect(g, '#34334a', slotX + 1, slotY, SLOT_W - 2, 1);
-    // the guinea pig: sits and bobs for a while, then wanders somewhere else on the floor and sits again
+    // the guinea pig: sits and bobs, wanders about the floor, and now and then hops into the wheel in its cage for a quick run
+    const inWheel = pig.mode === 'wheel' || pig.mode === 'in' || pig.mode === 'out';
     if (!reduce) {
+      const go = (tx, ty, next) => Object.assign(pig, { mode: 'walk', tx, ty, next, dir: tx > pig.x ? 1 : -1 });
       if (pig.mode === 'sit' && time > pig.until) {
-        let tx; do { tx = 8 + Math.random() * (W - 26); } while (Math.abs(tx - pig.x) < 30);
-        Object.assign(pig, { mode: 'walk', tx, ty: fy + 3 + Math.random() * 11, dir: tx > pig.x ? 1 : -1 });
+        if (pig.trips < 1 || Math.random() < .35) go(cage.door, fy + 3, 'in');
+        else {
+          let tx; do { tx = 8 + Math.random() * (W - 26); } while (Math.abs(tx - pig.x) < 30);
+          go(tx, tx < cage.door + 4 ? fy + 10 + Math.random() * 4 : fy + 3 + Math.random() * 11, 'sit');
+        }
       } else if (pig.mode === 'walk') {
         const dx = pig.tx - pig.x, dy = pig.ty - pig.y, d = Math.hypot(dx, dy), v = 13 * dt;
-        if (d <= v) Object.assign(pig, { x: pig.tx, y: pig.ty, mode: 'sit', until: time + 3 + Math.random() * 5 });
-        else { pig.x += dx / d * v; pig.y += dy / d * v; }
-      }
+        if (d > v) { pig.x += dx / d * v; pig.y += dy / d * v; }
+        else if (pig.next === 'in') Object.assign(pig, { x: pig.tx, y: pig.ty, mode: 'in', t: 0, dir: -1, trips: pig.trips + 1 });
+        else Object.assign(pig, { x: pig.tx, y: pig.ty, mode: 'sit', until: time + 3 + Math.random() * 5 });
+      } else if (pig.mode === 'in' || pig.mode === 'out') {
+        pig.t += dt / .55;
+        if (pig.t >= 1) { if (pig.mode === 'in') Object.assign(pig, { mode: 'wheel', until: time + 2.5 + Math.random() * 2 }); else Object.assign(pig, { mode: 'sit', x: cage.door, y: fy + 3, dir: 1, until: time + 1.5 + Math.random() * 2 }); }
+      } else if (pig.mode === 'wheel' && time > pig.until) Object.assign(pig, { mode: 'out', t: 0, dir: 1 });
     }
-    const walking = pig.mode === 'walk', blink = !reduce && !walking && (time % 4.3) > 4.1;
-    let rows = walking ? (Math.floor(time * 7) % 2 ? PIG_STEP : PIG) : blink ? PIG_BLINK : PIG;
-    if (pig.dir < 0) rows = flip(rows);
-    const bob = reduce ? 0 : walking ? (Math.floor(time * 7) % 2) : (Math.floor(time * 2.2) % 2);
-    sprite(g, rows, PIG_PAL, pig.x, pig.y - bob);
+    // the wheel: rim, spokes turning while she runs, and its stand
+    const { wx: wcx, wy: wcy } = cage, WR = 9;
+    if (pig.mode === 'wheel') cage.ang -= dt * 9;
+    rect(g, '#8d8ca8', wcx - 1, wcy, 2, fy + 2 - wcy); rect(g, '#8d8ca8', wcx - 4, fy + 2, 9, 1);
+    for (let a = 0; a < 6.283; a += .06) { px(g, '#ff91af', wcx + Math.cos(a) * WR, wcy + Math.sin(a) * WR); }
+    for (let k = 0; k < 4; k++) { const a = cage.ang + k * Math.PI / 4; for (let r = -WR + 1; r < WR; r += 1) px(g, '#b35a78', wcx + Math.cos(a) * r, wcy + Math.sin(a) * r); }
+    for (let a = 0; a < 6.283; a += .5) px(g, '#ffc2d4', wcx + Math.cos(a + cage.ang) * WR, wcy + Math.sin(a + cage.ang) * WR);
+    const drawPig = () => {
+      const walking = pig.mode === 'walk' || pig.mode === 'wheel' || pig.mode === 'in' || pig.mode === 'out';
+      const fps = pig.mode === 'wheel' ? 14 : 7, blink = !reduce && !walking && (time % 4.3) > 4.1;
+      let rows = walking ? (Math.floor(time * fps) % 2 ? PIG_STEP : PIG) : blink ? PIG_BLINK : PIG;
+      if (pig.dir < 0) rows = flip(rows);
+      let x = pig.x, y = pig.y;
+      const ix = wcx - 5, iy = wcy + WR - 7;
+      if (pig.mode === 'wheel') { x = ix; y = iy; }
+      else if (pig.mode === 'in' || pig.mode === 'out') { const u = pig.mode === 'in' ? pig.t : 1 - pig.t; x = lerp(cage.door, ix, u); y = lerp(fy + 3, iy, u) - 7 * Math.sin(Math.PI * Math.min(1, pig.t * 1.4)); }
+      const bob = reduce ? 0 : walking ? (Math.floor(time * fps) % 2) : (Math.floor(time * 2.2) % 2);
+      sprite(g, rows, PIG_PAL, x, y - bob);
+    };
+    if (inWheel) drawPig();
+    // cage bars in front
+    { const { x, y, w } = cage;
+      g.globalAlpha = .6; for (let bx2 = x + 3; bx2 < x + w - 3; bx2 += 3) rect(g, '#8d8ca8', bx2, y + 2, 1, fy + 3 - y - 2); g.globalAlpha = 1;
+      rect(g, '#b9b8d0', x, y, w, 1); rect(g, '#8d8ca8', x, y + 1, w, 1);
+      rect(g, '#b9b8d0', x, y + 2, 1, fy + 1 - y);
+      rect(g, '#b9b8d0', x + w - 1, y, 1, fy + 3 - y);
+    }
+    if (!inWheel) drawPig();
   }
   function drawGlow(time) {
     gl.setTransform(1, 0, 0, 1, 0, 0); gl.clearRect(0, 0, glc.width, glc.height); gl.globalCompositeOperation = 'lighter';
