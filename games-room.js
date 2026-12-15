@@ -3,8 +3,10 @@
 // Everything is drawn here in code. Loaded only when the room view is opened.
 
 const BASE_H = 180, MIN_W = 300;            // the scene is drawn 180 px tall and scaled up
-const FW = 26, FH = 44, SPW = 11;           // tape front and spine, close up
+const FW = 34, FH = 56, SPW = 14;           // tape front and spine, close up
 const REST_K = 28 / FH, GAP = 2;            // tapes on the shelf are drawn at this size
+const LBL = { x: 3, y: 3, s: 28 };          // where the game's own label picture sits on the tape front
+const LIFT = 8;                             // how far a turned tape comes forward off the shelf
 const SLOT_W = 40, L = 38 / FH;             // slot in the TV, and the tape's size when it goes in
 const T_INSERT = 1.5, T_BOOT = 2.1, T_EJECT = 1.3, T_OFF = 0.3, T_ZOOM = 850;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -27,17 +29,24 @@ const COLORS = {
   'pronto_pizza-0': '#e2733a', 'hungry_dough-2': '#e8c07a', 'lucky_scratch-2': '#e8b83a', 'tower_defense_milena_sorokina-0': '#4f9a4a'
 };
 
-// a tiny 3x5 pixel font for the TV screen
-const FONT = {
-  A: '010101111101101', B: '110101110101110', C: '011100100100011', D: '110101101101110', E: '111100110100111',
-  F: '111100110100100', G: '011100101101011', H: '101101111101101', I: '111010010010111', J: '001001001101010',
-  K: '101101110101101', L: '100100100100111', M: '101111101101101', N: '101111111111101', O: '010101101101010',
-  P: '110101110100100', Q: '010101101110011', R: '110101110101101', S: '011100010001110', T: '111010010010010',
-  U: '101101101101111', V: '101101101101010', W: '101101111111101', X: '101101010101101', Y: '101101010010010',
-  Z: '111001010100111', '!': '010010010000010', ' ': '000000000000000', '>': '100110111110100', '.': '000000000000010',
-  '-': '000000111000000', "'": '010010000000000', '0': '111101101101111', '1': '010110010010111', '2': '110001010100111',
-  '3': '110001010001110', '4': '101101111001001', '5': '111100110001110', '6': '011100111101111', '7': '111001010010010',
-  '8': '111101111101111', '9': '111101111001110'
+// a 5x7 pixel font for the TV screen
+const GLYPHS = {
+  A: '.###.|#...#|#...#|#####|#...#|#...#|#...#', B: '####.|#...#|#...#|####.|#...#|#...#|####.',
+  C: '.###.|#...#|#....|#....|#....|#...#|.###.', D: '####.|#...#|#...#|#...#|#...#|#...#|####.',
+  E: '#####|#....|#....|####.|#....|#....|#####', F: '#####|#....|#....|####.|#....|#....|#....',
+  G: '.###.|#...#|#....|#.###|#...#|#...#|.####', H: '#...#|#...#|#...#|#####|#...#|#...#|#...#',
+  I: '.###.|..#..|..#..|..#..|..#..|..#..|.###.', J: '..###|...#.|...#.|...#.|...#.|#..#.|.##..',
+  K: '#...#|#..#.|#.#..|##...|#.#..|#..#.|#...#', L: '#....|#....|#....|#....|#....|#....|#####',
+  M: '#...#|##.##|#.#.#|#.#.#|#...#|#...#|#...#', N: '#...#|#...#|##..#|#.#.#|#..##|#...#|#...#',
+  O: '.###.|#...#|#...#|#...#|#...#|#...#|.###.', P: '####.|#...#|#...#|####.|#....|#....|#....',
+  Q: '.###.|#...#|#...#|#...#|#.#.#|#..#.|.##.#', R: '####.|#...#|#...#|####.|#.#..|#..#.|#...#',
+  S: '.####|#....|#....|.###.|....#|....#|####.', T: '#####|..#..|..#..|..#..|..#..|..#..|..#..',
+  U: '#...#|#...#|#...#|#...#|#...#|#...#|.###.', V: '#...#|#...#|#...#|#...#|#...#|.#.#.|..#..',
+  W: '#...#|#...#|#...#|#.#.#|#.#.#|#.#.#|.#.#.', X: '#...#|#...#|.#.#.|..#..|.#.#.|#...#|#...#',
+  Y: '#...#|#...#|.#.#.|..#..|..#..|..#..|..#..', Z: '#####|....#|...#.|..#..|.#...|#....|#####',
+  '!': '..#..|..#..|..#..|..#..|..#..|.....|..#..', '.': '.....|.....|.....|.....|.....|.....|..#..',
+  '-': '.....|.....|.....|.###.|.....|.....|.....', "'": '..#..|..#..|.....|.....|.....|.....|.....',
+  '>': '#....|##...|###..|####.|###..|##...|#....', ' ': '.....|.....|.....|.....|.....|.....|.....'
 };
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -54,9 +63,9 @@ function oval(g, c, x, y, rx, ry) { g.fillStyle = c; for (let j = -ry; j <= ry; 
 function sprite(g, rows, pal, x, y) { rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const c = pal[r[i]]; if (c) px(g, c, x + i, y + j); } }); }
 function text(g, s, x, y, c) {
   g.fillStyle = c; let cx = R(x);
-  for (const ch of s.toUpperCase()) { const f = FONT[ch] || FONT[' ']; for (let k = 0; k < 15; k++) if (f[k] === '1') g.fillRect(cx + k % 3, R(y) + (k / 3 | 0), 1, 1); cx += 4; }
+  for (const ch of s.toUpperCase()) { const rows = (GLYPHS[ch] || GLYPHS[' ']).split('|'); rows.forEach((r, j) => { for (let i = 0; i < 5; i++) if (r[i] === '#') g.fillRect(cx + i, R(y) + j, 1, 1); }); cx += 6; }
 }
-const tw = s => s.length * 4 - 1;
+const tw = s => s.length * 6 - 1;
 function wrap(s, max) {
   const out = []; let line = '';
   for (const w of s.toUpperCase().split(/\s+/)) {
@@ -78,23 +87,18 @@ function lightSprite(col) {
   g.fillStyle = gr; g.fillRect(0, 0, 64, 64); lightCache.set(col, c); return c;
 }
 
-// the front of a tape: a sticker with the game's own label art, and the little window with reels
+// the front of a tape: a sticker (the game's label picture goes on it later, sharp) and a window with reels
 function makeFace(gm) {
   const c = canvas(FW, FH), g = c.getContext('2d');
   rect(g, P.ink, 0, 0, FW, FH); rect(g, '#26262f', 0, 0, FW, 1); rect(g, '#26262f', 0, 0, 1, FH);
   rect(g, '#0b0b10', FW - 1, 0, 1, FH); rect(g, '#0b0b10', 0, FH - 1, FW, 1);
-  rect(g, '#efe8da', 2, 2, FW - 4, 30);
-  rect(g, '#1a1a22', 3, 3, 20, 20);
-  if (gm.img && gm.img.naturalWidth >= 144) {
-    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-    g.drawImage(gm.img, 16, 24, 128, 128, 3, 3, 20, 20);
-    g.imageSmoothingEnabled = false;
-  }
-  rect(g, gm.color, 3, 24, 20, 3);
-  rect(g, '#8c8475', 4, 28, 9, 1); rect(g, '#b9b0a0', 14, 28, 6, 1); rect(g, '#b9b0a0', 4, 30, 5, 1);
-  rect(g, '#07070b', 5, 34, 16, 7);
-  const reel = x => { rect(g, '#3a2a20', x - 1, 36, 3, 3); px(g, '#dcd6c8', x - 1, 35); px(g, '#dcd6c8', x + 1, 35); px(g, '#dcd6c8', x - 2, 37); px(g, '#dcd6c8', x + 2, 37); px(g, '#dcd6c8', x - 1, 39); px(g, '#dcd6c8', x + 1, 39); px(g, '#0b0b10', x, 37); };
-  reel(9); reel(17); rect(g, '#3a2a20', 11, 37, 4, 1);
+  rect(g, '#efe8da', 2, 2, FW - 4, 40);
+  rect(g, '#1a1a22', LBL.x, LBL.y, LBL.s, LBL.s);
+  rect(g, gm.color, 3, 32, FW - 6, 3);
+  rect(g, '#8c8475', 4, 37, 12, 1); rect(g, '#b9b0a0', 18, 37, 8, 1); rect(g, '#b9b0a0', 4, 39, 7, 1);
+  rect(g, '#07070b', 6, 45, FW - 12, 8);
+  const reel = x => { rect(g, '#3a2a20', x - 1, 48, 3, 3); [[-1, -1], [1, -1], [-2, 1], [2, 1], [-1, 3], [1, 3]].forEach(([a, b]) => px(g, '#dcd6c8', x + a, 48 + b)); px(g, '#0b0b10', x, 49); };
+  reel(12); reel(22); rect(g, '#3a2a20', 14, 49, 6, 1);
   px(g, '#3a3a46', 2, FH - 3); px(g, '#3a3a46', FW - 3, FH - 3);
   return c;
 }
@@ -102,35 +106,34 @@ function makeFace(gm) {
 function makeSpine(gm) {
   const c = canvas(SPW, FH), g = c.getContext('2d'), [r, gg, b] = hexRgb(gm.color);
   const dark = `rgb(${r * .62 | 0},${gg * .62 | 0},${b * .62 | 0})`;
-  rect(g, gm.color, 0, 0, SPW, FH); rect(g, dark, 0, 0, 1, FH); rect(g, dark, SPW - 1, 0, 1, FH);
-  rect(g, P.ink, 0, 0, SPW, 4); rect(g, P.ink, 0, FH - 4, SPW, 4);
-  rect(g, '#efe8da', 3, 8, 5, FH - 16);
-  let y = 10; // little marks standing in for the title, one per letter
-  for (const w of gm.title.split(/\s+/)) { for (let k = 0; k < Math.min(w.length, 8) && y < FH - 13; k++, y += 2) px(g, '#6a6272', 5, y); y += 2; if (y > FH - 13) break; }
-  rect(g, gm.color, 4, FH - 11, 3, 2);
+  rect(g, gm.color, 0, 0, SPW, FH); rect(g, dark, 0, 0, 2, FH); rect(g, dark, SPW - 2, 0, 2, FH);
+  rect(g, P.ink, 0, 0, SPW, 5); rect(g, P.ink, 0, FH - 5, SPW, 5);
+  rect(g, '#efe8da', 4, 10, 6, FH - 20);
+  let y = 13; // little marks standing in for the title, one per letter
+  for (const w of gm.title.split(/\s+/)) { for (let k = 0; k < Math.min(w.length, 9) && y < FH - 15; k++, y += 2) rect(g, '#6a6272', 6, y, 2, 1); y += 3; if (y > FH - 15) break; }
+  rect(g, gm.color, 5, FH - 14, 4, 2);
   return c;
-}
-// the same two pictures turned on their side, for when the tape lies down to go into the slot
-function rotated(src) {
-  const c = canvas(src.height, src.width), g = c.getContext('2d');
-  g.translate(0, src.width); g.rotate(-Math.PI / 2); g.drawImage(src, 0, 0); return c;
 }
 
 const PIG = ['..bbbww...', '.bbbbwwww.', 'bbbbbwwkw.', 'bbbbwwwwwp', '.bbwwwwww.', '..w....w..'];
+const PIG_STEP = ['..bbbww...', '.bbbbwwww.', 'bbbbbwwkw.', 'bbbbwwwwwp', '.bbwwwwww.', '...w..w...'];
 const PIG_BLINK = ['..bbbww...', '.bbbbwwww.', 'bbbbbwwww.', 'bbbbwwwwwp', '.bbwwwwww.', '..w....w..'];
 const PIG_PAL = { b: '#a8744a', w: '#efe2cc', k: '#111018', p: '#ff91af' };
+const flip = rows => rows.map(r => [...r].reverse().join(''));
+// a little wired game pad lying on the rug
+const PAD = ['.cccccccccc.', 'ccdcccccccpc', 'cdddcchccpcm', 'ccdcccccccmc', '.ccc....ccc.'];
+const PAD_PAL = { c: '#3a3a4c', d: '#a6a5bd', p: '#ff91af', m: '#7fe0b0', h: '#5d5c72' };
 
 export async function mount(room, games, ui) {
-  const stage = room.querySelector('.stage'), pxc = room.querySelector('.px'), glc = room.querySelector('.glow');
+  const stage = room.querySelector('.stage'), pxc = room.querySelector('.px'), glc = room.querySelector('.glow'), hic = room.querySelector('.hi'), fgc = room.querySelector('.fg');
   const cap = room.querySelector('.tcap'), ctl = room.querySelector('.ctl'), list = room.querySelector('.tapes');
-  const g = pxc.getContext('2d'), gl = glc.getContext('2d');
+  const g = pxc.getContext('2d'), gl = glc.getContext('2d'), h2 = hic.getContext('2d'), fg = fgc.getContext('2d');
   const bg = canvas(1, 1), bgx = bg.getContext('2d');
 
   await Promise.all(games.map(gm => new Promise(r => { const im = new Image(); im.onload = () => { gm.img = im; r(); }; im.onerror = r; im.src = gm.src; })));
   const tapes = games.map(gm => {
     gm.color = COLORS[gm.cart] || '#ff91af';
-    const face = makeFace(gm), spine = makeSpine(gm);
-    return { gm, face, spine, faceL: rotated(face), spineL: rotated(spine), a: 0, x: 0, w: 0, k: REST_K, sw: 0, fw: 0 };
+    return { gm, face: makeFace(gm), spine: makeSpine(gm), a: 0, x: 0, w: 0, k: REST_K, sw: 0, fw: 0 };
   });
 
   // keyboard: one real button per tape, read out and focusable, drawn as a ring round the tape
@@ -144,8 +147,8 @@ export async function mount(room, games, ui) {
   });
 
   // layout, worked out again whenever the room changes size
-  let s = 1, W = MIN_W, H = BASE_H, cx = 150, fy = 158, oy = 0, bx = 0, by = 0, G = 1;
-  let SX, SY, SW = 54, SH = 45, slotX, slotY, shelfY, shelfL, shelfR, win, stars = [], bulbs = [], lamp, pig;
+  let HS = 1, s = 1, W = MIN_W, H = BASE_H, cx = 150, fy = 158, oy = 0, bx = 0, by = 0, G = 1;
+  let SX, SY, SW = 54, SH = 45, slotX, slotY, shelfY, shelfL, shelfR, win, stars = [], bulbs = [], lamp, pig = null, pad;
   function layout() {
     const rw = room.clientWidth, rh = room.clientHeight;
     s = Math.min(rh / BASE_H, rw / MIN_W);
@@ -156,8 +159,11 @@ export async function mount(room, games, ui) {
     G = Math.min(2, s / 2); glc.width = Math.ceil(W * G); glc.height = Math.ceil(H * G);
     glc.style.width = W * s + 'px'; glc.style.height = H * s + 'px';
     stage.style.width = W * s + 'px'; stage.style.height = H * s + 'px';
+    // the tapes are drawn on their own sharper layer, so the label pictures stay crisp
+    const dpr = Math.min(2, devicePixelRatio || 1); HS = s * dpr;
+    hic.width = Math.ceil(W * HS); hic.height = Math.ceil(H * HS); hic.style.width = W * s + 'px'; hic.style.height = H * s + 'px';
     SX = cx - 34; SY = fy - 84; slotX = cx - 27; slotY = fy - 35;
-    shelfY = fy - 95; shelfL = cx - 62; shelfR = cx + 62;
+    shelfY = fy - 95; shelfL = cx - 72; shelfR = cx + 72;
     const wx = Math.max(6, cx - 150);
     win = { x: wx, y: fy - 128, w: 58, h: 72 };
     stars = []; let seed = 7;
@@ -167,11 +173,56 @@ export async function mount(room, games, ui) {
     for (let ax = -((W / 2) % SEG) - SEG; ax < W + SEG; ax += SEG) {
       for (let u = .1; u < .95; u += .16) { const x = ax + u * SEG, y = top + SAG * 4 * u * (1 - u); bulbs.push({ x: R(x), y: R(y), c: BULBS[n % BULBS.length], ph: n * .9 }); n++; }
     }
-    lamp = { x: cx - 56, y: fy - 102 };
-    pig = { x: cx + 24, y: fy + 6 };
+    lamp = { x: cx - 64, y: fy - 102 };
+    pad = { x: cx - 52, y: fy + 8 };
+    if (!pig) pig = { x: cx + 24, y: fy + 6, dir: 1, mode: 'sit', until: 4, tx: 0, ty: 0 };
+    pig.x = clamp(pig.x, 6, W - 16); pig.y = clamp(pig.y, fy + 3, fy + 14);
+    drawPad();
     drawStatic();
     placeStage(st === 'play' || st === 'zoom');
     if (st === 'play') placeFrame();
+  }
+
+  // close-up for when the camera is on the TV: the corner of the rug with the wired pad on it, bottom left
+  const BIGPAD = [
+    '......cccccccccccccccccc......',
+    '...ccchhhhhhhhhhhhhhhhhhccc...',
+    '..chhhhhhhhhhhhhhhhhhhhhhhhc..',
+    '.chhhhddhhhhhhhhhhhhhhhpphhhc.',
+    '.chhhhddhhhhhhhhhhhhhhhpphhhc.',
+    'chhddddddhhhhhhhhhhhmmhhhhhhhc',
+    'chhddddddhhhkkhhkkhhmmhhpphhhc',
+    'chhhhddhhhhhhhhhhhhhhhhhpphhhc',
+    'cchhhddhhhhhhhhhhhhhhmmhhhhhcc',
+    '.cchhhhhhhhhhccccchhhmmhhhhcc.',
+    '..cchhhhhhhcc.....cchhhhhhcc..',
+    '...cccccccc.........cccccccc..',
+  ];
+  const BIGPAD_PAL = { c: '#22212f', h: '#3d3c52', d: '#b4b3cc', k: '#6c6b84', p: '#ff91af', m: '#7fe0b0' };
+  function drawPad() {
+    const FWD = 84, FHT = 50, rw = room.clientWidth, rh = room.clientHeight;
+    const zb = zoomBox(), below = rh - (zb.top + zb.h + 60);
+    const k = Math.max(2, Math.floor(Math.max(Math.min((zb.left + 10) / FWD, rh * .32 / FHT), Math.min(rw * .4 / FWD, below / FHT))));
+    fgc.width = FWD; fgc.height = FHT; fgc.style.width = FWD * k + 'px'; fgc.style.height = FHT * k + 'px';
+    const f = fg; f.clearRect(0, 0, FWD, FHT);
+    // floor boards
+    for (let y = 8, r = 0; y < FHT; y += 6, r++) {
+      rect(f, P.floor, 0, y, FWD, 6); rect(f, P.seam, 0, y, FWD, 1);
+      for (let x = (r * 23) % 37 - 37; x < FWD; x += 37) { rect(f, P.seam, x, y, 1, 6); rect(f, P.floor2, x + 1, y + 1, 16, 5); }
+    }
+    // the rug's edge, curving in from the right
+    for (let y = 18; y < FHT; y++) { const x0 = R(18 + 500 / (y - 8)); rect(f, P.rugEdge, x0, y, FWD - x0, 1); rect(f, P.rug, x0 + 2, y, FWD - x0 - 2, 1); if (y > 24) rect(f, P.rug2, x0 + 7, y, 2, 1); if (y % 3 === 0) dith(f, P.rug2, x0 + 12, y, FWD - x0 - 12, 1, y); }
+    // fade out softly at the top and the right, so it reads as the floor just in front of you
+    const id = f.getImageData(0, 0, FWD, FHT), d = id.data;
+    for (let y = 0; y < FHT; y++) for (let x = 0; x < FWD; x++) {
+      const a = Math.min(1, Math.max(0, (y - 6) / 18)) * Math.min(1, Math.max(0, (FWD - x) / 18));
+      const o = (y * FWD + x) * 4; d[o + 3] = R(d[o + 3] * a);
+    }
+    f.putImageData(id, 0, 0);
+    // the cable, from the pad over the rug and up towards the TV, then the pad itself
+    for (let i = 0; i <= 120; i++) { const t = i / 120, x = lerp(58, FWD, t), y = lerp(35, 2, t * t) + 6 * Math.sin(Math.PI * t); px(f, '#0d0c18', x, y); px(f, '#2b2a3c', x, y - 1); }
+    f.globalAlpha = .35; oval(f, '#000', 46, 43, 16, 3); f.globalAlpha = 1;
+    sprite(f, BIGPAD, BIGPAD_PAL, 30, 30);
   }
 
   function drawStatic() {
@@ -191,6 +242,9 @@ export async function mount(room, games, ui) {
     oval(b, P.rugEdge, cx, fy + 11, 74, 9); oval(b, P.rug, cx, fy + 11, 72, 8);
     oval(b, P.rug2, cx, fy + 11, 64, 6); oval(b, P.rug, cx, fy + 11, 62, 5);
     dith(b, P.rug2, cx - 40, fy + 9, 80, 5);
+    // the pad's wire, running from the cabinet to the rug
+    for (let k = 0; k <= 60; k++) { const t = k / 60, x = lerp(cx - 30, cx - 41, t), y = lerp(fy - 1, fy + 8, t) + 3 * Math.sin(Math.PI * t); px(b, '#0d0c18', x, y); }
+    sprite(b, PAD, PAD_PAL, cx - 52, fy + 8);
     // window, night sky, trees, sill and curtains
     const { x: wx, y: wy, w: ww, h: wh } = win;
     rect(b, P.frame, wx, wy, ww, wh);
@@ -273,12 +327,15 @@ export async function mount(room, games, ui) {
   function placeStage(zoom) {
     const rw = room.clientWidth, rh = room.clientHeight;
     if (!zoom) { stage.style.transform = `translate(${bx}px,${by}px) scale(1)`; return; }
-    const navh = ui.navh(), sw = SW * s, sh = SH * s;
+    const zb = zoomBox(), scx = (SX + SW / 2) * s, scy = (SY + SH / 2) * s;
+    stage.style.transform = `translate(${rw / 2 - scx * zb.z}px,${zb.top + zb.h / 2 - scy * zb.z}px) scale(${zb.z})`;
+    stage._z = zb;
+  }
+  // where the TV screen sits when the camera is on it
+  function zoomBox() {
+    const rw = room.clientWidth, rh = room.clientHeight, navh = ui.navh(), sw = SW * s, sh = SH * s;
     const z = Math.min((rh - navh - 150) / sh, rw * .82 / sw);
-    const cxT = rw / 2, cyT = navh + 18 + sh * z / 2;
-    const scx = (SX + SW / 2) * s, scy = (SY + SH / 2) * s;
-    stage.style.transform = `translate(${cxT - scx * z}px,${cyT - scy * z}px) scale(${z})`;
-    stage._z = { z, left: cxT - sw * z / 2, top: cyT - sh * z / 2, w: sw * z, h: sh * z };
+    return { z, left: rw / 2 - sw * z / 2, top: navh + 18, w: sw * z, h: sh * z };
   }
   function placeFrame() {
     if (!frame || !stage._z) return;
@@ -333,7 +390,7 @@ export async function mount(room, games, ui) {
   function hit(x, y) {
     for (let i = 0; i < tapes.length; i++) {
       const t = tapes[i]; if (i === fly) continue;
-      if (x >= t.x - 1 && x < t.x + t.w && y >= shelfY - FH * t.k - 3 && y <= shelfY + 3) return i;
+      const lift = LIFT * ease(t.a); if (x >= t.x - 1 && x < t.x + t.w && y >= shelfY + lift - FH * t.k - 3 && y <= shelfY + lift + 3) return i;
     }
     return -1;
   }
@@ -355,6 +412,13 @@ export async function mount(room, games, ui) {
   });
 
   // drawing, every frame
+  // a tape front on the sharp layer: the pixel case, then the game's label picture on top, as it is
+  function face(t, x, y, w, h) {
+    h2.drawImage(t.face, x, y, w, h);
+    if (t.gm.img && t.gm.img.naturalWidth >= 144) { const sx = w / FW, sy = h / FH; h2.drawImage(t.gm.img, 16, 24, 128, 128, x + LBL.x * sx, y + LBL.y * sy, LBL.s * sx, LBL.s * sy); }
+  }
+  // draw something turned a quarter left (lying down), centred on cx, cy; w and h are its size on screen
+  function lying(cx, cy, w, h, fn) { h2.save(); h2.translate(cx, cy); h2.rotate(-Math.PI / 2); fn(-h / 2, -w / 2, h, w); h2.restore(); }
   function drawShelf() {
     let total = 0;
     tapes.forEach((t, i) => {
@@ -367,34 +431,35 @@ export async function mount(room, games, ui) {
     tapes.forEach((t, i) => {
       t.x = x; x += t.w;
       if (i === fly) return;
-      const h = R(FH * t.k), y = shelfY - h, sw = R(t.sw), fw = R(t.fw), x0 = R(t.x + GAP / 2);
-      if (sw > 0) { g.drawImage(t.spine, x0, y, sw, h); if (t.a > .02) { g.globalAlpha = .45 * ease(t.a); rect(g, '#000', x0, y, sw, h); g.globalAlpha = 1; } }
-      if (fw > 0) g.drawImage(t.face, x0 + sw, y, fw, h);
-      if (i === kb) { g.fillStyle = P.pink; for (let k = 0; k < sw + fw + 2; k += 2) { g.fillRect(x0 - 1 + k, y - 2, 1, 1); g.fillRect(x0 - 1 + k, shelfY + 1, 1, 1); } for (let k = 0; k < h + 3; k += 2) { g.fillRect(x0 - 2, y - 2 + k, 1, 1); g.fillRect(x0 + sw + fw + 1, y - 2 + k, 1, 1); } }
+      const h = R(FH * t.k), y = shelfY + R(LIFT * ease(t.a)) - h, sw = R(t.sw), fw = R(t.fw), x0 = R(t.x + GAP / 2);
+      if (t.a > .02) { h2.globalAlpha = .35 * ease(t.a); h2.fillStyle = '#000'; h2.fillRect(x0 + 2, y + 3, sw + fw, h); h2.globalAlpha = 1; }
+      if (sw > 0) { h2.drawImage(t.spine, x0, y, sw, h); if (t.a > .02) { h2.globalAlpha = .45 * ease(t.a); h2.fillStyle = '#000'; h2.fillRect(x0, y, sw, h); h2.globalAlpha = 1; } }
+      if (fw > 0) face(t, x0 + sw, y, fw, h);
+      if (i === kb) { h2.fillStyle = P.pink; const ww = sw + fw; for (let k = 0; k < ww + 3; k += 2) { h2.fillRect(x0 - 2 + k, y - 2, 1, 1); h2.fillRect(x0 - 2 + k, y + h + 1, 1, 1); } for (let k = 0; k < h + 3; k += 2) { h2.fillRect(x0 - 2, y - 2 + k, 1, 1); h2.fillRect(x0 + ww + 1, y - 2 + k, 1, 1); } }
     });
   }
   // the tape on its way between the shelf and the TV; p runs 0 to 1 going in, 1 to 0 coming out
   function drawFlyer() {
     if (fly < 0 || p <= 0 || p >= .999) return;
     const t = tapes[fly], scx = slotX + SLOT_W / 2;
-    const restX = t.x + GAP / 2 + (st === 'eject' ? 0 : t.sw), startX = restX + FW / 2, startY = shelfY - FH / 2;
+    const restX = t.x + GAP / 2 + (st === 'eject' ? 0 : t.sw), startX = restX + FW / 2, startY = shelfY + LIFT - FH / 2;
     const endY = slotY - FW * L / 2 - 1;
     if (p < .45) {
       const e = ease(p / .45), x = lerp(startX, scx, e), y = lerp(startY, endY, e) - 14 * Math.sin(Math.PI * e), k = lerp(1, L, e), rot = -Math.PI / 2 * e;
-      g.save(); g.translate(R(x), R(y)); g.rotate(rot); g.drawImage(t.face, R(-FW * k / 2), R(-FH * k / 2), R(FW * k), R(FH * k)); g.restore();
+      h2.save(); h2.translate(R(x), R(y)); h2.rotate(rot); face(t, R(-FW * k / 2), R(-FH * k / 2), R(FW * k), R(FH * k)); h2.restore();
       return;
     }
     const w = R(FH * L), x0 = R(scx - w / 2);
     if (p < .65) {
       const th = ease((p - .45) / .2) * Math.PI / 2, fh = R(FW * L * Math.cos(th)), sh = Math.max(1, R(SPW * L * Math.sin(th))), yb = slotY + 2;
-      if (fh > 0) g.drawImage(t.faceL, x0, yb - sh - fh, w, fh);
-      g.drawImage(t.spineL, x0, yb - sh, w, sh);
+      if (fh > 0) lying(x0 + w / 2, yb - sh - fh / 2, w, fh, (a, b, c, d) => face(t, a, b, c, d));
+      lying(x0 + w / 2, yb - sh / 2, w, sh, (a, b, c, d) => h2.drawImage(t.spine, a, b, c, d));
       return;
     }
     if (p < .85) {
-      const c = ease((p - .65) / .2), ww = R(w * (1 - .12 * c)), hh = Math.max(1, R(lerp(SPW * L, 2, c))), xx = R(scx - ww / 2), yy = R(slotY + 1.5 - hh / 2);
-      g.drawImage(t.spineL, xx, yy, ww, hh);
-      g.globalAlpha = .85 * c; rect(g, '#07070b', xx, yy, ww, hh); g.globalAlpha = 1;
+      const c = ease((p - .65) / .2), ww = R(w * (1 - .12 * c)), hh = Math.max(1, R(lerp(SPW * L, 2, c)));
+      lying(scx, slotY + 1.5, ww, hh, (a, b, cc, d) => h2.drawImage(t.spine, a, b, cc, d));
+      h2.globalAlpha = .85 * c; h2.fillStyle = '#07070b'; h2.fillRect(R(scx - ww / 2), R(slotY + 1.5 - hh / 2), ww, hh); h2.globalAlpha = 1;
     }
   }
   function drawScreen(time) {
@@ -405,23 +470,23 @@ export async function mount(room, games, ui) {
       if (!reduce) for (let k = 0; k < 6; k++) px(g, '#1b2a5e', x + Math.random() * w, y + Math.random() * h);
       const hv = hover >= 0 && st === 'shelf' && tapes[hover].a > .5 ? tapes[hover].gm : null, blink = reduce || (time % 1.1) < .75;
       if (hv) {
-        const lines = wrap(hv.title, w - 6), y0 = y + 10;
-        rect(g, hv.color, x + 4, y0 - 5, w - 8, 1);
-        lines.forEach((l, k) => text(g, l, x + (w - tw(l)) / 2, y0 + k * 7, '#ffe3ec'));
-        if (blink) { const s = '> INSERT'; text(g, s, x + (w - tw(s)) / 2, y + h - 11, P.pink); }
+        const lines = wrap(hv.title, w - 4).slice(0, 3), y0 = y + 7 + (3 - lines.length) * 4;
+        rect(g, hv.color, x + 4, y + 3, w - 8, 1);
+        lines.forEach((l, k) => text(g, l, x + (w - tw(l)) / 2, y0 + k * 9, '#ffe3ec'));
+        if (blink) { const s = '> INSERT'; text(g, s, x + (w - tw(s)) / 2, y + h - 10, P.pink); }
       } else {
         // a little tape icon, and INSERT TAPE blinking under it
-        rect(g, '#5d6fb8', x + w / 2 - 6, y + 11, 13, 8); rect(g, P.screen, x + w / 2 - 4, y + 14, 9, 3); px(g, '#5d6fb8', x + w / 2 - 2, y + 15); px(g, '#5d6fb8', x + w / 2 + 2, y + 15);
-        if (blink) { text(g, 'INSERT', x + (w - tw('INSERT')) / 2, y + 23, '#8ea2e8'); text(g, 'TAPE', x + (w - tw('TAPE')) / 2, y + 30, '#8ea2e8'); }
+        rect(g, '#5d6fb8', x + w / 2 - 6, y + 8, 13, 8); rect(g, P.screen, x + w / 2 - 4, y + 11, 9, 3); px(g, '#5d6fb8', x + w / 2 - 2, y + 12); px(g, '#5d6fb8', x + w / 2 + 2, y + 12);
+        if (blink) { text(g, 'INSERT', x + (w - tw('INSERT')) / 2, y + 23, '#8ea2e8'); text(g, 'TAPE', x + (w - tw('TAPE')) / 2, y + 33, '#8ea2e8'); }
       }
     };
     const card = () => {
       rect(g, P.screen, x, y, w, h); for (let j = 1; j < h; j += 2) rect(g, P.scan, x, y + j, w, 1);
       if (!gm) return;
       rect(g, gm.color, x, y, w, 4);
-      const lines = wrap(gm.title, w - 6);
-      lines.forEach((l, k) => text(g, l, x + (w - tw(l)) / 2, y + 11 + k * 7, '#ffffff'));
-      if (reduce || (time % .8) < .55) text(g, '> PLAY', x + (w - tw('> PLAY')) / 2, y + h - 11, P.pink);
+      const lines = wrap(gm.title, w - 4).slice(0, 3);
+      lines.forEach((l, k) => text(g, l, x + (w - tw(l)) / 2, y + 7 + (3 - lines.length) * 4 + k * 9, '#ffffff'));
+      if (reduce || (time % .8) < .55) text(g, '> PLAY', x + (w - tw('> PLAY')) / 2, y + h - 10, P.pink);
     };
     const noise = () => { rect(g, '#111', x, y, w, h); const c = ['#2a2a2a', '#5a5a5a', '#8a8a8a', '#cfcfcf']; for (let k = 0; k < 520; k++) px(g, c[(Math.random() * 4) | 0], x + Math.random() * w, y + Math.random() * h); };
     const black = () => rect(g, '#05050a', x, y, w, h);
@@ -439,7 +504,7 @@ export async function mount(room, games, ui) {
     [[0, 0], [1, 0], [0, 1], [w - 1, 0], [w - 2, 0], [w - 1, 1], [0, h - 1], [1, h - 1], [0, h - 2], [w - 1, h - 1], [w - 2, h - 1], [w - 1, h - 2]].forEach(([a, b]) => px(g, P.bezel, x + a, y + b));
     if (st !== 'play') { px(g, '#3b4c8c', x + 3, y + 2); px(g, '#3b4c8c', x + 4, y + 2); px(g, '#3b4c8c', x + 2, y + 3); }
   }
-  function drawDynamic(time) {
+  function drawDynamic(time, dt) {
     // stars in the window
     stars.forEach(sr => { const b = reduce ? .8 : .5 + .5 * Math.sin(time * sr.sp + sr.ph); if (b > .35) { px(g, b > .8 ? '#ffffff' : '#9aa6dd', sr.x, sr.y); if (sr.big && b > .85) { px(g, '#7d89c4', sr.x - 1, sr.y); px(g, '#7d89c4', sr.x + 1, sr.y); px(g, '#7d89c4', sr.x, sr.y - 1); px(g, '#7d89c4', sr.x, sr.y + 1); } } });
     // fairy lights
@@ -456,9 +521,22 @@ export async function mount(room, games, ui) {
     px(g, st === 'shelf' || st === 'insert' || st === 'eject' ? '#ff4d6d' : '#6dff9a', cx + 30, fy - 42);
     const inSlot = fly >= 0 && p > .63 && p < .9;
     if (!inSlot) rect(g, '#34334a', slotX + 1, slotY, SLOT_W - 2, 1);
-    // guinea pig on the rug, blinking now and then
-    const blink = !reduce && (time % 4.3) > 4.1;
-    sprite(g, blink ? PIG_BLINK : PIG, PIG_PAL, pig.x, pig.y - ((!reduce && (time % 6) > 5.6) ? 1 : 0));
+    // the guinea pig: sits and bobs for a while, then wanders somewhere else on the floor and sits again
+    if (!reduce) {
+      if (pig.mode === 'sit' && time > pig.until) {
+        let tx; do { tx = 8 + Math.random() * (W - 26); } while (Math.abs(tx - pig.x) < 30);
+        Object.assign(pig, { mode: 'walk', tx, ty: fy + 3 + Math.random() * 11, dir: tx > pig.x ? 1 : -1 });
+      } else if (pig.mode === 'walk') {
+        const dx = pig.tx - pig.x, dy = pig.ty - pig.y, d = Math.hypot(dx, dy), v = 13 * dt;
+        if (d <= v) Object.assign(pig, { x: pig.tx, y: pig.ty, mode: 'sit', until: time + 3 + Math.random() * 5 });
+        else { pig.x += dx / d * v; pig.y += dy / d * v; }
+      }
+    }
+    const walking = pig.mode === 'walk', blink = !reduce && !walking && (time % 4.3) > 4.1;
+    let rows = walking ? (Math.floor(time * 7) % 2 ? PIG_STEP : PIG) : blink ? PIG_BLINK : PIG;
+    if (pig.dir < 0) rows = flip(rows);
+    const bob = reduce ? 0 : walking ? (Math.floor(time * 7) % 2) : (Math.floor(time * 2.2) % 2);
+    sprite(g, rows, PIG_PAL, pig.x, pig.y - bob);
   }
   function drawGlow(time) {
     gl.setTransform(1, 0, 0, 1, 0, 0); gl.clearRect(0, 0, glc.width, glc.height); gl.globalCompositeOperation = 'lighter';
@@ -474,7 +552,7 @@ export async function mount(room, games, ui) {
     if (st === 'zoom' || st === 'play') { col = '#cfd8ff'; a = .38; }
     if (st === 'unzoom' || st === 'off') { col = '#cfd8ff'; a = .2; }
     blob(scx, scy, 44, col, a); blob(scx, fy + 8, 64, col, a * .55); blob(scx, fy - 92, 50, col, a * .35);
-    if (hv) { const t = hv; blob(t.x + (t.sw + t.fw) / 2, shelfY - FH * t.k / 2, 18, t.gm.color, .3 * ease(t.a)); }
+    if (hv) { const t = hv; blob(t.x + (t.sw + t.fw) / 2, shelfY + LIFT - FH * t.k / 2, 22, t.gm.color, .3 * ease(t.a)); }
     gl.globalAlpha = 1;
   }
 
@@ -504,7 +582,9 @@ export async function mount(room, games, ui) {
     else if (st === 'eject') { p = Math.max(0, p - dt * SPEED / T_EJECT); if (p <= 0) { st = 'shelf'; fly = -1; room.classList.remove('busy'); ui.playing(null); } }
     g.imageSmoothingEnabled = false;
     g.drawImage(bg, 0, 0);
-    drawDynamic(time); drawScreen(time); drawShelf(); drawFlyer(); drawGlow(time); placeCaption();
+    drawDynamic(time, dt); drawScreen(time);
+    h2.setTransform(1, 0, 0, 1, 0, 0); h2.clearRect(0, 0, hic.width, hic.height); h2.setTransform(HS, 0, 0, HS, 0, 0); h2.imageSmoothingEnabled = false;
+    drawShelf(); drawFlyer(); drawGlow(time); placeCaption();
     raf = requestAnimationFrame(tick);
   }
 
