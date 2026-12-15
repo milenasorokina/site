@@ -313,7 +313,7 @@ export async function mount(stage, works, ui, setsIn) {
       if (st.moved > intro.t0) { st.target = st.at + (st.target - intro.to); intro.phase = 'done'; }
       else if (k >= 1) intro.phase = 'done';
     } else {
-      if (!focus && !reduce && now - st.moved > 4000) st.target += .04 * dt * .25;
+      if (!focus && !reduce && now - st.moved > 4000) st.target += .06 * dt * .25;
       st.at += (st.target - st.at) * Math.min(1, (focus ? 3.2 : 2.4) * dt);
     }
 
