@@ -10,7 +10,7 @@ const DIR = -1;                            // walk round the ring this way (forw
 const ART_Y = 1.6, ART_H = 1.45, IN_H = 1.3, MAX_W = 2.15;
 const C = { bg: '#11151f', floor: '#2a2a2e', outer: '#e9e7e1', inner: '#e2e0da' };
 const SET = { kicker: 'You are walking through', title: 'Psychological Disorders', sub: 'IB Visual Arts exhibition' };
-const DIV_W = 1.5, DIV_H = 2.37, DIV_Y = 1.64;   // the title wall at the start of each set
+const DIV_W = 2.2, DIV_H = WALL_H, DIV_Y = WALL_H / 2;   // the title wall at the start of each set, floor to top
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mod = (n, m) => ((n % m) + m) % m;
 
@@ -48,29 +48,30 @@ function labelTexture(w) {
 }
 
 // the dark title wall that opens a set: its number, name, what it is and its years
-function dividerTexture(S, i, total) {
+function dividerTexture(S) {
   const W = 760, H = Math.round(W * DIV_H / DIV_W), c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d'), pad = 64;
+  const g = c.getContext('2d'), pad = 72;
   g.fillStyle = '#1b1a17'; g.fillRect(0, 0, W, H);
-  const two = n => String(n).padStart(2, '0');
   const spaced = (t, x, y, sp) => { for (const ch of t) { g.fillText(ch, x, y); x += g.measureText(ch).width + sp; } };
-  g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '700 26px "Schibsted Grotesk", sans-serif';
-  spaced('SET ' + two(i + 1) + '  /  ' + two(total), pad, pad + 26, 5);
-  g.fillStyle = '#ff91af'; g.fillRect(pad, pad + 66, 74, 7);
   // the name, wrapped to the width of the wall
-  let size = 124; const words = S.title.toUpperCase().split(' '); let lines;
+  let size = 136; const words = S.title.toUpperCase().split(' '); let lines;
   for (;;) {
     g.font = '800 ' + size + 'px "Big Shoulders Display", sans-serif'; lines = [''];
     for (const w of words) { const t = (lines[lines.length - 1] + ' ' + w).trim(); if (g.measureText(t).width > W - 2 * pad && lines[lines.length - 1]) lines.push(w); else lines[lines.length - 1] = t; }
     if (lines.every(l => g.measureText(l).width <= W - 2 * pad) || size < 70) break; size -= 6;
   }
-  g.fillStyle = '#ffffff'; let y = pad + 120 + size * .82;
+  // the block sits a little above eye level
+  const blockH = 7 + 46 + lines.length * size * .92 + (S.sub ? 76 : 0);
+  let y = Math.round(H * .4 - blockH / 2);
+  g.fillStyle = '#ff91af'; g.fillRect(pad, y, 74, 7);
+  y += 46 + size * .82; g.fillStyle = '#ffffff';
   lines.forEach(l => { g.fillText(l, pad - 4, y); y += size * .92; });
-  g.fillStyle = 'rgba(255,255,255,.72)'; g.font = '400 30px "Schibsted Grotesk", sans-serif';
-  y += 34; (S.sub ? [S.sub] : []).forEach(l => { g.fillText(l, pad, y); y += 42; });
+  if (S.sub) { g.fillStyle = 'rgba(255,255,255,.72)'; g.font = '400 30px "Schibsted Grotesk", sans-serif'; g.fillText(S.sub, pad, y + 30); }
   g.fillStyle = 'rgba(255,255,255,.5)'; g.font = '700 24px "Schibsted Grotesk", sans-serif';
-  const n = S.works.length; spaced((n + (n === 1 ? ' WORK' : ' WORKS')), pad, H - pad, 4);
-  if (S.years) { g.textAlign = 'right'; g.fillText(S.years, W - pad, H - pad); g.textAlign = 'left'; }
+  const by = Math.round(H * .66), n = S.works.length;
+  g.fillRect(pad, by - 52, W - 2 * pad, 1);
+  spaced((n + (n === 1 ? ' WORK' : ' WORKS')), pad, by, 4);
+  if (S.years) { g.textAlign = 'right'; g.fillText(S.years, W - pad, by); g.textAlign = 'left'; }
   return canvasTex(c);
 }
 
@@ -119,7 +120,7 @@ export async function mount(stage, works, ui, setsIn) {
   });
   const P = outerSeq.length;
   const workAt = (k, inner) => inner ? innerSeq[mod(k, P)] : (outerSeq[mod(k, P)].work || null);
-  const divTex = sets.map((S, i) => dividerTexture(S, i, sets.length));
+  const divTex = sets.map(S => dividerTexture(S));
 
   const loader = new THREE.TextureLoader(), maxAniso = renderer.capabilities.getMaxAnisotropy();
   let pending = works.length;
@@ -150,7 +151,9 @@ export async function mount(stage, works, ui, setsIn) {
       const pool = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2), poolMat);
       pool.rotation.x = -Math.PI / 2; pool.position.set(0, .02, 1.1); g.add(pool);
       divMat = basic({ color: 0xffffff });
-      div = new THREE.Mesh(new THREE.PlaneGeometry(DIV_W, DIV_H), divMat);
+      const dg = new THREE.PlaneGeometry(DIV_W, DIV_H, 24, 1), dp = dg.attributes.position;
+      for (let v = 0; v < dp.count; v++) { const x = dp.getX(v); dp.setZ(v, OUT - Math.sqrt(OUT * OUT - x * x)); } // follow the curve of the wall
+      div = new THREE.Mesh(dg, divMat);
       div.position.set(0, DIV_Y, .03); div.renderOrder = 3; div.visible = false; g.add(div);
     }
     scene.add(g);
@@ -165,8 +168,7 @@ export async function mount(stage, works, ui, setsIn) {
     s.art.visible = s.label.visible = !!w; if (s.div) s.div.visible = isDiv;
     if (isDiv) {
       s.divMat.map = divTex[e.div]; s.divMat.needsUpdate = true;
-      s.shadow.visible = true;
-      s.shadow.scale.set(DIV_W * 1.08, DIV_H * 1.05, 1); s.shadow.position.set(.07, DIV_Y - .08, .02);
+      s.shadow.visible = false;
       return;
     }
     const [wd, h] = sizeOf(w, maxH);
