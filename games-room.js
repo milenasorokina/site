@@ -24,9 +24,10 @@ const P = {
   screen: '#0b1330', scan: '#091028', ink: '#15151c'
 };
 const BULBS = ['#ff91af', '#ffd27a', '#9fd3ff', '#ffb3c9', '#b8f2c8'];
-const COLORS = {
-  'deep_lake-1': '#2f8f9d', 'night_prints-5': '#b8324a', 'bitter_remedy-1': '#7a4fa3', 'reach_the_moon-1': '#3d5fc4',
-  'pronto_pizza-0': '#e2733a', 'hungry_dough-2': '#e8c07a', 'lucky_scratch-2': '#e8b83a', 'tower_defense_milena_sorokina-0': '#4f9a4a', 'little_town-0': '#e8436e'
+const COLORS = {   // each tape's shell takes the main colour of its own label picture, no two alike
+  'deep_lake-1': '#ff77a8', 'little_town-0': '#34479a', 'night_prints-5': '#b4b6c4', 'bitter_remedy-1': '#7a4fa3',
+  'reach_the_moon-1': '#3aa0ff', 'pronto_pizza-0': '#f07a2a', 'hungry_dough-2': '#f3c9a0', 'lucky_scratch-2': '#f5c518',
+  'tower_defense_milena_sorokina-0': '#e0263f'
 };
 
 // a 5x7 pixel font for the TV screen
@@ -89,9 +90,10 @@ function lightSprite(col) {
 
 // the front of a tape: a sticker (the game's label picture goes on it later, sharp) and a window with reels
 function makeFace(gm) {
-  const c = canvas(FW, FH), g = c.getContext('2d');
-  rect(g, P.ink, 0, 0, FW, FH); rect(g, '#26262f', 0, 0, FW, 1); rect(g, '#26262f', 0, 0, 1, FH);
-  rect(g, '#0b0b10', FW - 1, 0, 1, FH); rect(g, '#0b0b10', 0, FH - 1, FW, 1);
+  const c = canvas(FW, FH), g = c.getContext('2d'), [r, gg, b] = hexRgb(gm.color);
+  const dark = `rgb(${r * .62 | 0},${gg * .62 | 0},${b * .62 | 0})`, hi = `rgb(${r + (255 - r) * .3 | 0},${gg + (255 - gg) * .3 | 0},${b + (255 - b) * .3 | 0})`;
+  rect(g, gm.color, 0, 0, FW, FH); rect(g, hi, 0, 0, FW, 1); rect(g, hi, 0, 0, 1, FH);
+  rect(g, dark, FW - 1, 0, 1, FH); rect(g, dark, 0, FH - 1, FW, 1);
   rect(g, '#efe8da', 2, 2, FW - 4, 40);
   rect(g, '#1a1a22', LBL.x, LBL.y, LBL.s, LBL.s);
   rect(g, gm.color, 3, 32, FW - 6, 3);
@@ -99,7 +101,7 @@ function makeFace(gm) {
   rect(g, '#07070b', 6, 45, FW - 12, 8);
   const reel = x => { rect(g, '#3a2a20', x - 1, 48, 3, 3); [[-1, -1], [1, -1], [-2, 1], [2, 1], [-1, 3], [1, 3]].forEach(([a, b]) => px(g, '#dcd6c8', x + a, 48 + b)); px(g, '#0b0b10', x, 49); };
   reel(12); reel(22); rect(g, '#3a2a20', 14, 49, 6, 1);
-  px(g, '#3a3a46', 2, FH - 3); px(g, '#3a3a46', FW - 3, FH - 3);
+  px(g, dark, 2, FH - 3); px(g, dark, FW - 3, FH - 3);
   return c;
 }
 // the spine, the side you see on the shelf
