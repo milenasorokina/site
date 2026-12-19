@@ -26,7 +26,7 @@ const P = {
 const BULBS = ['#ff91af', '#ffd27a', '#9fd3ff', '#ffb3c9', '#b8f2c8'];
 const COLORS = {
   'deep_lake-1': '#2f8f9d', 'night_prints-5': '#b8324a', 'bitter_remedy-1': '#7a4fa3', 'reach_the_moon-1': '#3d5fc4',
-  'pronto_pizza-0': '#e2733a', 'hungry_dough-2': '#e8c07a', 'lucky_scratch-2': '#e8b83a', 'tower_defense_milena_sorokina-0': '#4f9a4a'
+  'pronto_pizza-0': '#e2733a', 'hungry_dough-2': '#e8c07a', 'lucky_scratch-2': '#e8b83a', 'tower_defense_milena_sorokina-0': '#4f9a4a', 'little_town-0': '#e8436e'
 };
 
 // a 5x7 pixel font for the TV screen
