@@ -25,9 +25,9 @@ const P = {
 };
 const BULBS = ['#ff91af', '#ffd27a', '#9fd3ff', '#ffb3c9', '#b8f2c8'];
 const COLORS = {   // each tape's shell takes the main colour of its own label picture, no two alike
-  'deep_lake-1': '#ff77a8', 'little_town-0': '#34479a', 'night_prints-5': '#b4b6c4', 'bitter_remedy-1': '#7a4fa3',
-  'reach_the_moon-1': '#3aa0ff', 'pronto_pizza-0': '#f07a2a', 'hungry_dough-2': '#f3c9a0', 'lucky_scratch-2': '#f5c518',
-  'tower_defense_milena_sorokina-0': '#e0263f'
+  'deep_lake-2': '#ff77a8', 'little_town-2': '#34479a', 'night_prints-5': '#b4b6c4', 'bitter_remedy-2': '#2fbf5a',
+  'reach_the_moon-1': '#3aa0ff', 'pronto_pizza-0': '#f07a2a', 'hungry_dough-3': '#f3c9a0', 'lucky_scratch-4': '#f5c518',
+  'tower_defense-0': '#e0263f'
 };
 
 // a 5x7 pixel font for the TV screen
