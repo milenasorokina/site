@@ -33,10 +33,10 @@ const HATS=['none','straw hat','beanie','cowboy hat','flower crown','cat ears','
 const GLS=['none','round glasses','sunglasses','heart glasses','monocle'];
 const EXT=['none','scarf','cape','angel wings','bee wings','backpack','balloon','tiny crow'];
 const _pc=new Map;
-function person(L,dir,fr,pose){const key=[L.sk,L.hs,L.hc,L.ey,L.tp,L.tc,L.bt,L.bc,L.ht,L.gl,L.ex,dir,fr,pose].join();let c=_pc.get(key);if(c)return c;if(_pc.size>900)_pc.clear();c=drawPerson(L,dir,fr,pose);_pc.set(key,c);return c}
+function person(L,dir,fr,pose){const key=[L.sk,L.hs,L.hc,L.ey,L.tp,L.tc,L.bt,L.bc,L.ht,L.gl,L.ex,L.un|0,L.bl|0,L.km|0,dir,fr,pose].join();let c=_pc.get(key);if(c)return c;if(_pc.size>900)_pc.clear();c=drawPerson(L,dir,fr,pose);_pc.set(key,c);return c}
 // dir 0 down 1 up 2 right (left is flipped)
-function drawPerson(L,dir,fr,pose){const sk=SKIN[L.sk],sd=shade(sk,-.16),hc=HAIRC[L.hc],hd=shade(hc,-.28),hl=shade(hc,.22),tc=CLOTHC[L.tc],td=shade(tc,-.25),tl=shade(tc,.3),bc=CLOTHC[L.bc],bd=shade(bc,-.25),ey=EYEC[L.ey];
- const top=TOPS[L.tp],bot=top=='dress'?'dress':BOTS[L.bt],hs=HAIRS[L.hs],hat=HATS[L.ht],ex=EXT[L.ex];
+function drawPerson(L,dir,fr,pose){const sk=SKIN[L.sk],sd=shade(sk,-.16),hc=HAIRC[L.hc],hd=shade(hc,-.28),hl=shade(hc,.22),tc=L.un?'#fff6ee':CLOTHC[L.tc],td=shade(tc,-.25),tl=shade(tc,.3),bc=CLOTHC[L.bc],bd=shade(bc,-.25),ey=EYEC[L.ey];
+ const un=L.un,top=un?'under':TOPS[L.tp],bot=un?'boxers':top=='dress'?'dress':BOTS[L.bt],hs=HAIRS[L.hs],hat=HATS[L.ht],ex=un?'none':EXT[L.ex];
  const A=[0,1,0,-1][fr%4],by=(fr%2&&pose=='walk')?1:0,sit=pose=='sit'||pose=='ride';
  const Y=8; // vertical offset for hats
  return mk(34,46,g=>{const X=5;const r=(x,y,w,h,c)=>g.r(X+x,Y+y,w,h,c),e=(x,y,a,b,c)=>g.e(X+x,Y+y,a,b,c);
@@ -52,14 +52,17 @@ function drawPerson(L,dir,fr,pose){const sk=SKIN[L.sk],sd=shade(sk,-.16),hc=HAIR
   // legs
   const sh=L.bt==1?sk:bc,ls=dir==2?A*2:0,shoe='#5a3422';
   if(pose!='lie'){
-  if(sit){if(dir==2){r(11,26,6,3,bot=='shorts'?sk:bc);r(16,27,2,4,shoe)}else{r(8,26,3,4,bot=='shorts'?sk:bc);r(13,26,3,4,bot=='shorts'?sk:bc);r(8,30,3,1,shoe);r(13,30,3,1,shoe)}}
+  if(sit&&un){if(dir==2){r(11,26,6,3,sk);r(10,25,4,3,'#9fdcff');r(12,26,1,1,'#ff2f5d');r(16,27,2,4,shoe)}else{r(8,26,3,4,sk);r(13,26,3,4,sk);r(8,25,8,3,'#9fdcff');r(9,26,1,1,'#ff2f5d');r(13,26,1,1,'#ff2f5d');r(8,30,3,1,shoe);r(13,30,3,1,shoe)}}
+  else if(sit){if(dir==2){r(11,26,6,3,bot=='shorts'?sk:bc);r(16,27,2,4,shoe)}else{r(8,26,3,4,bot=='shorts'?sk:bc);r(13,26,3,4,bot=='shorts'?sk:bc);r(8,30,3,1,shoe);r(13,30,3,1,shoe)}}
   else{const l1=dir==2?9-ls:9,l2=dir==2?12+ls:13,h1=dir!=2&&A>0?1:0,h2=dir!=2&&A<0?1:0;
    r(l2,26,3,4-h2,sk);r(l1,26,3,4-h1,sk);
    if(bot=='jeans'){r(l2,26,3,4-h2,bd);r(l1,26,3,4-h1,bc)}else if(bot=='shorts'){r(l2,26,3,2,bd);r(l1,26,3,2,bc)}
    r(l2,30-h2,dir==2?4:3,2,shoe);r(l1,30-h1,dir==2?4:3,2,shoe);
+   if(un){r(l2,26,3,2,'#7cc4ee');r(l1,26,3,2,'#9fdcff');r(l1,28-h1,3,2,'#fff');r(l2,28-h2,3,2,'#fff');r(l1,28-h1,3,1,sk);r(l2,28-h2,3,1,sk)}
    if(bot=='skirt'){r(8,25+b,9,2,bc);r(7,27+b,11,1,bd)}if(bot=='long skirt'){r(8,25+b,9,2,bc);r(7,27+b,11,3,bc);r(6,29+b,13,1,bd);for(let i=0;i<4;i++)r(8+i*3,28+b,1,1,tl)}}}
   // body
   const bw=dir==2?7:8,bx=dir==2?9:8;r(bx,19+b,bw,7,tc);r(bx,25+b,bw,1,td);
+  if(un){r(bx,24+b,bw,3,'#9fdcff');r(bx,23+b,bw,1,'#ff2f5d');for(const[i,j]of[[1,25],[4,26],[6,25]])r(bx+i,j+b,1,1,'#ff2f5d');if(dir!=1)r(bx+2,19+b,bw-4,1,sk);r(bx,19+b,1,1,sk);r(bx+bw-1,19+b,1,1,sk)}
   if(top=='dress'){r(bx-1,24+b,bw+2,3,tc);r(bx-2,27+b,bw+4,2,tc);r(bx-2,28+b,bw+4,1,td);if(dir!=1)r(bx+2,20+b,bw-4,1,tl)}
   if(top=='striped')for(let i=0;i<3;i++)r(bx,20+b+i*2,bw,1,'#fff1e8');
   if(top=='overalls'){r(bx,22+b,bw,4,bc);r(bx+1,19+b,1,3,bc);r(bx+bw-2,19+b,1,3,bc);if(dir!=1)r(bx+3,23+b,2,1,bd)}
@@ -69,8 +72,9 @@ function drawPerson(L,dir,fr,pose){const sk=SKIN[L.sk],sd=shade(sk,-.16),hc=HAIR
   if(top=='suit'&&dir==0){r(11,19+b,2,4,'#fff');r(11,20+b,1,3,'#ff004d')}
   if(top=='raincoat'){r(bx-1,24+b,bw+2,3,tc);if(dir==0)for(let i=0;i<3;i++)r(12,20+b+i*2,1,1,'#fff')}
   // arms
-  const sl=top=='tee'||top=='dress'||top=='overalls'?2:5,arm=(x,y,h)=>{r(x,y,2,h,sk);r(x,y,2,Math.min(h,sl),td)};
+  const sl=un?0:top=='tee'||top=='dress'||top=='overalls'?2:5,arm=(x,y,h)=>{r(x,y,2,h,sk);r(x,y,2,Math.min(h,sl),td)};
   if(pose=='carry'||pose=='cheer'){if(dir==2){arm(12,13+b,7)}else{r(4,12+b,2,8,sk);r(18,12+b,2,8,sk);r(4,16+b,2,4,td);r(18,16+b,2,4,td);r(6,19+b,2,2,td);r(16,19+b,2,2,td)}}
+  else if(pose=='shy'){if(dir==2){r(11,20,2,4,sk);r(12,23,5,2,sk)}else if(dir==0){r(6,20,2,4,sk);r(16,20,2,4,sk);r(7,23,5,2,sk);r(12,23,5,2,sk);r(11,23,1,2,sd)}else{r(6,20,2,4,sk);r(16,20,2,4,sk)}}
   else if(pose=='reach'){if(dir==2){r(14,20+b,6,2,sk);r(14,20+b,sl,2,td)}else if(dir==0){arm(6,20+b,7);arm(16,20+b,7)}else{arm(6,17+b,5);arm(16,17+b,5)}}
   else if(dir==2){arm(11+(pose=='walk'?A*2:0),20+b,6)}else{arm(6,20+b+(A>0?1:0),6);arm(16,20+b+(A<0?1:0),6)}
   if(ex=='scarf'){r(bx-1,18+b,bw+2,2,'#ff004d');r(dir==1?14:9,20+b,2,5,'#d0003f')}
@@ -81,6 +85,8 @@ function drawPerson(L,dir,fr,pose){const sk=SKIN[L.sk],sd=shade(sk,-.16),hc=HAIR
   if(dir==0){const cl=pose=='lie'||pose=='kiss';for(const q of[9,14]){if(cl)r(q-1,hy+7,2,1,OUT);else{r(q,hy+5,1,3,ey);r(q,hy+5,1,1,OUT);if(L.ey>0)r(q,hy+7,1,1,shade(ey,.3))}}
    r(7,hy+8,2,1,'#ff9d9d');r(15,hy+8,2,1,'#ff9d9d');if(pose=='cheer')r(11,hy+8,2,2,'#a02040');else r(11,hy+9,2,1,shade(sk,-.4))}
   if(dir==2){const q=15;if(pose=='kiss')r(q-1,hy+6,2,1,OUT);else{r(q,hy+5,1,3,ey);r(q,hy+5,1,1,OUT)}r(14,hy+8,2,1,'#ff9d9d');r(17,hy+8,1,1,shade(sk,-.4));r(18,hy+6,1,2,sk);if(pose=='kiss')r(18,hy+8,1,1,'#ff5d7d')}
+  if(L.bl&&dir!=1){if(dir==0){r(7,hy+7,3,2,'#ff5f6e');r(14,hy+7,3,2,'#ff5f6e')}else r(13,hy+7,3,2,'#ff5f6e')}
+  if(L.km&&dir!=1){for(const[i,j]of dir==0?[[7,4],[14,3],[8,9],[15,9]]:[[14,4],[12,9],[15,9]]){r(i,hy+j,2,1,'#e0184a');r(i,hy+j+1,2,1,'#ff5d86')}}
   // hair
   if(hs!='bald'&&hs!='mohawk'){
    r(hx+1,hy-2,10,3,hc);r(hx,hy-1,12,3,hc);r(hx+3,hy-2,4,1,hl);

@@ -109,7 +109,7 @@ const ACT={
 const cnt=q=>{let n=0;for(const i in S.a){const a=S.a[i];if(a.x>q.x&&a.x<q.x+q.w&&a.y>q.y&&a.y<q.y+q.h)n++}return n};
 // ---------- simulation (host) ----------
 let secT=0;
-function nextMorning(){S.day+=S.t>.5?1:0;S.t=.27;for(const i in S.o){const o=S.o[i];if(o.k=='bed'&&o.c)growBed(o,9999);else if(o.k=='tree'){o.g+=200;if(FRUIT.includes(o.t)&&(season()!=3||EVER.includes(o.t)))o.f=99}else if(o.k=='beehive'||o.c)o.g=99;DO.add(+i)}for(const i in S.a){S.a[i].t+=999;DA.add(+i)}ev({e:'toast',m:'Good morning! Everything grew overnight'});ev({e:'wake'});snd(10);dG=true}
+function nextMorning(){S.day+=S.t>.5?1:0;S.t=.27;for(const i in S.o){const o=S.o[i];if(o.k=='bed'&&o.c)growBed(o,9999);else if(o.k=='tree'){o.g+=200;if(FRUIT.includes(o.t)&&(season()!=3||EVER.includes(o.t)))o.f=99}else if(o.k=='beehive'||o.c)o.g=99;DO.add(+i)}for(const i in S.a){S.a[i].t+=999;DA.add(+i)}ev({e:'toast',m:'Good morning! Everything grew overnight'});ev({e:'wake',who:Object.keys(PL).length>1&&R(1)<.25?pick(Object.keys(PL)):0});snd(10);dG=true}
 function growBed(o,d){const N=growT(o);if(o.g>=N)return;const b=Math.min(3,o.g*3/N|0);o.g=Math.min(N,o.g+d);if(o.g>=N){const r=Math.random();o.q=r<.0033?2:r<.063?1:0}if(Math.min(3,o.g*3/N|0)!=b)DO.add(o.i)}
 function forceDis(k){S.dis={k,p:'warn',t:20,x:-60,y:200+R(300),hp:14};dG=true;for(const i in S.a){const a=S.a[i];if(a.by){a.by=0;a.md=0}DA.add(+i)}ev({e:'warn',k})}
 function sim(dt){S.t+=dt/DAY;if(S.t>=1){S.t-=1;S.day++;dG=true}
