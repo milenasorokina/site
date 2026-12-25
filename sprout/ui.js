@@ -36,7 +36,7 @@ function social(e){const A=PL[e.a],B=PL[e.b];if(!A||!B||A.sc!=B.sc)return;const 
  if(k=='carry'){if(B==me&&!me.ani){stand();me.by=A.id;me.ps='cheer'}B.by=A.id;txt(sc,A.x,A.y-50,'hup!');sfx(6);return}
  if(k=='toss'){B.by=null;if(B==me){me.by=null;const s=A.d==2?1:A.d==3?-1:0;me.x=A.x;me.y=A.y+1;me.z=24;me.vx=s*190;me.vy=A.d==0?120:A.d==1?-120:20;me.vz=120;me.ps='cheer'}sfx(3);txt(sc,A.x,A.y-50,ln);return}
  if(k=='down'){B.by=null;if(B==me){me.by=null;me.x=A.x+(A.d==3?-14:14);me.y=A.y;me.z=0}return}
- if(near_){if(A==me){const s=me.x<B.x?-1:1;me.x=B.x+s*(k=='hug'?11:k=='kiss'?13:15);me.y=B.y+(k=='hug'?.5:0);me.d=s<0?2:3;me.z=0}else if(B==me){me.d=A.x<me.x?3:2}if(A==me||B==me){me.fz=now+(k=='dance'?5:k=='hug'?2.2:k=='kick'?.1:k=='kiss'?1.6:.7);me.m=0;q=null}if(A!=me)A.d=A.x<B.x?2:3;if(B!=me)B.d=A.x<B.x?3:2}
+ if(near_){if(A==me){const s=me.x<B.x?-1:1;me.x=B.x+s*(k=='hug'?13:k=='kiss'?17:16);me.y=B.y+(k=='hug'?.5:0);me.d=s<0?2:3;me.z=0}else if(B==me){me.d=A.x<me.x?3:2}if(A==me||B==me){me.fz=now+(k=='dance'?5:k=='hug'?2.2:k=='kick'?.1:k=='kiss'?1.6:.7);me.m=0;q=null}if(A!=me)A.d=A.x<B.x?2:3;if(B!=me)B.d=A.x<B.x?3:2}
  A.an={k,t:now,d:D,r:'a'};if(k!='boo'&&k!='spin')B.an={k,t:now,d:D,r:'b'};
  const mx=(A.x+B.x)/2,my=Math.min(A.y,B.y)-30,later=(ms,f)=>setTimeout(f,ms),hitTxt=()=>txt(sc,B.x,B.y-38,ln,'#ffec27');
  const stars=()=>burst(sc,B.x,B.y-26,['#ffec27','#fff'],10,50);
@@ -59,7 +59,7 @@ function moveMe(dt){
  me.m=0;if(me.fz>now||me.sit||fs){return}
  let vx=0,vy=0,sp=82;const A=me.ani&&S.a[me.ani];if(A&&A.md=='ride')sp={chicken:104,duck:78,sheep:92,pig:112,cow:96,dog:150,goat:128,cat:138,alpaca:132,capybara:70,peacock:110,'guinea pig':122}[A.k]||100;else if(A||carried())sp=66;
  const kx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),ky=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
- if(kx||ky){vx=kx;vy=ky;q=null}else if(q){const d=dist(q.x,q.y,me.x,me.y);if(d<=q.r){const f=q.f;q=null;f();return}q.t-=dt;if(q.t<0){q=null;return}vx=q.x-me.x;vy=q.y-me.y}
+ if(kx||ky){vx=kx;vy=ky;q=null}else if(q){const d=dist(q.x,q.y,me.x,me.y);if(d<=q.r){const f=q.f;q=null;f();return}q.t-=dt;if(q.t<0||q.s>.7){const f=q.f,n=d<q.r+46;q=null;if(n)f();return}const px_=me.x,py_=me.y,Q=q;setTimeout(()=>{if(q==Q&&Math.abs(me.x-px_)+Math.abs(me.y-py_)<.2)Q.s=(Q.s||0)+dt;else Q.s=0},0);vx=q.x-me.x;vy=q.y-me.y}
  else if(!tool||tool.t=='seed'){if(still||overUI||!mIn||panel)return;const dx=wx()-me.x,dy=wy()-(me.y-10),d=Math.hypot(dx,dy);if(d<(me.go?9:19)){me.go=0;return}me.go=1;vx=dx;vy=dy;sp*=Math.min(1,.45+d/70)}else return;
  const n=Math.hypot(vx,vy)||1;vx/=n;vy/=n;const nx=me.x+vx*sp*dt,ny=me.y+vy*sp*dt;let mv=0;if(!solid(nx,me.y)){me.x=nx;mv=Math.abs(vx)>.05}if(!solid(me.x,ny)){me.y=ny;mv=mv||Math.abs(vy)>.05}if(solid(me.x,me.y)){me.y+=60*dt}
  me.d=Math.abs(vx)>Math.abs(vy)*.8?(vx>0?2:3):vy>0?0:1;me.m=mv?1:0;if(mv&&(now*4|0)!=moveMe.s){moveMe.s=now*4|0;if(Math.random()<.4)PT.push({s:me.sc,x:me.x,y:me.y,vx:0,vy:-4,g:0,c:season()==3?'#fff':'#d8c8a8',t:.3,z:1})}
