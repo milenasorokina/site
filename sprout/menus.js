@@ -77,14 +77,14 @@ addEventListener('keyup',e=>{keys[e.code]=0});
 // ---------- start ----------
 function save(){if(S&&ready)ls.s('farm.'+code,JSON.stringify({t:Date.now(),S}))}
 function mkCode(){const a='abcdefghjkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(12));return[...b].map(v=>a[v%a.length]).join('')}
-function loadFarm(){const j=ls.g('farm.'+code);if(j)try{S=JSON.parse(j).S;S.dis=null;S.crow=null;for(const i in S.a){const a=S.a[i];if(a.by){a.by=0;a.md=0}a.dx=a.dy=null}return 1}catch(e){}return 0}
+function loadFarm(){const j=ls.g('farm.'+code);if(j)try{S=JSON.parse(j).S;S.dis=null;S.crow=null;for(const i in S.o){const o=S.o[i];if(o.k=='tree'&&!FRUIT.includes(o.t))o.f=0}for(const i in S.a){const a=S.a[i];if(a.by){a.by=0;a.md=0}a.dx=a.dy=null}return 1}catch(e){}return 0}
 let waitT=0;function boot(){resize();buildArt();buildEm();
  let L_;try{L_=JSON.parse(ls.g('look'))}catch(e){}me=PL[NET.id]={id:NET.id,x:HX,y:HY+40,z:0,vx:0,vy:0,vz:0,d:0,m:0,sc:'f',ps:'walk',L:Object.assign({},DEFL,L_||{})};const nw=!L_;musicOn=ls.g('mus')!='0';sfxOn=ls.g('sfx')!='0';seed=+ls.g('seed')||1;
  own=true;const mine=ls.g('code'),h=location.hash.slice(1).toLowerCase().replace(/[^a-z0-9]/g,'');if(h&&h!=mine){code=h;own=false}else{code=mine||mkCode();ls.s('code',code)}
  host=own;if(own){if(!loadFarm())newState();ready=true}else{const bk=S;S=null;newState();S.dis=null}
  $('#tlook').style.display=nw?'none':'';$('#tlook').onclick=()=>openLook();$('#tmsg').textContent=own?'a little farm for two':'You are invited to a farm!';const pb=$('#play');pb.textContent=own?'Play':'Join the farm';
  pb.onclick=()=>{audioStart();const g=()=>{document.body.classList.remove('title');started=true;me.x=HX+R(40)-20;me.y=HY+36;camSnap=1;hud();NET.send({t:'p',p:pk(),L:me.L});if(nw)openHelp()};const w=()=>{if(ready)return g();pb.disabled=true;pb.textContent='Looking for the farm...';waitT=performance.now();onReady=()=>{pb.disabled=false;g()}};nw&&!ls.g('look')?openLook(true,w):w()};
- if(window.mqtt||/net=local/.test(location.search))NET.start(code,host,onNet,()=>{});
+ if(window.mqtt||/net=local/.test(location.search)){NET.setOwn(own);NET.start(code,host,onNet,()=>{})}
  const wk=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)'])));let lt=performance.now(),pg=0,sv=0;wk.onmessage=()=>{const t=performance.now(),dt=Math.min(1,(t-lt)/1000);lt=t;pg+=dt;sv+=dt;if(pg>2){pg=0;NET.tick();if(!ready)NET.send({t:'need'})}if(!S)return;if(host){if(started)sim(dt);flush(dt)}else if(ready){S.t=(S.t+dt/DAY)%1}sendMe(dt);if(document.hidden)now=t/1000;if(sv>10){sv=0;if(ready)save()}
   if(waitT&&!ready&&t-waitT>9000){waitT=t+1e9;$('#tmsg').textContent=NET.up().some(v=>v)?'The farm is asleep: your friend has to open the game first. This page will join by itself.':'No connection. Check the internet or turn off the VPN and ad blocker, then reload the page.';if(ls.g('farm.'+code)&&!$('#bk')){const b=btn('Open my saved copy of the farm',()=>{host=true;loadFarm();ready=true;onReady()},'s');$('#ttl').insertBefore(b,$('#tlook'))}}};
  addEventListener('beforeunload',save);
