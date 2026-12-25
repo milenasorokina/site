@@ -95,4 +95,4 @@ function tick(dt){for(const i in S.a){const a=S.a[i];if(a.dx==null||Math.abs(a.x
  if(!started){me.x=HX+110+Math.sin(now*.1)*160;me.y=HY+110;me.sc='f';return}
  moveMe(dt);holdBeds();fishUp();if((now*2|0)!=tick.a){tick.a=now*2|0;ambient(me.sc,S.wx&&S.wx.k,now);if(me.sc!=tick.s||!!fs!=tick.f){tick.s=me.sc;tick.f=!!fs;hud()}const p=partner(),k=p?p.sc+(p.L?1:0):'';if(k!=tick.p){tick.p=k;hud()}}
  if(me.zz&&!isNight()){stand()}}
-loadSheet(()=>{const g=()=>boot();document.fonts?Promise.all([document.fonts.load('20px Dig','0123'),document.fonts.load('600 20px Pix'),document.fonts.load('400 20px Pix')]).then(g,g):g()});
+unlocked.then(()=>loadSheet(()=>{const g=()=>boot();document.fonts?Promise.all([document.fonts.load('20px Dig','0123'),document.fonts.load('600 20px Pix'),document.fonts.load('400 20px Pix')]).then(g,g):g()}));

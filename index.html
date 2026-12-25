@@ -486,5 +486,8 @@ paint();
 }
 </script>
 <script>{const dds=document.querySelectorAll(".dd"),shut=()=>dds.forEach(d=>{d.classList.remove("open");d.querySelector(".ddb").setAttribute("aria-expanded","false")});dds.forEach(d=>{const b=d.querySelector(".ddb"),m=d.querySelector(".ddm");b.addEventListener("click",e=>{e.stopPropagation();const o=!d.classList.contains("open");shut();if(!o)return;d.classList.add("open");b.setAttribute("aria-expanded","true");if(getComputedStyle(m).position==="fixed"){const r=d.getBoundingClientRect();m.style.top=r.bottom+"px";m.style.left=Math.max(8,Math.min(r.left-14,innerWidth-m.offsetWidth-8))+"px"}});m.addEventListener("click",shut)});document.addEventListener("click",e=>{if(!e.target.closest(".dd"))shut()});addEventListener("keydown",e=>{if(e.key==="Escape")shut()});addEventListener("scroll",e=>{if(!(e.target.closest&&e.target.closest(".ddm")))shut()},true)}</script>
+<script>
+(function(){var w='KeyP KeyA KeyS KeyS KeyW KeyO KeyR KeyD',b=[];addEventListener('keydown',function(e){if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable)return;b.push(e.code);b=b.slice(-8);if(b.join(' ')===w){try{localStorage.setItem('sprout.open','1')}catch(x){}location.href='/sprout/'}})})();
+</script>
 </body>
 </html>

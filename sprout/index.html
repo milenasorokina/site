@@ -1,5 +1,11 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Sprout</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="icon.png">
+<html lang="en"><head><meta charset="utf-8"><title>Sprout</title><script>
+window.unlocked=new Promise(function(ok){var g=function(k){try{return localStorage.getItem('sprout.'+k)}catch(e){return null}},H=document.documentElement;
+if(location.hash.length>8||g('open')||g('look')||/net=local/.test(location.search))return ok();
+H.className='lock';document.title='\u200b';var w='KeyP KeyA KeyS KeyS KeyW KeyO KeyR KeyD',b=[];addEventListener('keydown',function f(e){b.push(e.code);b=b.slice(-8);if(b.join(' ')===w){removeEventListener('keydown',f);try{localStorage.setItem('sprout.open','1')}catch(x){}H.className='';document.title='Sprout';ok()}})});
+</script>
+<style>html.lock,html.lock body{background:#fff}html.lock body>*{display:none!important}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="icon.png">
 <style>
 @font-face{font-family:Pix;src:url(pixelify-sans-latin-600-normal.woff2);font-weight:600}@font-face{font-family:Pix;src:url(pixelify-sans-latin-400-normal.woff2);font-weight:400}
 @font-face{font-family:Pix;src:url(pixelify-sans-cyrillic-600-normal.woff2);font-weight:600;unicode-range:U+0400-04FF}@font-face{font-family:Pix;src:url(pixelify-sans-cyrillic-400-normal.woff2);font-weight:400;unicode-range:U+0400-04FF}
@@ -24,4 +30,4 @@ input,textarea{font:400 18px Pix,monospace;padding:8px 10px;border:3px solid #29
 <div id="hud"><div id="stat" class="box"></div><div id="ord" class="box"></div><div id="bar" class="box"></div><div id="who" class="box"></div><div id="hint"></div><div id="log"></div><input id="chat" maxlength="140" placeholder="write and press Enter" autocomplete="off"><button id="calm">Leave the beach</button></div><div id="toasts" style="position:fixed"></div>
 <div id="ttl"><h1>SPROUT</h1><p id="tmsg"></p><button class="go" id="play">Play</button><button class="s" id="tlook">Change my look</button><p style="font-size:16px">game and design: milena sorokina</p></div>
 <div id="ov"><div id="win" class="box"></div></div>
-<script src="mqtt.min.js?v=1798179766"></script><script src="data.js?v=1798179766"></script><script src="art.js?v=1798179766"></script><script src="net.js?v=1798179766"></script><script src="sim.js?v=1798179766"></script><script src="audio.js?v=1798179766"></script><script src="game.js?v=1798179766"></script><script src="ui.js?v=1798179766"></script><script src="menus.js?v=1798179766"></script></body></html>
+<script src="mqtt.min.js?v=1798180032"></script><script src="data.js?v=1798180032"></script><script src="art.js?v=1798180032"></script><script src="net.js?v=1798180032"></script><script src="sim.js?v=1798180032"></script><script src="audio.js?v=1798180032"></script><script src="game.js?v=1798180032"></script><script src="ui.js?v=1798180032"></script><script src="menus.js?v=1798180032"></script></body></html>
