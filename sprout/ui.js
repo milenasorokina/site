@@ -59,9 +59,9 @@ function moveMe(dt){
  me.m=0;if(me.fz>now||me.sit||fs){return}
  let vx=0,vy=0,sp=82;const A=me.ani&&S.a[me.ani];if(A&&A.md=='ride')sp={chicken:104,duck:78,sheep:92,pig:112,cow:96,dog:150,goat:128,cat:138,alpaca:132,capybara:70,peacock:110,'guinea pig':122}[A.k]||100;else if(A||carried())sp=66;
  const kx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),ky=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
- if(kx||ky){vx=kx;vy=ky;q=null}else if(q){const d=dist(q.x,q.y,me.x,me.y);if(d<=q.r){const f=q.f;q=null;f();return}q.t-=dt;if(q.t<0||q.s>.7){const f=q.f,n=d<q.r+46;q=null;if(n)f();return}const px_=me.x,py_=me.y,Q=q;setTimeout(()=>{if(q==Q&&Math.abs(me.x-px_)+Math.abs(me.y-py_)<.2)Q.s=(Q.s||0)+dt;else Q.s=0},0);vx=q.x-me.x;vy=q.y-me.y}
- else if(!tool||tool.t=='seed'){if(still||overUI||!mIn||panel)return;const dx=wx()-me.x,dy=wy()-(me.y-10),d=Math.hypot(dx,dy);if(d<(me.go?9:19)){me.go=0;return}me.go=1;vx=dx;vy=dy;sp*=Math.min(1,.45+d/70)}else return;
- const n=Math.hypot(vx,vy)||1;vx/=n;vy/=n;const nx=me.x+vx*sp*dt,ny=me.y+vy*sp*dt;let mv=0;if(!solid(nx,me.y)){me.x=nx;mv=Math.abs(vx)>.05}if(!solid(me.x,ny)){me.y=ny;mv=mv||Math.abs(vy)>.05}if(solid(me.x,me.y)){me.y+=60*dt}
+ const held=M_.d&&M_.go&&now-M_.t>.22&&!overUI&&mIn&&!panel&&!tool;if(kx||ky){vx=kx;vy=ky;q=null}else if(held){q=null;const dx=wx()-me.x,dy=wy()-me.y,d=Math.hypot(dx,dy);if(d<5)return;vx=dx;vy=dy}else if(q){const d=dist(q.x,q.y,me.x,me.y);if(d<=q.r){const f=q.f;q=null;f();return}q.t-=dt;if(q.t<0||q.s>.7){const f=q.f,n=d<q.r+46;q=null;if(n)f();return}const px_=me.x,py_=me.y,Q=q;setTimeout(()=>{if(q==Q&&Math.abs(me.x-px_)+Math.abs(me.y-py_)<.2)Q.s=(Q.s||0)+dt;else Q.s=0},0);vx=q.x-me.x;vy=q.y-me.y}
+ else return;
+ const n=Math.hypot(vx,vy)||1;vx/=n;vy/=n;if(n<sp*dt&&!kx&&!ky)sp=n/dt;const nx=me.x+vx*sp*dt,ny=me.y+vy*sp*dt;let mv=0;if(!solid(nx,me.y)){me.x=nx;mv=Math.abs(vx)>.05}if(!solid(me.x,ny)){me.y=ny;mv=mv||Math.abs(vy)>.05}if(solid(me.x,me.y)){me.y+=60*dt}
  me.d=Math.abs(vx)>Math.abs(vy)*.8?(vx>0?2:3):vy>0?0:1;me.m=mv?1:0;if(mv&&(now*4|0)!=moveMe.s){moveMe.s=now*4|0;if(Math.random()<.4)PT.push({s:me.sc,x:me.x,y:me.y,vx:0,vy:-4,g:0,c:season()==3?'#fff':'#d8c8a8',t:.3,z:1})}
  if(me.sc=='h'&&me.y>HOUSE[S.house.lv][1]-6&&Math.abs(me.x-HOUSE[S.house.lv][0]/2)<16&&me.d==0)go('f',HX,HY+14);
  if(me.sc=='f'&&me.x>FW-14&&Math.abs(me.y-330)<26&&!panel){me.x-=16;openMap()}}
@@ -73,10 +73,11 @@ const boxHit=(o,x,y)=>{if(o.k=='bed')return Math.abs(x-o.x)<=8&&Math.abs(y-o.y)<
 function hitObj(x,y,f){let b=null;for(const i in S.o){const o=S.o[i];if(o.s!=me.sc||f&&!f(o))continue;if(boxHit(o,x,y)){const pr=(FLATK(o)||o.k=='pen'?-1e4:0)+(o.k=='bed'?500:0)+o.y;if(!b||pr>b[0])b=[pr,o]}}return b&&b[1]}
 function hitAni(x,y){if(me.sc!='f'||S.dis)return null;let b=null;for(const i in S.a){const a=S.a[i];if(a.by)continue;const s=aSpr(a),h=a.k=='guest'?36:s.height,ax=a.dx==null?a.x:a.dx,ay=a.dy==null?a.y:a.dy;const w=a.k=='guest'?18:s.width;if(Math.abs(x-ax)<w/2+3&&y<ay+3&&y>ay-h-14&&(!b||a.y>b.y))b=a}return b}
 // ---------- clicking ----------
-function click(right){audioStart();const x=wx(),y=wy();if(fs){fishClick();return}
+const walk=(x,y)=>{M_.go=true;q={x,y,r:2.5,t:12,w:1,f:()=>{}}};
+function click(right){audioStart();const x=wx(),y=wy();M_.go=false;if(fs){fishClick();return}
  if(me.by){const A=PL[me.by];me.by=null;me.vz=120;me.z=20;me.vx=R(80)-40;me.ps='walk';if(A)A.an=null;return}
  const car=carried();if(car&&!right){req({k:'soc',s:'toss',b:car.id});car.by=null;return}
- if(me.sit&&!right){stand();still=false;lastMove=0;return}
+ if(me.sit&&!right){const sx=me.x,sy=me.y;stand();if(dist(x,y,sx,sy-10)<16)return}
  if(tool){if(right){setTool(null);return}toolClick(x,y);return}
  const pr=partner();if(pr&&pr.sc==me.sc&&!pr.by&&Math.abs(x-pr.x)<11&&y<pr.y+3&&y>pr.y-38){openSoc(pr);return}
  if(Math.abs(x-me.x)<9&&y<me.y+2&&y>me.y-36&&right){openEmo();return}
@@ -86,8 +87,10 @@ function click(right){audioStart();const x=wx(),y=wy();if(fs){fishClick();return
  if(me.sc=='m'){const i=STALL.findIndex(s=>Math.abs(x-s[3])<40&&y<s[4]+4&&y>s[4]-64);if(i>=0){to(STALL[i][3],STALL[i][4]+12,22,()=>openStall(i));return}if(x<42&&y>200&&y<240){openMap();return}if(dist(x,y,290,196)<22){req({k:'wish',s:'m',x:290,y:196});return}}
  if(me.sc=='h'&&y>HOUSE[S.house.lv][1]-10&&Math.abs(x-HOUSE[S.house.lv][0]/2)<16){to(HOUSE[S.house.lv][0]/2,HOUSE[S.house.lv][1]-10,12,()=>GO.f());return}
  if(me.sc=='b'){if(x<40&&y>84&&y<120){openMap();return}const seats=[[252,82,-1],[272,82,-1],[283,102,3],[357,102,3],[345,16,8],[363,16,8]];for(const[a,b,z]of seats)if(Math.abs(x-a)<12&&Math.abs(y-b)<12){const f=()=>sitAt(a,b,z,1);if(b<24)f();else to(a,b,60,f);return}if(shoot&&y<-34){beep(40,0,0,.2);beep(45,0,.1,.3);txt('b',x,y,'make a wish...','#ffec27');return}}
- const o=hitObj(x,y);if(o){if(right&&o.k!='bed'){openObj(o);return}if(useObj(o,right))return}
- if((me.sc=='f'&&inPond(x,y,-4))||(me.sc=='b'&&y<18&&y>-34)){startFish(x,y);return}}
+ const o=hitObj(x,y);if(o){if(right){if(o.k=='bed'&&!o.c)openSeeds(o.i);else openObj(o);return}if(o.k=='bed')M_.go=true;if(useObj(o,right))return}
+ if(right){openSeeds();return}
+ if((me.sc=='f'&&inPond(x,y,-4))||(me.sc=='b'&&y<18&&y>-34)){to(x,y,98,()=>startFish(x,y));return}
+ walk(x,y)}
 function useObj(o,right){const I=IT[o.k]||{};if(o.k=='bed'){bedClick(o,right);return 1}if(o.k=='tree'){to(o.x,o.y,30,()=>{me.an={k:'act',t:now,d:.4,r:'a'};req({k:'shake',i:o.i})});return 1}if(o.sh){to(o.x,o.y,20,()=>req({k:'shell',i:o.i}));return 1}if(o.gr){to(o.x,o.y,20,()=>req({k:'stone',i:o.i}));return 1}
  if(o.k=='wardrobe'){to(o.x,o.y+6,26,()=>openLook());return 1}if(I.bed){to(o.x,o.y+4,30,()=>{const s=partner()&&partner().sit&&Math.abs(partner().x-(o.x-8))<6?1:-1;sitAt(o.x+s*8,o.y-9,0,1,'lie');me.sit.dz=30;if(isNight()){me.zz=1;req({k:'sleep',v:1});if(partner())toast('Good night... waiting for everyone to go to bed')}else toast('You can sleep when it gets dark. Just resting')});return 1}
  if(I.sit){const s=sprOf(o),n=s.width>34?[-9,9]:[0],pr=partner();let sx=n[0];if(n.length>1){sx=x0(o,n,wx())}if(pr&&pr.sit&&Math.abs(pr.x-o.x-sx)<6&&n.length>1)sx=-sx;const f=()=>{sitAt(o.x+sx,o.y-1,I.sit>0?I.sit-2:0,1);me.sit.sw=I.swing};if(I.water)f();else to(o.x,o.y+4,34,f);return 1}
@@ -104,7 +107,7 @@ function setTool(t){if(me.sit)stand();tool=t;pan={x:0,y:0};drag=null;gho.f=0;hud
 function hint(){const h=$('#hint');if(!tool){h.className='';return}h.innerHTML={bed:`Click anywhere to dig a bed, <b>$${bedPrice()}</b> each. Hold to dig many`,pen:'Press and drag to draw a pen of any size',move:'Click anything to pick it up into your bag',place:`Click to place: <b>${tool.n}</b>. R flips it`}[tool.t]+' <button onclick="setTool(null)">Done</button>';h.className='on'}
 function ghost(){if(!tool)return;let x=Math.round(wx()),y=Math.round(wy());if(tool.t=='bed'){let b=null,bd=26;for(const i in S.o){const o=S.o[i];if(o.k!='bed')continue;const ax=Math.round((x-o.x)/16)*16+o.x,ay=Math.round((y-o.y)/16)*16+o.y,near_=Math.max(Math.abs(o.x-x),Math.abs(o.y-y));if(near_<bd&&Math.abs(ax-x)<7&&Math.abs(ay-y)<7){bd=near_;b=[ax,ay]}}if(b){x=b[0];y=b[1]}gho.ok=me.sc=='f'&&bedOK(x,y)}else if(tool.t=='place'){const I=IT[tool.n];if(I.wall)y=Math.max(16,Math.min(34,y));else y+=Math.min(8,(sprOf({k:tool.n,g:999,t:I.tree||'oak'}).height/2)|0);if(tool.n=='path'){x=Math.round(x/2)*2}gho.ok=putOK(tool.n,me.sc,x,y)}else gho.ok=1;gho.x=x;gho.y=y}
 function toolClick(x,y){ghost();if(tool.t=='bed'){if(gho.ok)req({k:'bed',x:gho.x,y:gho.y});else sfx(4)}else if(tool.t=='place'){if(!gho.ok){sfx(4);toast("Can't put it here",'no');return}req({k:'put',n:tool.n,s:me.sc,x:gho.x,y:gho.y,f:gho.f});if((S.inv[tool.n]||0)<(host?1:2))setTimeout(()=>{if(tool&&tool.t=='place'&&!S.inv[tool.n])setTool(null)},host?0:300)}else if(tool.t=='move'){const o=hitObj(x,y);if(o&&o.k!='wardrobe')req({k:'rm',i:o.i});else if(o)toast('The wardrobe stays, sorry')}else if(tool.t=='pen'){drag={x,y}}}
-function overlay(sc){ghost();
+function overlay(sc){ghost();if(q&&q.w&&!M_.d){const a=2+Math.sin(now*9);C.fillStyle='#fff1e8';for(const[i,j]of[[-1,-1],[1,-1],[-1,1],[1,1]])C.fillRect(Math.round(q.x+i*(3+a))-1,Math.round(q.y+j*(2+a*.6))-1,2,2)}
  if(tool&&tool.t=='bed'){C.globalAlpha=.75;C.drawImage(S0[1],gho.x-8,gho.y-8);C.globalAlpha=1;C.strokeStyle=gho.ok?'#fff':'#ff004d';C.strokeRect(gho.x-8.5,gho.y-8.5,17,17);if(M_.d&&gho.ok&&now>(overlay.t||0)){overlay.t=now+.12;req({k:'bed',x:gho.x,y:gho.y})}}
  if(tool&&tool.t=='place'){const I=IT[tool.n],s=I.tree?ART[I.tree+(I.tree=='dragon'?'1':season())]:sprOf({k:tool.n});C.globalAlpha=gho.ok?.8:.4;C.save();C.translate(gho.x,gho.y);if(gho.f)C.scale(-1,1);C.drawImage(s,-(s.width>>1),-s.height);C.restore();C.globalAlpha=1;if(!gho.ok){C.fillStyle='rgba(255,0,60,.35)';C.fillRect(gho.x-s.width/2,gho.y-s.height,s.width,s.height)}}
  if(tool&&tool.t=='pen'&&drag){const a=Math.min(drag.x,gho.x)|0,b=Math.min(drag.y,gho.y)|0,w=Math.abs(drag.x-gho.x)|0,h=Math.abs(drag.y-gho.y)|0;if(w>4&&h>4){C.globalAlpha=.8;dFence({x:a,y:b,w,h},0);dFence({x:a,y:b,w,h},1);C.globalAlpha=1;LBL.push([a+w/2,b-8,'$'+penPrice(w,h),9,w<30||h<30||penPrice(w,h)>S.money?'#ff77a8':'#fff'])}}
