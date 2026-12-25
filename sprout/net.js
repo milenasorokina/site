@@ -1,5 +1,5 @@
 'use strict';
-const NET=(()=>{const BR=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const NET=(()=>{const BR=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 const id=Math.random().toString(36).slice(2,10);let tick=()=>{},key,topic,cb,st,seq=0,cl=[],bc=null,host=false,txq=Promise.resolve(),rxq=Promise.resolve();const peers=new Map,chunks={};
 const enc=new TextEncoder,dec=new TextDecoder,LOCAL=/[?&]net=local/.test(location.search),NOP2P=/[?&]nop2p/.test(location.search);
 async function start(code,isHost,onmsg,onstatus){cb=onmsg;st=onstatus;host=isHost;const h=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode('sprout-farm-'+code)));
@@ -15,7 +15,7 @@ function send(o){const n=++seq;let s=JSON.stringify(o);const parts=[];if(s.lengt
  for(const p of parts){const j=JSON.stringify(p);txq=txq.then(async()=>{const b=await seal(j);let miss=peers.size==0?0:0;for(const q of peers.values()){if(q.dc&&q.dc.readyState=='open'){try{q.dc.send(b)}catch(e){miss=1}}else miss=1}if(miss)pub(b,best())}).catch(()=>{})}}
 function rx(b,br){rxq=rxq.then(async()=>{let o;try{b=new Uint8Array(b);o=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))))}catch(e){return}
  if(o.i==id)return;let p=peers.get(o.i);if(o.y=='gone'){if(p){peers.delete(o.i);cb({t:'bye'},o.i)}return}
- if(!p){if(!o.y)return;p={last:0,br:[0,0,0],seen:new Set,host:o.h};peers.set(o.i,p);ctl({y:'hi',h:host});cb({t:'peer',host:o.h,b:o.b},o.i);if(!host&&o.h&&!LOCAL&&!NOP2P)setTimeout(()=>offer(o.i,p),600)}
+ if(!p){if(!o.y)return;p={last:0,br:[0,0,0,0],seen:new Set,host:o.h};peers.set(o.i,p);ctl({y:'hi',h:host});cb({t:'peer',host:o.h,b:o.b},o.i);if(!host&&o.h&&!LOCAL&&!NOP2P)setTimeout(()=>offer(o.i,p),600)}
  p.last=Date.now();if(br>=0)p.br[br]=Date.now();
  if(o.y){if(o.to==id){if(o.y=='of')answer(o.i,p,o.s);if(o.y=='an'&&p.pc&&p.pc.signalingState=='have-local-offer')p.pc.setRemoteDescription({type:'answer',sdp:o.s}).catch(()=>{})}return}
  if(p.seen.has(o.n))return;p.seen.add(o.n);if(p.seen.size>3000)p.seen=new Set([...p.seen].slice(-800));
@@ -27,4 +27,4 @@ function wire(p,dc){dc.binaryType='arraybuffer';dc.onopen=()=>{p.dc=dc;st('p2p')
 async function offer(k,p){if(!peers.has(k)||p.dc)return;try{if(p.pc)p.pc.close();const pc=p.pc=new RTCPeerConnection(ICE);wire(p,pc.createDataChannel('s'));await pc.setLocalDescription(await pc.createOffer());await gather(pc);ctl({y:'of',to:k,s:pc.localDescription.sdp})}catch(e){}setTimeout(()=>{if(peers.has(k)&&!p.dc)offer(k,p)},20000)}
 async function answer(k,p,s){try{if(p.pc)p.pc.close();const pc=p.pc=new RTCPeerConnection(ICE);pc.ondatachannel=e=>wire(p,e.channel);await pc.setRemoteDescription({type:'offer',sdp:s});await pc.setLocalDescription(await pc.createAnswer());await gather(pc);ctl({y:'an',to:k,s:pc.localDescription.sdp})}catch(e){}}
 addEventListener('pagehide',()=>{});
-return{born,setHost:v=>host=v,tick:()=>tick(),id,start,send,peers,mode:()=>[...peers.values()].some(p=>p.dc&&p.dc.readyState=='open')?'direct':'relay'}})();
+return{born,up:()=>cl.map(c=>c&&c.connected?1:0),setHost:v=>host=v,tick:()=>tick(),id,start,send,peers,mode:()=>[...peers.values()].some(p=>p.dc&&p.dc.readyState=='open')?'direct':'relay'}})();
