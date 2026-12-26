@@ -17,4 +17,4 @@ function setSfx(b){sfxOn=b;if(SG){SG.gain.cancelScheduledValues(0);SG.gain.value
 function setAll(b){allOn=b;gset(OG,b?1:0)}
 // the same game open in another tab must go quiet too
 addEventListener('storage',e=>{const v=e.newValue!='0';if(e.key==LP+'mus')setMusic(v);else if(e.key==LP+'sfx')setSfx(v);else if(e.key==LP+'snd')setAll(v)});
-function ambient(sc,wx,t){if(!amb1)return;let v=0,f=500;if(sc=='b'){v=.10+.07*Math.sin(t*.8);f=420+200*Math.sin(t*.8)}if(wx=='rain'&&sc!='h'){v=Math.max(v,.13);f=1800}if(wx=='rain'&&sc=='h'){v=.05;f=400}if(S&&S.dis&&S.dis.k=='hurricane'){v=.25;f=600+300*Math.sin(t*2)}if(!sfxOn)v=0;amb1.g.gain.setTargetAtTime(v,AC.currentTime,.3);amb1.f.frequency.setTargetAtTime(f,AC.currentTime,.3)}
+function ambient(sc,wx,t){if(!amb1)return;let v=0,f=500;if(sc=='b'){v=.10+.07*Math.sin(t*.8);f=420+200*Math.sin(t*.8)}if(wx=='rain'&&!INR(sc)){v=Math.max(v,.13);f=1800}if(wx=='rain'&&INR(sc)){v=.05;f=400}if(S&&S.dis&&S.dis.k=='hurricane'){v=.25;f=600+300*Math.sin(t*2)}if(!sfxOn)v=0;amb1.g.gain.setTargetAtTime(v,AC.currentTime,.3);amb1.f.frequency.setTargetAtTime(f,AC.currentTime,.3)}

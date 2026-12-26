@@ -44,7 +44,12 @@ function drawPerson(L,dir,fr,pose){const sk=SKIN[L.sk],sd=shade(sk,-.16),hc=HAIR
   // back extras
   if(ex=='cape'&&dir!=1){r(6,20+b,12,10,'#b01040');r(5,24+b,14,6,'#b01040')}
   const wing=(c,c2,s)=>{if(dir==2){g.e(X+4,Y+20+b,4,5*s,c);g.e(X+3,Y+20+b,2,3*s,c2)}else{g.e(X+2,Y+20+b,5,5*s,c);g.e(X+22,Y+20+b,5,5*s,c);g.e(X+1,Y+20+b,3,3*s,c2);g.e(X+23,Y+20+b,3,3*s,c2)}};
-  if(dir!=1&&ex=='angel wings')wing('#fff','#dfe8f5',1);if(dir!=1&&ex=='bee wings')wing('#c9f1ff','#fff',.8);if(dir!=1&&ex=='butterfly wings')wing('#ff9a3a','#ffd86b',1.1);if(dir!=1&&ex=='bat wings')wing('#3a2a55','#5a4380',1);
+  // feathered wings: a bent top edge and three rows of feathers
+  const angel=()=>{const W='#ffffff',M='#e3edf9',S_='#b4c8e2';const one=s=>{const p=(x,y,w,h,c)=>g.r(s<0?X+12-x-w:X+12+x,Y+y+b,w,h,c);
+   // columns from the shoulder outwards: top edge rises, every feather is longer than the one before
+   for(const[x,t,e]of[[3,16,19],[5,13,21],[7,11,23],[9,9,25],[11,8,27],[13,9,29]]){p(x,t,2,e-t,W);p(x,e,1,1,W);p(x,e-1,2,1,S_);if(x>3)p(x,t+7,1,e-t-9,S_)}
+   p(15,12,1,14,W);p(15,25,1,2,S_);for(const[x,y,w]of[[5,17,4],[9,15,3],[12,15,3]])p(x,y,w,1,M);for(const[x,y]of[[8,12],[11,10],[13,12]])p(x,y,1,2,M)};if(dir==2)one(-1);else{one(-1);one(1)}};
+  if(dir!=1&&ex=='angel wings')angel();if(dir!=1&&ex=='bee wings')wing('#c9f1ff','#fff',.8);if(dir!=1&&ex=='butterfly wings')wing('#ff9a3a','#ffd86b',1.1);if(dir!=1&&ex=='bat wings')wing('#3a2a55','#5a4380',1);
   if(dir!=1&&ex=='backpack'){if(dir==2)r(4,20+b,4,7,'#ab5236');else{r(5,20+b,14,6,'#ab5236')}}
   if(dir!=1&&(hs=='long'||hs=='curtain')){dir==2?r(5,12+b,6,hs=='long'?14:10,hd):r(5,12+b,14,hs=='long'?14:10,hd)}
   if(dir==2&&hs=='ponytail'){r(2,12+b,4,3,hc);r(1,14+b,4,8,hd)}
@@ -136,7 +141,7 @@ function drawPerson(L,dir,fr,pose){const sk=SKIN[L.sk],sd=shade(sk,-.16),hc=HAIR
   if(hat=='ice crown'){r(hx+1,H-1,10,3,'#a8e4ff');for(const[q,k]of[[1,3],[3,5],[5,7],[8,5],[10,3]])r(hx+q,H-1-k,1,k,'#dff6ff');r(hx+5,H,2,1,'#3a7dc0')}
   if(ex=='flower lei'){for(let i=0;i<5;i++)r((dir==2?9:8)+i*1.8,19+b+(i==0||i==4?0:1),2,2,['#ff77a8','#ffec27','#fff','#ff004d','#ffa300'][i])}
   if(dir==1&&ex=='butterfly wings')wing('#ff9a3a','#ffd86b',1.1);if(dir==1&&ex=='bat wings')wing('#3a2a55','#5a4380',1);
-  if(dir==1&&ex=='angel wings')wing('#fff','#dfe8f5',1);if(dir==1&&ex=='bee wings')wing('#c9f1ff','#fff',.8);
+  if(dir==1&&ex=='angel wings')angel();if(dir==1&&ex=='bee wings')wing('#c9f1ff','#fff',.8);
   if(ex=='balloon'){g.l(X+19,Y+22+b,X+23,Y+8,'#fff');g.e(X+23,Y+3,5,6,'#ff2f50');g.r(X+21,Y,2,2,'#ffb0c0')}
   if(ex=='tiny crow'){const q=dir==2?7:16;r(q,16+b,4,3,'#2a2433');r(q+3,15+b,2,2,'#2a2433');r(q+5,16+b,1,1,'#ffa300')}
  })}
@@ -266,4 +271,5 @@ const FISH=[
  {n:'flounder',p:'b',v:22,ch:5,c:'#c9a070',d:'#e8d0a0',sh:'round'},{n:'clownfish',p:'b',v:40,ch:3,c:'#ff7a1f',d:'#ffb060',st:'#fff',s:[0,1]},{n:'jellyfish',p:'b',v:35,ch:3,c:'#ffb0f0',d:'#d070d0',sh:'jelly',night:1,w:14,h:14},
  {n:'octopus',p:'b',v:60,ch:2,c:'#ff5f7a',d:'#ff5f7a',sh:'octo',w:16,h:14},{n:'tuna',p:'b',v:80,ch:2,c:'#2a4a80',d:'#c2d0e0',w:26,h:16},{n:'ice fish',p:'pb',v:55,ch:3,c:'#c9f1ff',d:'#fff',s:[3]},
  {n:'rainbow fish',p:'pb',v:120,ch:3,c:'#ff77a8',d:'#ffec27',st:'#29adff',rain:1},{n:'star ray',p:'b',v:250,ch:.6,c:'#4a3a90',d:'#ffec27',w:24,h:16,sh:'round',night:1},
+ {n:'crystal trout',p:'p',v:170,ch:1.1,c:'#9fe8ff',d:'#fff',need:3,sp:3.7,wd:.09},{n:'lantern fish',p:'b',v:190,ch:1.1,c:'#3a2f6a',d:'#ffd23a',night:1,need:3,sp:3.8,wd:.09,w:26,h:20},{n:'emperor koi',p:'p',v:340,ch:.6,c:'#fff',d:'#ff4a2a',need:4,sp:4,wd:.088,w:34,h:20},{n:'swordfish',p:'b',v:380,ch:.6,c:'#3a6ac0',d:'#dff0ff',need:4,sp:4.2,wd:.086,w:46,h:20},{n:'dragon fish',p:'pb',v:1000,ch:.4,c:'#e02a4a',d:'#ffd23a',need:5,sp:4.3,wd:.092,w:50,h:28},
  {n:'old boot',art:'boot',p:'pb',v:1,ch:2,junk:1},{n:'message bottle',art:'bottle',p:'b',v:15,ch:3,junk:1}];

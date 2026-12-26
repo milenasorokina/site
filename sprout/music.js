@@ -57,8 +57,8 @@ const MUS=(()=>{
   if(i=='pad'){const o2=ac.createOscillator();o2.setPeriodicWave(g.w.pad);o2.frequency.value=hz(m);o2.detune.value=7;o.detune.value=-6;o2.connect(a);o2.start(t);o2.stop(end+.8)}
   o.connect(a);a.connect(f);f.connect(g.bus);o.start(t);o.stop(end+(i=='pad'?.8:.1))}
  // ---- choosing what fits
- function mood(){if(!started||!S)return['morning','day'];if(S.dis&&me.sc!='h')return['storm'];const t=S.t,ph=t>.22&&t<.4?'morning':t>=.4&&t<.73?'day':t>=.73&&t<.86?'evening':'night';if(me.sc=='m')return['market'];if(me.sc=='b')return ph=='night'?['bnight']:ph=='evening'?['beach','bnight']:['beach'];const m=[ph];if(S.wx&&S.wx.k=='rain')return['rain'];if(me.sc=='h')m.push('home','home');m.push(SEAS[season()]);return m}
- const place=()=>!started||!S?'t':S.dis&&me.sc!='h'?'storm':me.sc=='m'||me.sc=='b'?me.sc:S.wx&&S.wx.k=='rain'?'rain':me.sc=='h'?'h':'f';
+ function mood(){if(!started||!S)return['morning','day'];if(S.dis&&!INR(me.sc))return['storm'];const t=S.t,ph=t>.22&&t<.4?'morning':t>=.4&&t<.73?'day':t>=.73&&t<.86?'evening':'night';if(me.sc=='m')return['market'];if(me.sc=='c')return['market','home','home'];if(me.sc=='b')return ph=='night'?['bnight']:ph=='evening'?['beach','bnight']:['beach'];const m=[ph];if(S.wx&&S.wx.k=='rain')return['rain'];if(me.sc=='h')m.push('home','home');m.push(SEAS[season()]);return m}
+ const place=()=>!started||!S?'t':S.dis&&!INR(me.sc)?'storm':me.sc=='m'||me.sc=='b'?me.sc:S.wx&&S.wx.k=='rain'?'rain':INR(me.sc)?'h':'f';
  let cur=null,next=0,pl='',last=[];
  function pickTune(){const md=mood(),ph=md[0];let c=TUNES.filter(t=>t.tg.some(x=>md.includes(x))&&(!t.se||!S||!started||t.se.includes(season())||md[0]=='bnight'));
   // a tune made only for a season must still suit the hour
