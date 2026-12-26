@@ -71,12 +71,11 @@ function dP(p,x,y){let lk=p.L||DEFL;const und=p.und>now,blu=p.blu>now||und,km=p.
  if(p.say&&p.say.t>now)LBL.push([px,top-6,p.say.m,8,'#291814','#fff1e8']);else if(p!=me&&Object.keys(PL).length>1&&!calm())LBL.push([px,top-2,lk.nm||'',7,'#fff'])}
 let LBL=[];
 // ---------- animals ----------
-function aSpr(a){const K=AN[a.k];if(!K)return person(guestL(a),0,0,'walk');let i=K.sp;if(typeof i=='number'){if(a.k=='sheep'&&a.t<K.t)i=35;if(K.sp2&&a.w&&(now*6|0)%2)i=K.sp2;return S0[i]}return a.w&&ART[a.k+'2']&&(now*(a.k=='horse'?8:6)|0)%2?ART[a.k+'2']:ART[a.k]}
+function aSpr(a){const K=AN[a.k];if(!K)return person(guestL(a),0,0,'walk');const k=a.k=='sheep'&&a.t<K.t?'sheepraw':a.k;return a.w&&ART[k+'2']&&(now*(k=='horse'?8:6)|0)%2?ART[k+'2']:ART[k]}
 const _gl={};function guestL(a){if(_gl[a.lk])return _gl[a.lk];const q=rng(a.lk||a.i),r=n=>q()*n|0;return _gl[a.lk]={sk:r(6),hs:r(12),hc:r(7),ey:r(6),tp:r(8),tc:r(13),bt:r(4),bc:r(13),ht:r(3)?0:1+r(4),gl:r(3)?0:1,ex:r(4)?0:1}}
 function dA(a,x,y,f,w,noSh){if(a.k=='guest'){const m=a.w?(now*7|0)%4:0,i=person(guestL(a),a.w?2:0,m,'walk');C.fillStyle='rgba(20,20,40,.25)';C.beginPath();C.ellipse(x|0,y|0,8,3,0,0,7);C.fill();C.save();C.translate(x|0,y|0);if(a.f&&a.w)C.scale(-1,1);C.drawImage(i,-17,-40);C.restore();if(a.hp!=S.day)bub(x,y-44,()=>C.drawImage(EM.heart,x-6|0,y-50|0));return}
  const s=aSpr(a),h=s.height,wt=a.k=='duck'&&inPond(x,y)&&!noSh,b=w&&(now*8|0)%2?1:0;if(!noSh&&!wt){C.fillStyle='rgba(20,20,40,.25)';C.beginPath();C.ellipse(x|0,y|0,s.width*.42,2.5,0,0,7);C.fill()}
- // original sprites face left except birds/custom ones: chicken & duck face left too
- const left=typeof AN[a.k].sp=='number',fl=left?!f:f;C.save();C.translate(x|0,(y|0)-b);if(fl)C.scale(-1,1);if(wt){C.drawImage(s,0,0,s.width,h-3,-(s.width>>1),-h+3,s.width,h-3);C.fillStyle='#c9f1ff';C.fillRect(-7,0,14,1)}else C.drawImage(s,-(s.width>>1),-h);C.restore();
+ C.save();C.translate(x|0,(y|0)-b);if(f)C.scale(-1,1);if(wt){C.drawImage(s,0,0,s.width,h-3,-(s.width>>1),-h+3,s.width,h-3);C.fillStyle='#c9f1ff';C.fillRect(-7,0,14,1)}else C.drawImage(s,-(s.width>>1),-h);C.restore();
  const K=AN[a.k];if(K&&K.g&&a.t>=K.t&&!noSh&&!S.dis)bub(x,y-h-9,()=>dIco(K.g,x,y-h-9));if(a.n&&!calm())LBL.push([x,y+8,a.n,6,'#ffec27'])}
 function bub(x,y,f){const y0=y|0;y+=Math.sin(now*4+x)*1.5;x|=0;y|=0;C.fillStyle=OUT;C.beginPath();C.arc(x,y,9,0,7);C.fill();C.fillStyle='#fff1e8';C.beginPath();C.arc(x,y,8,0,7);C.fill();C.fillRect(x-1,y+7,3,4);C.save();C.translate(0,y-y0);f();C.restore()}
 function dIco(n,x,y){const c=icoOf(n);if(!c)return;const k=Math.min(1,12/Math.max(c.width,c.height));C.drawImage(c,Math.round(x-c.width*k/2),Math.round(y-c.height*k/2),c.width*k,c.height*k)}
@@ -99,16 +98,19 @@ function dO(o){const x=o.x,y=o.y,I=IT[o.k]||{};
  const mm={'jam pot':'jam','cheese press':'cheese',loom:'scarf',oven:'cake'}[o.k];if(mm&&o.c){if(o.g>=60)bub(x,y-22,()=>dIco(mm,x,y-22));else{if((now*3|0)%3==0&&Math.random()<.2)PT.push({s:o.s,x:x+R(6)-3,y:y-14,vx:0,vy:-14,g:0,c:'#fff1e8',t:.7,z:2});C.fillStyle=OUT;C.fillRect(x-8,y+1,16,3);C.fillStyle='#ffa300';C.fillRect(x-7,y+2,14*o.g/60|0,1)}}}
 const FLATK=o=>o.k=='bed'||(IT[o.k]&&(IT[o.k].flat||IT[o.k].water));
 function dBed(o){C.drawImage(S0[1],o.x-8,o.y-8)}
-function dFence(p,front){const h=S0[63],v=S0[64];if(!front){C.fillStyle=season()==3?'rgba(255,255,255,.35)':'rgba(90,220,100,.28)';C.fillRect(p.x,p.y,p.w,p.h);for(let y=p.y;y<p.y+p.h-3;y+=20){const q=Math.min(20,p.y+p.h-y);C.drawImage(v,0,0,4,q,p.x-2,y-6,4,q);C.drawImage(v,0,0,4,q,p.x+p.w-2,y-6,4,q)}}const y=front?p.y+p.h-5:p.y-6;for(let x=p.x;x<p.x+p.w;x+=16){const q=Math.min(16,p.x+p.w-x);C.drawImage(h,0,0,q,5,x,y,q,5)}C.fillStyle='#742f29';for(const x of[p.x-2,p.x+p.w-2])C.fillRect(x,y-3,4,9)}
+// a pen is made of squares: fence only where there is no neighbour
+let _pm=null,_pt=-1;function penN(o){if(_pt!=now||!_pm){_pt=now;_pm=new Set;for(const i in S.o){const q=S.o[i];if(q.k=='pen'&&!HID(q))_pm.add(q.x+','+q.y)}}return[_pm.has(o.x+','+(o.y-PT_)),_pm.has(o.x+','+(o.y+PT_)),_pm.has((o.x-PT_)+','+o.y),_pm.has((o.x+PT_)+','+o.y)]}
+function dFence(p,front,nb){const n=nb||penN(p),x=p.x,y=p.y,T=PT_;if(front){if(!n[1])C.drawImage(ART.fenceh,x-2,y+T-14);return}
+ C.fillStyle=season()==3?'rgba(255,255,255,.35)':'rgba(90,220,100,.28)';C.fillRect(x,y,T,T);if(!n[0])C.drawImage(ART.fenceh,x-2,y-14);if(!n[2])C.drawImage(ART.fencev,x-2,y-14);if(!n[3])C.drawImage(ART.fencev,x+T-2,y-14)}
 let badN=0;function safe(f){C.save();try{f()}catch(e){if(badN++<5)console.error(e)}C.restore()}
-const HID=o=>tool&&tool.o==o.i;
+const HID=o=>tool&&tool.o&&(tool.o==o.i||tool.G&&tool.G.has(o.i));
 function sorted(sc,extra){const Q=[];for(const i in S.o){const o=S.o[i];if(o.s!=sc||o.k=='pen'||HID(o))continue;if(o.x<camX-60||o.x>camX+VW+60||o.y<camY-20||o.y>camY+VH+90)continue;if(!FLATK(o)||o.k=='bed')Q.push([IT[o.k]&&IT[o.k].wall?-99:o.k=='bed'?o.y+6:IT[o.k]&&IT[o.k].glass?o.y+2:o.y,()=>dO(o)])}
  for(const k in PL){const p=PL[k];if(p==me&&!started)continue;if(p.sc==sc&&!p.by)Q.push([p.y+(p.sit?p.sit.dz||1:0),()=>{dP(p,p.x,p.y);for(const j in PL)if(PL[j].by==k&&PL[j].sc==sc)dP(PL[j],p.x,p.y)}])}
  for(const e of extra||[])Q.push(e);Q.sort((a,b)=>a[0]-b[0]);for(const q of Q)safe(q[1])}
 function flats(sc){const F=[];for(const i in S.o){const o=S.o[i];if(o.s==sc&&FLATK(o)&&!HID(o)&&o.k!='dirt path')F.push(o)}for(const o of F)if(o.k=='bed')dBed(o);for(const o of F)if(o.k!='bed')safe(()=>dO(o))}
 function drawFarm(){C.drawImage(ground('f'),0,0);trails();const p=POND;if(season()!=3)for(let i=0;i<9;i++){const a=i*2.4,x=p.x+Math.cos(a)*p.rx*.75+Math.sin(now*.7+i)*4,y=p.y+Math.sin(a*1.7)*p.ry*.7;C.fillStyle='#b5eaff';C.fillRect(x|0,y|0,4+(i%3),1)}
  for(const i in S.o)if(S.o[i].k=='pen'&&!HID(S.o[i]))dFence(S.o[i],0);flats('f');
- const E=[[HY,()=>{C.fillStyle='rgba(20,20,40,.25)';C.fillRect(HX-34,HY-3,70,6);C.drawImage(ART.house,HX-42,HY-78);if(season()==3){C.fillStyle='#fff';for(let i=0;i<5;i++)C.fillRect(HX-20-i*5,HY-70+i*6,42+i*10,2)}if((now*2|0)!=dP.sm){dP.sm=now*2|0;PT.push({s:'f',x:HX+20,y:HY-80,vx:4,vy:-12,g:0,c:'#dfe4ee',t:2,z:3})}if(isNight()||S.t>.77){C.fillStyle='#ffe07a';for(const x of[-28,16])for(const[a,b]of[[0,0],[7,0],[0,7],[7,7]])C.fillRect(HX+x+a-1+1,HY-30+b,5,5);glows.push([HX-camX,HY-22-camY,70])}}],
+ const E=[[HY,()=>{C.fillStyle='rgba(20,20,40,.25)';C.fillRect(HX-34,HY-3,70,6);C.drawImage(ART.house,HX-42,HY-78);if(season()==3)C.drawImage(ART.roofsnow,HX-42,HY-80);if((now*2|0)!=dP.sm){dP.sm=now*2|0;PT.push({s:'f',x:HX+20,y:HY-80,vx:4,vy:-12,g:0,c:'#dfe4ee',t:2,z:3})}if(isNight()||S.t>.77){C.fillStyle='#ffe07a';for(const x of[-28,16])for(const[a,b]of[[0,0],[7,0],[0,7],[7,7]])C.fillRect(HX+x+a-1+1,HY-30+b,5,5);glows.push([HX-camX,HY-22-camY,70])}}],
   [336,()=>{C.drawImage(ART.signpost,FW-46,306)}],[HY+22,()=>{C.drawImage(ART.mailbox,HX+46,HY+2);if(S.notes.length)LBL.push([HX+53,HY-2,''+S.notes.length,6,'#ffec27'])}],
   [HY+34,()=>{const w=VEND[S.ord.who-1];C.drawImage(person(w,0,0,'walk'),HX-64-17,HY+34-40);bub(HX-64,HY-12,()=>canOrder()?C.drawImage(EM.heart,HX-70,HY-18):C.drawImage(ART.letter,HX-71,HY-18))}]];
  for(const i in S.o){const q=S.o[i];if(q.k=='pen'&&!HID(q))E.push([q.y+q.h,()=>dFence(q,1)]);if(q.gr)E.push([q.y,()=>{C.drawImage(ART.starstone,q.x-6,q.y-9);glows.push([q.x-camX,q.y-4-camY,26,'140,255,225'])}])}
