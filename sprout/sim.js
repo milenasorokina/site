@@ -11,12 +11,13 @@ const IT={},SEAS=['spring','summer','autumn','winter'];
 const it=(n,o)=>{IT[n]=Object.assign({n},o)};
 for(let i=1;i<11;i++){it(CR[i],{s:CROP[i][1],sp:CROP[i][4],crop:i});it('diamond '+CR[i],{s:CROP[i][1]*25+100,dia:CROP[i][3],pl:1,lit:18,d:'one in three hundred'})}
 [8,14,30,50,45,25,60,150,110,50].forEach((s,i)=>it(PROD[i],{s,sp:RSP[11+i]}));
-[['apple',12],['cherry',16],['peach',20],['dragonfruit',60],['lemon',18],['orange',18],['raspberry',9],['currant',8],['blackberry',12],['shell',6],['blue shell',14],['golden shell',60],['starfish',20],['pearl',120],['starstone',60]].forEach(([n,s])=>it(n,{s}));
+[['apple',12],['cherry',16],['peach',20],['dragonfruit',60],['lemon',18],['orange',18],['raspberry',9],['currant',8],['blackberry',12],['shell',6],['blue shell',14],['golden shell',60],['starfish',20],['pearl',120],['starstone',60],['horseshoe',45]].forEach(([n,s])=>it(n,{s}));
 for(const f of FISH)it(f.n,{s:f.v,fish:f});
 // animals: price, seconds, product, speed
-const AN={chicken:{p:40,t:30,g:'egg',sp:32,v:20},duck:{p:70,t:45,g:'feather',sp:33,v:17},sheep:{p:120,t:60,g:'wool',sp:34,raw:35,v:10},pig:{p:180,t:80,g:'truffle',sp:36,v:12},cow:{p:250,t:70,g:'milk',sp:37,v:8},dog:{p:350,sp:38,sp2:39,v:34},
+const AN={chicken:{p:40,t:30,g:'egg',sp:32,v:20},duck:{p:70,t:45,g:'feather',sp:33,v:17},sheep:{p:120,t:60,g:'wool',sp:34,raw:35,v:10},pig:{p:180,t:80,g:'truffle',sp:36,v:12},cow:{p:250,t:70,g:'milk',sp:37,v:8},dog:{p:350,sp:'dog',v:34,back:9},horse:{p:450,t:90,g:'horseshoe',v:26,sp:'horse',back:17,d:'the fastest ride. drops lucky horseshoes'},
  'guinea pig':{p:150,v:18,m:1,d:'wheek wheek!'},goat:{p:320,t:60,g:'milk',v:18,m:1,d:'gives milk and opinions'},cat:{p:220,v:24,m:1,d:'judges you softly'},alpaca:{p:550,t:55,g:'wool',v:12,m:1,d:'fancy fast wool'},capybara:{p:700,v:8,m:1,d:'everyone near is calm and works faster'},peacock:{p:900,t:40,g:'feather',v:12,m:1,d:'very aware of being beautiful'},
  bunny:{p:180,v:26,m:1,se:[0],d:'soft, fast, up to something'},parrot:{p:380,t:55,g:'feather',v:22,m:1,se:[1],d:'repeats your secrets'},turtle:{p:240,v:5,m:1,se:[1],d:'will get there eventually'},fox:{p:420,v:30,m:1,se:[2],d:'very polite around the chickens'},hedgehog:{p:260,t:110,g:'truffle',v:10,m:1,se:[2],d:'sniffs out truffles'},penguin:{p:450,v:13,m:1,se:[3],d:'came for the fish'},reindeer:{p:800,v:20,m:1,se:[3],d:'red nose included'}};
+Object.assign(AN,{camel:{p:1100,t:60,g:'milk',v:12,m:1,back:16,d:'gives milk, in no hurry'},elephant:{p:2500,v:9,m:1,back:27,d:'waters the beds around it'}});
 Object.assign(AN.goat,{se:[0,2]});Object.assign(AN.alpaca,{se:[0,3]});AN.capybara.se=[1];AN.peacock.se=[1,2];
 for(const k in AN)it(k+'*',{animal:k,p:AN[k].p,shop:AN[k].m?'zoo':'mini',se:AN[k].se,sp:AN[k].sp||k,d:AN[k].d||(AN[k].g?'gives '+AN[k].g:'finds and brings you products')});
 const M=(shop,rows)=>rows.forEach(([n,p,o,d])=>it(n,Object.assign({p,shop,pl:1,d,s:Math.floor(p*.5)},o)));
@@ -70,7 +71,7 @@ function delO(i){delete S.o[i];DO.add(+i)}
 function addA(k,x,y){const i=S.nid++;S.a[i]={i,k,x:Math.round(x),y:Math.round(y),hx:x,hy:y,t:0,n:'',tx:x,ty:y,w:0,f:0,hp:0};DA.add(i);return S.a[i]}
 function inv(n,q){S.inv[n]=(S.inv[n]||0)+q;if(S.inv[n]<=0)delete S.inv[n];if(q>0)book(n);dG=true}
 function book(n){S.book[n]=(S.book[n]||0)+1;if(S.book[n]==1){dG=true;if(!IT[n]||!IT[n].p||IT[n].animal)ev({e:'book',m:n})}}
-function money(q){S.money=Math.min(999999,S.money+q);dG=true}
+function money(q){S.money=Math.min(999999,S.money+q);dG=true;if(S.money>=1e5)once('rich')}
 function ev(e){EV.push(e)}
 const say=(s,x,y,m,c)=>ev({e:'txt',s,x,y,m,c}),snd=(n,s)=>ev({e:'sfx',n,s}),puff=(s,x,y,c,n)=>ev({e:'puff',s,x,y,c,n:n||10});
 function nextOrder(){const n=S.on;let it_=[],rw=0,mon=0,who,txt;
@@ -91,11 +92,14 @@ function putOK(k,s,x,y){const I=IT[k];if(!I)return 0;if(I.wall)return s=='h'&&x>
 const mvOK=(o,s,x,y)=>o.k=='bed'?bedOK(x,y,s,o.i):o.k=='tree'?s=='f'&&putOK('oak','f',x,y):o.k=='pen'?1:putOK(o.k,s,x,y);
 const inSe=I=>!I.se||I.se.includes(season());
 const growT=o=>CROP[o.c][2];
-function rate(o,rain,se){const c=CROP[o.c];let r=c[5].includes(se)?1.5:se==3?(near(o,'greenhouse',40)?1.2:.75):1;if(rain)r*=2;if(near(o,'sprinkler',38))r*=2;return r}
+function rate(o,rain,se){const c=CROP[o.c];let r=c[5].includes(se)?1.5:se==3?(near(o,'greenhouse',40)?1.2:.75):1;if(rain)r*=2;if(near(o,'sprinkler',38))r*=2;for(const i in S.a){const a=S.a[i];if(a.k=='elephant'&&dist(a.x,a.y,o.x,o.y)<85){r*=1.6;break}}return r}
 const plName=p=>(PL[p]&&PL[p].L&&PL[p].L.nm)||'someone';
 // ---------- actions (host only) ----------
 function act(p,a){const o=a.i!=null?S.o[a.i]:null,A=a.i!=null?S.a[a.i]:null,no=(m)=>{ev({e:'no',to:p,m})};const f=ACT[a.k];if(f)f(p,a,o,A,no)}
-const AWARDS=['First bank robbery'];
+// name, what to do, counter, how many, picture
+const AWARDS=[['First bank robbery','rob a bank','rob',1,'moneybag'],['Repeat offender','rob a bank 5 times','rob',5,'moneybag'],['Fashion police','come to the market in underwear','market',1,'ic_undies'],['Fish diplomacy','slap your friend with a fish 10 times','slap',10,'tuna'],['Personal taxi','carry your friend for 10 seconds','taxi',1,'ic_taxi'],['It was the wind, I swear','lose your clothes in a hurricane','wind',1,'ic_wind'],['Blanket thief','sleep through 10 nights together','sleep',10,'double bed'],['Ignored by a cat','pet a cat 20 times','cat',20,'cat'],['Too rich to farm','have $100,000','rich',1,'ic_coins'],['Museum director','fill 5 pedestals','museum',1,'golden pedestal'],['Garbage day','throw away 10 things','junk',10,'ic_bin'],['Vitamin C','throw 25 veggies at your friend','veg',25,'orange']];
+function bump(k){const c=S.cn=S.cn||{};c[k]=(c[k]||0)+1;dG=true;for(const w of AWARDS)if(w[2]==k&&c[k]>=w[3])award(w[0])}
+const once=k=>{if(!(S.cn&&S.cn[k]))bump(k)};
 function award(n){const k='award: '+n;if(S.book[k])return;S.book[k]=1;dG=true;ev({e:'ach',m:n})}
 const ACT={
  bed(p,a,o,A,no){const c=bedPrice();if(!bedOK(a.x,a.y))return;if(S.money<c)return no('bed costs $'+c);money(-c);putO('bed','f',a.x,a.y,{c:0,g:0,q:0});snd(2,'f');puff('f',a.x,a.y,'#ab5236')},
@@ -105,10 +109,10 @@ const ACT={
   o.c=0;o.g=0;o.q=0;DO.add(o.i)},
  pull(p,a,o){if(o&&o.k=='bed'&&o.c){o.c=0;o.g=0;DO.add(o.i);snd(2,'f')}},
  rm(p,a,o){if(!o)return;if(o.k=='bed'){money(2);delO(o.i)}else if(o.k=='pen'){money(Math.floor(penPrice(o.w,o.h)*.7));delO(o.i)}else if(o.k=='tree'){const n=o.t=='dragon'?'dragonfruit tree':BUSH.includes(o.t)?o.t+' bush':FRUIT.includes(o.t)?o.t+' tree':o.t;S.inv[n]=(S.inv[n]||0)+1;dG=true;delO(o.i)}else{if(o.d)S.inv[o.d]=(S.inv[o.d]||0)+1;if(o.k=='double bed'){let n=0;for(const i in S.o)if(S.o[i].k=='double bed')n++;if(n<2)return ev({e:'no',to:p,m:'you need at least one bed'})}S.inv[o.k]=(S.inv[o.k]||0)+1;dG=true;delO(o.i)}snd(3,o.s);puff(o.s,o.x+(o.w||0)/2,o.y+(o.h||0)/2,'#c2c3c7',8)},
- rob(p){money(10000);const nm=plName(p),w=S.wd;for(const[k,n]of[['tp',10],['gl',5],['ex',11]])if(!w[k].includes(n))w[k].push(n);dG=true;ev({e:'rob',m:nm+' just robbed a bank!',p});snd(10);award('First bank robbery')},
- junk(p,a,o,A,no){if(o){if(!IT[o.k]||!IT[o.k].pl)return;const k=o.k,s=o.s,x=o.x,y=o.y;ACT.rm(p,a,o);if(S.o[a.i])return;if(--S.inv[k]<1)delete S.inv[k];dG=true;puff(s,x,y-8,'#8a7a6a',22)}else{if(!S.inv[a.n]||!IT[a.n]||!(IT[a.n].pl||IT[a.n].tree))return;if(--S.inv[a.n]<1)delete S.inv[a.n];dG=true;snd(3,'h')}},
+ rob(p){money(10000);const nm=plName(p),w=S.wd;for(const[k,n]of[['tp',10],['gl',5],['ex',11]])if(!w[k].includes(n))w[k].push(n);dG=true;ev({e:'rob',m:nm+' just robbed a bank!',p});snd(10);bump('rob')},
+ junk(p,a,o,A,no){if(o){if(!IT[o.k]||!IT[o.k].pl)return;const k=o.k,s=o.s,x=o.x,y=o.y;ACT.rm(p,a,o);if(S.o[a.i])return;if(--S.inv[k]<1)delete S.inv[k];dG=true;puff(s,x,y-8,'#8a7a6a',22)}else{if(!S.inv[a.n]||!IT[a.n]||!(IT[a.n].pl||IT[a.n].tree))return;if(--S.inv[a.n]<1)delete S.inv[a.n];dG=true;snd(3,'h')}bump('junk')},
  unlay(p,a,o){if(!o||!IT[o.k]||!IT[o.k].lay)return;S.inv[o.k]=(S.inv[o.k]||0)+1;dG=true;delO(o.i);snd(3,o.s)},
- ped(p,a,o,A,no){if(!o||!IT[o.k]||!IT[o.k].ped)return;const old=o.d;if(a.n){if(!showy(a.n)||!S.inv[a.n])return no('it is not in the bag');if(--S.inv[a.n]<1)delete S.inv[a.n];o.d=a.n}else{if(!old)return;o.d=''}if(old)S.inv[old]=(S.inv[old]||0)+1;dG=true;DO.add(o.i);snd(a.n?10:3,o.s);if(a.n)puff(o.s,o.x,o.y-IT[o.k].ped-8,'#dffcff',26)},
+ ped(p,a,o,A,no){if(!o||!IT[o.k]||!IT[o.k].ped)return;const old=o.d;if(a.n){if(!showy(a.n)||!S.inv[a.n])return no('it is not in the bag');if(--S.inv[a.n]<1)delete S.inv[a.n];o.d=a.n}else{if(!old)return;o.d=''}if(old)S.inv[old]=(S.inv[old]||0)+1;dG=true;DO.add(o.i);snd(a.n?10:3,o.s);if(a.n)puff(o.s,o.x,o.y-IT[o.k].ped-8,'#dffcff',26);if(Object.values(S.o).filter(z=>z.d&&IT[z.k]&&IT[z.k].ped).length>4)once('museum')},
  mv(p,a,o,A,no){if(!o||o.sh||o.gr)return;let x=Math.round(a.x),y=Math.round(a.y);if(o.k=='pen'){x=Math.max(8,Math.min(x,FW-8-o.w));y=Math.max(20,Math.min(y,FH-8-o.h));const dx=x-o.x,dy=y-o.y;for(const i in S.a){const b=S.a[i];if(b.by||penOf(b.x,b.y)!=o)continue;for(const k of['x','hx','tx'])b[k]+=dx;for(const k of['y','hy','ty'])b[k]+=dy;DA.add(+i)}}else if(!mvOK(o,o.s,x,y))return no("it doesn't fit there");o.x=x;o.y=y;if(o.k!='pen'&&o.k!='bed'&&o.k!='tree')o.fl=a.f?1:0;DO.add(o.i);snd(0,o.s);if(o.k!='pen')puff(o.s,x,y,'#fff1e8',8)},
  put(p,a,o,A,no){if(!S.inv[a.n]||!putOK(a.n,a.s,a.x,a.y))return no("can't put it here");const I=IT[a.n];S.inv[a.n]--;if(!S.inv[a.n])delete S.inv[a.n];dG=true;if(I.tree)putO('tree','f',a.x,a.y,{t:I.tree,g:0,f:0});else putO(a.n,a.s,a.x,a.y,{c:0,g:0,fl:a.f?1:0});snd(0,a.s);puff(a.s,a.x,a.y,'#fff1e8',8);book(a.n)},
  buy(p,a,o,A,no){const I=IT[a.n];if(!I||!I.p)return;const q=Math.max(1,Math.min(50,a.q||1));if(I.shop!='mini'&&!inSe(I))return no('not sold this season');if(S.money<I.p*q)return no('you need $'+I.p*q);
@@ -117,7 +121,7 @@ const ACT={
  sell(p,a){let v=0,n=0;const need={};for(const[k,q]of S.ord.it)need[k]=q;const one=k=>{const I=IT[k],h=S.inv[k]||0;if(!I||!h||!I.s)return;const q=a.n=='all'?Math.max(0,h-(need[k]||0)):Math.min(h,a.q||1);if(q<1)return;v+=I.s*q;n+=q;inv(k,-q)};if(a.n=='all'){for(const k of Object.keys(S.inv))if(!IT[k].p&&!IT[k].dia)one(k)}else one(a.n);if(!n)return;v=Math.round(v*(1+Math.min(cozy(),20)/40));money(v);snd(1);ev({e:'toast',m:'Sold for $'+v})},
  shake(p,a,o){if(!o||o.k!='tree')return;ev({e:'shake',i:o.i});snd(2,'f');if(o.f>=90&&FRUIT.includes(o.t)){const n=o.t=='dragon'?'dragonfruit':o.t,q=o.t=='dragon'?1:BUSH.includes(o.t)?4:3;inv(n,q);say('f',o.x,o.y-30,'+'+q+' '+n,'#fff');ev({e:'fall',x:o.x,y:o.y,n,q});snd(9,'f');o.f=0;DO.add(o.i)}else if(Math.random()<.04){money(3);say('f',o.x,o.y-24,'+$3 ?!','#ffec27')}},
  col(p,a,o,A){if(!A||!AN[A.k]||!AN[A.k].g||A.t<AN[A.k].t)return;A.t=0;inv(AN[A.k].g,1);say('f',A.x,A.y-16,'+1 '+AN[A.k].g,'#fff');snd(6,'f');DA.add(A.i)},
- pet(p,a,o,A){if(!A)return;say(a.s||'f',A.x,A.y-18,'♥','#ff77a8');snd(3,a.s||'f');if(A.hp!=S.day){A.hp=S.day;A.t=(A.t||0)+15;DA.add(A.i);if(A.k=='guest'){const v=5+cozy();money(v);say('f',A.x,A.y-26,'+$'+v,'#ffec27');snd(10,'f')}}},
+ pet(p,a,o,A){if(!A)return;if(A.k=='cat')bump('cat');say(a.s||'f',A.x,A.y-18,'♥','#ff77a8');snd(3,a.s||'f');if(A.hp!=S.day){A.hp=S.day;A.t=(A.t||0)+15;DA.add(A.i);if(A.k=='guest'){const v=5+cozy();money(v);say('f',A.x,A.y-26,'+$'+v,'#ffec27');snd(10,'f')}}},
  name(p,a,o,A){if(A){A.n=String(a.n).slice(0,14);DA.add(A.i)}},
  take(p,a,o,A,no){if(!A||A.by||A.k=='guest'||S.dis)return;A.by=p;A.md=a.m;DA.add(A.i);snd(3,'f')},
  drop(p,a,o,A){if(!A||A.by!=p)return;A.by=0;A.md=0;A.x=a.x;A.y=a.y;A.hx=A.tx=a.x;A.hy=A.ty=a.y;DA.add(A.i);snd(0,'f')},
@@ -138,7 +142,7 @@ const ACT={
  use(p,a){if(!S.inv[a.n])return;inv(a.n,-1);ev({e:'fw',s:a.s,x:a.x,y:a.y})},
  wish(p,a,o){if(S.money<1)return;money(-1);const r=Math.random();if(r<.02){money(100);say(a.s,a.x,a.y-30,'+$100!!','#ffec27');snd(10,a.s)}else say(a.s,a.x,a.y-30,pick(['plink','the well heard you','maybe tomorrow','it will come true','plop']),'#8fd8ff');snd(6,a.s)},
  bug(p,a){if(S.dis&&S.dis.k=='locusts'&&S.dis.p=='on'){S.dis.hp=(S.dis.hp||0)-1;if(S.dis.hp<=0)S.dis.t=0}},
- soc(p,a){ev({e:'soc',k:a.s,a:p,b:a.b,v:R(1),it:a.it})},
+ soc(p,a){const b_={slap:'slap',throw:'veg'}[a.s];if(b_&&a.b&&a.b!=p&&PL[a.b])bump(b_);if(a.s=='blown')once('wind');ev({e:'soc',k:a.s,a:p,b:a.b,v:R(1),it:a.it})},
  ev(p,a){ev(a.m)}
 };
 const cnt=q=>{let n=0;for(const i in S.a){const a=S.a[i];if(a.x>q.x&&a.x<q.x+q.w&&a.y>q.y&&a.y<q.y+q.h)n++}return n};
@@ -149,7 +153,7 @@ function growBed(o,d){const N=growT(o);if(o.g>=N)return;const b=Math.min(3,o.g*3
 function forceDis(k){S.dis={k,p:'warn',t:20,x:-60,y:200+R(300),hp:14};dG=true;for(const i in S.a){const a=S.a[i];if(a.by){a.by=0;a.md=0}DA.add(+i)}ev({e:'warn',k})}
 function sim(dt){S.t+=dt/DAY;if(S.t>=1){S.t-=1;S.day++;dG=true}
  // everybody asleep?
- const pp=Object.values(PL);if(pp.length&&isNight()&&pp.every(p=>p.zz)){S.zz=(S.zz||0)+dt;if(S.zz>2.5){S.zz=0;pp.forEach(p=>p.zz=0);nextMorning()}}else S.zz=0;
+ const pp=Object.values(PL);if(pp.length&&isNight()&&pp.every(p=>p.zz)){S.zz=(S.zz||0)+dt;if(S.zz>2.5){S.zz=0;if(pp.length>1)bump('sleep');pp.forEach(p=>p.zz=0);nextMorning()}}else S.zz=0;
  secT+=dt;if(secT>=1){const d=secT;secT=0;slow(d)}
  const se=season(),night=isNight();
  for(const i in S.a){const a=S.a[i],K=AN[a.k]||{v:14};if(a.by){const p=PL[a.by];if(!p||p.sc!='f'){a.by=0;a.md=0;a.hx=a.tx=a.x;a.hy=a.ty=a.y;DA.add(+i)}else{a.x=p.x;a.y=p.y;a.w=p.m;a.f=p.d==2||p.d==0?0:1}continue}
@@ -170,6 +174,8 @@ function disaster(dt){const D=S.dis;if(!D)return;D.t-=dt;if(D.p=='warn'){if(D.t<
 function slow(d){const se=season(),rain=S.wx&&S.wx.k=='rain',night=isNight();if(S.bell>0)S.bell-=d;const si=(S.day-1)>>2;if(S.si!=si){if(S.si!=null)ev({e:'season'});S.si=si;dG=true}
  if(S.wx){S.wx.t-=d;if(S.wx.t<=0){if(S.wx.k=='rain'&&!night){ev({e:'rainbow'})}S.wx=null;dG=true}}else if(R(1)<.0035*d&&!S.dis){S.wx={k:se==3?'snow':'rain',t:40+R(50)};dG=true}
  if(!S.dis&&S.day>S.dd+3&&S.day>17&&S.t>.3&&S.t<.75&&R(1)<.00025*d)forceDis(pick(['hurricane','hurricane','meteors','locusts','ufo']));
+ for(const p of Object.values(PL)){if(p.by&&PL[p.by]){p.cy=(p.cy||0)+d;if(p.cy>=10)once('taxi')}else p.cy=0;if(p.und>now&&p.sc=='m')once('market')}
+ for(const i in S.a){const a=S.a[i];if(a.k=='elephant'&&R(1)<d*.2){const B=Object.values(S.o).filter(o=>o.k=='bed'&&o.c&&dist(o.x,o.y,a.x,a.y)<85);if(B.length){const o=pick(B);puff('f',o.x,o.y-8,'#8fd8ff',10)}}}
  const capy=Object.values(S.a).filter(a=>a.k=='capybara');
  for(const i in S.o){const o=S.o[i];if(o.k=='bed'){if(o.c)growBed(o,rate(o,rain,se)*d)}else if(o.k=='tree'){const b=o.g<60?0:o.g<150?1:2;o.g=Math.min(999,o.g+d*(rain?2:1));if((o.g<60?0:o.g<150?1:2)!=b)DO.add(+i);if(b==2&&(se!=3||EVER.includes(o.t))&&FRUIT.includes(o.t)&&o.f<90){o.f+=d;if(o.f>=90)DO.add(+i)}}
   else if(o.k=='beehive'&&o.g<60){let s=0;for(const j in S.o){const b=S.o[j];if(b.k=='bed'&&b.c==6&&dist(b.x,b.y,o.x,o.y)<60)s++}o.g+=d*(1+Math.min(s,6)*.3);if(o.g>=60)DO.add(+i)}else if(o.c&&o.g<60&&['jam pot','cheese press','loom','oven'].includes(o.k)){o.g+=d;if(o.g>=60){DO.add(+i);snd(10,o.s)}}}

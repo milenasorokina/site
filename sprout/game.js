@@ -6,7 +6,7 @@ addEventListener('resize',resize);
 const LP='sprout.'+((/[?&]as=(\w+)/.exec(location.search)||[])[1]||'');const ls={g(k){try{return localStorage.getItem(LP+k)}catch(e){return null}},s(k,v){try{localStorage.setItem(LP+k,v)}catch(e){}},d(k){try{localStorage.removeItem(LP+k)}catch(e){}}};
 // ---------- sprites of things ----------
 function sprOf(o){const I=IT[o.k];if(o.k=='bed')return S0[1];if(o.k=='tree'){if(BUSH.includes(o.t))return ART[o.t+season()];if(o.g<60)return ART.sapling;if(o.g<150)return ART.sapling2;return ART[o.t+season()]}if(!I)return S0[25];if(I.dia)return ART[o.k];if(I.sp)return S0[I.sp];return ART[I.art||o.k]||S0[25]}
-function icoOf(n){const I=IT[n];if(I){if(I.dia)return ART[n];if(n=='glass dome')return ART.domeicon;if(n=='greenhouse')return ART.ghicon;if(I.sp)return S0[I.sp]||ART[I.sp];if(I.tree)return ART[I.tree+(I.tree=='dragon'?'0':'1')];const c=ART[I.art||n]||ART[n.replace('*','')];if(c)return c}if(ART[n])return ART[n];if(n.startsWith('golden ')&&CR.includes(n.slice(7)))return gold(CROP[CR.indexOf(n.slice(7))][3],1);if(n.startsWith('award'))return ART.moneybag;if(n.startsWith('survived'))return ART[n.includes('ufo')?'ufo':n.includes('meteor')?'starstone':n.includes('hurr')?'snowflake':'sapling'];return S0[25]}
+function icoOf(n){const I=IT[n];if(I){if(I.dia)return ART[n];if(n=='glass dome')return ART.domeicon;if(n=='greenhouse')return ART.ghicon;if(I.sp)return S0[I.sp]||ART[I.sp];if(I.tree)return ART[I.tree+(I.tree=='dragon'?'0':'1')];const c=ART[I.art||n]||ART[n.replace('*','')];if(c)return c}if(ART[n])return ART[n];if(n.startsWith('golden ')&&CR.includes(n.slice(7)))return gold(CROP[CR.indexOf(n.slice(7))][3],1);if(n.startsWith('award')){const w=AWARDS.find(w=>'award: '+w[0]==n);return w&&(ART[w[4]]||IT[w[4]]&&icoOf(w[4]))||ART.moneybag}if(n.startsWith('survived'))return ART[n.includes('ufo')?'ufo':n.includes('meteor')?'starstone':n.includes('hurr')?'snowflake':'sapling'];return S0[25]}
 const _iu={};function ico(n,s=2,cls=''){const c=icoOf(n);if(!c)return'';const u=_iu[n]=_iu[n]||c.toDataURL();const m=Math.max(c.width,c.height),k=m*s>44?44/m:s;return`<img class="px ${cls}" src="${u}" width="${Math.round(c.width*k)}" height="${Math.round(c.height*k)}">`}
 const aic=(n,s=2)=>{const u=_iu['@'+n]=_iu['@'+n]||ART[n].toDataURL();return`<img class="px" src="${u}" width="${ART[n].width*s}" height="${ART[n].height*s}">`};
 const spr=(i,s=2)=>{const u=_iu['#'+i]=_iu['#'+i]||S0[i].toDataURL();return`<img class="px" src="${u}" width="${S0[i].width*s}" height="${S0[i].height*s}">`};
@@ -57,7 +57,7 @@ function dP(p,x,y){let lk=p.L||DEFL;const und=p.und>now,blu=p.blu>now||und,km=p.
  if(p.by&&PL[p.by]){const q=PL[p.by];x=q.x;y=q.y;z=24;rot=0;pose='cheer';dir=q.d}
  if(Object.values(PL).some(q=>q.by==p.id&&q.sc==p.sc))pose='carry';
  const A=p.ani&&S.a[p.ani];if(A&&A.md=='carry')pose='carry';
- let lift=0;if(A&&A.md=='ride'){pose='ride';const c=aSpr(A);lift=Math.max(2,c.height-9);fr=0;oy+=p.m?-Math.abs(Math.sin(now*10))*2:0}
+ let lift=0;if(A&&A.md=='ride'){pose='ride';const c=aSpr(A);lift=AN[A.k]&&AN[A.k].back||Math.max(2,c.height-9);fr=0;oy+=p.m?-Math.abs(Math.sin(now*10))*2:0}
  const flip=dir==3,img=person(lk,dir==3?2:dir,fr,pose=='walk'&&fr==0&&!p.m?'walk':pose);
  C.fillStyle='rgba(20,20,40,.25)';C.beginPath();C.ellipse(x|0,y|0,8,3,0,0,7);C.fill();
  if(A&&A.md=='ride')dA(A,x,y,p.d==3?1:p.d==2?0:A.f,p.m);
@@ -71,12 +71,12 @@ function dP(p,x,y){let lk=p.L||DEFL;const und=p.und>now,blu=p.blu>now||und,km=p.
  if(p.say&&p.say.t>now)LBL.push([px,top-6,p.say.m,8,'#291814','#fff1e8']);else if(p!=me&&Object.keys(PL).length>1&&!calm())LBL.push([px,top-2,lk.nm||'',7,'#fff'])}
 let LBL=[];
 // ---------- animals ----------
-function aSpr(a){const K=AN[a.k];if(!K)return person(guestL(a),0,0,'walk');let i=K.sp;if(typeof i=='number'){if(a.k=='sheep'&&a.t<K.t)i=35;if(K.sp2&&a.w&&(now*6|0)%2)i=K.sp2;return S0[i]}return ART[a.k]}
+function aSpr(a){const K=AN[a.k];if(!K)return person(guestL(a),0,0,'walk');let i=K.sp;if(typeof i=='number'){if(a.k=='sheep'&&a.t<K.t)i=35;if(K.sp2&&a.w&&(now*6|0)%2)i=K.sp2;return S0[i]}return a.w&&ART[a.k+'2']&&(now*(a.k=='horse'?8:6)|0)%2?ART[a.k+'2']:ART[a.k]}
 const _gl={};function guestL(a){if(_gl[a.lk])return _gl[a.lk];const q=rng(a.lk||a.i),r=n=>q()*n|0;return _gl[a.lk]={sk:r(6),hs:r(12),hc:r(7),ey:r(6),tp:r(8),tc:r(13),bt:r(4),bc:r(13),ht:r(3)?0:1+r(4),gl:r(3)?0:1,ex:r(4)?0:1}}
 function dA(a,x,y,f,w,noSh){if(a.k=='guest'){const m=a.w?(now*7|0)%4:0,i=person(guestL(a),a.w?2:0,m,'walk');C.fillStyle='rgba(20,20,40,.25)';C.beginPath();C.ellipse(x|0,y|0,8,3,0,0,7);C.fill();C.save();C.translate(x|0,y|0);if(a.f&&a.w)C.scale(-1,1);C.drawImage(i,-17,-40);C.restore();if(a.hp!=S.day)bub(x,y-44,()=>C.drawImage(EM.heart,x-6|0,y-50|0));return}
  const s=aSpr(a),h=s.height,wt=a.k=='duck'&&inPond(x,y)&&!noSh,b=w&&(now*8|0)%2?1:0;if(!noSh&&!wt){C.fillStyle='rgba(20,20,40,.25)';C.beginPath();C.ellipse(x|0,y|0,s.width*.42,2.5,0,0,7);C.fill()}
  // original sprites face left except birds/custom ones: chicken & duck face left too
- const left=typeof AN[a.k].sp=='number'&&a.k!='dog'||a.k=='cat'&&0,fl=a.k=='dog'?f==0?0:1:left?!f:f;C.save();C.translate(x|0,(y|0)-b);if(a.k=='dog'?f==0:fl)C.scale(-1,1);if(wt){C.drawImage(s,0,0,s.width,h-3,-(s.width>>1),-h+3,s.width,h-3);C.fillStyle='#c9f1ff';C.fillRect(-7,0,14,1)}else C.drawImage(s,-(s.width>>1),-h);C.restore();
+ const left=typeof AN[a.k].sp=='number',fl=left?!f:f;C.save();C.translate(x|0,(y|0)-b);if(fl)C.scale(-1,1);if(wt){C.drawImage(s,0,0,s.width,h-3,-(s.width>>1),-h+3,s.width,h-3);C.fillStyle='#c9f1ff';C.fillRect(-7,0,14,1)}else C.drawImage(s,-(s.width>>1),-h);C.restore();
  const K=AN[a.k];if(K&&K.g&&a.t>=K.t&&!noSh&&!S.dis)bub(x,y-h-9,()=>dIco(K.g,x,y-h-9));if(a.n&&!calm())LBL.push([x,y+8,a.n,6,'#ffec27'])}
 function bub(x,y,f){const y0=y|0;y+=Math.sin(now*4+x)*1.5;x|=0;y|=0;C.fillStyle=OUT;C.beginPath();C.arc(x,y,9,0,7);C.fill();C.fillStyle='#fff1e8';C.beginPath();C.arc(x,y,8,0,7);C.fill();C.fillRect(x-1,y+7,3,4);C.save();C.translate(0,y-y0);f();C.restore()}
 function dIco(n,x,y){const c=icoOf(n);if(!c)return;const k=Math.min(1,12/Math.max(c.width,c.height));C.drawImage(c,Math.round(x-c.width*k/2),Math.round(y-c.height*k/2),c.width*k,c.height*k)}
