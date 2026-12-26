@@ -6,24 +6,41 @@ const wx=()=>M_.x/Z+camX,wy=()=>M_.y/Z+camY;
 const partner=()=>Object.values(PL).find(p=>p!=me);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // ---------- net glue ----------
-function req(a){if(host)act(NET.id,a);else NET.send({t:'a',a})}
+// The host's computer runs the farm. A guest sees the result of his own simple actions at once (predict),
+// the host confirms them a moment later. Every request is acknowledged and repeated if it got lost.
+let aid=0,dn=0,dN=0,heldG=null,needT=0;const OUTQ=new Map,PEND=new Map,SEENA={};let ACKS={};
+const tnow=()=>performance.now();
+function req(a){if(host){act(NET.id,a);soon();return}a.z=++aid;if(predict(a))a.p=1;OUTQ.set(a.z,{a,t:tnow(),n:0});NET.send({t:'a',a})}
+function predict(a){const o=a.i!=null?S.o[a.i]:null,A=a.i!=null?S.a[a.i]:null;let ok=0;switch(a.k){case'plant':ok=o&&o.k=='bed'&&!o.c&&S.un[a.c]&&S.money>=CROP[a.c][0];break;case'harv':ok=o&&o.k=='bed'&&o.c&&o.g>=growT(o);break;case'pull':ok=o&&o.k=='bed'&&o.c;break;case'bed':ok=S.money>=bedPrice()&&bedOK(a.x,a.y);break;case'col':ok=A&&AN[A.k]&&AN[A.k].g&&A.t>=AN[A.k].t;break;case'shake':ok=o&&o.k=='tree'&&o.f>=90&&FRUIT.includes(o.t);break}if(!ok)return 0;
+ const e0=EV,nid=S.nid;EV=[];ACT[a.k](NET.id,a,o,A,()=>{});const mine=EV;EV=e0;DO.clear();DA.clear();dG=false;if(a.k=='bed'){const q=S.o[nid];delete S.o[nid];S.nid=nid;q.i='t'+a.z;S.o[q.i]=q}PEND.set(a.z,{i:a.i,t:tnow()});mine.forEach(onEv);hud();return 1}
+function gotAct(id,a){const q=SEENA[id]=SEENA[id]||new Set;(ACKS[id]=ACKS[id]||[]).push(a.z);if(!q.has(a.z)){q.add(a.z);const n=EV.length;act(id,a);if(a.p)for(const e of EV.slice(n))if(['sfx','txt','puff','shake','fall','toast','book'].includes(e.e))e.nb=id}if(a.p){dG=true;if(S.o[a.i])DO.add(+a.i);if(S.a[a.i])DA.add(+a.i)}soon()}
+const pendI=i=>{for(const p of PEND.values())if(p.i===i)return 1;return 0};
+function dropPend(z){const p=PEND.get(z);if(p){PEND.delete(z);delete S.o['t'+z]}}
+function retry(){const t=tnow();if(host||!ready)return;for(const[z,q]of OUTQ)if(t-q.t>1100){if(++q.n>6){OUTQ.delete(z);dropPend(z);need();continue}q.t=t;NET.send({t:'a',a:q.a})}}
+function need(){if(tnow()-needT<900)return;needT=tnow();NET.send({t:'need'})}
+const sendS=()=>NET.send({t:'S',S,n:dN});
+function soon(){if(soon.t)return;soon.t=1;setTimeout(()=>{soon.t=0;flushD()},0)}
 const Gof=()=>{const g={};for(const k in S)if(!['o','a','crow','hog','dis','t'].includes(k))g[k]=S[k];return g};
 const Qof=()=>({t:+S.t.toFixed(5),c:S.crow,h:S.hog,d:S.dis,a:Object.values(S.a).map(a=>[a.i,Math.round(a.x*10)/10,Math.round(a.y*10)/10,a.f,a.w?1:0,Math.round(a.t||0)])});
-let fT=0,rT=0;function flush(dt){fT+=dt;if(fT<.12)return;fT=0;const m={t:'d',Q:Qof()};if(dG){m.G=Gof();dG=false}if(DO.size){m.O=[];m.D=[];for(const i of DO)S.o[i]?m.O.push(S.o[i]):m.D.push(i);DO.clear()}if(DA.size){m.A=[];m.X=[];for(const i of DA)S.a[i]?m.A.push(S.a[i]):m.X.push(i);DA.clear()}if(EV.length){m.E=EV;EV=[]}if(NET.peers.size)NET.send(m);if(m.E)m.E.forEach(onEv);if(m.G)hud();
- rT+=.12;if(rT>25&&NET.peers.size){rT=0;NET.send({t:'S',S})}}
-function onNet(m,id){if(m.t=='peer'){if(host&&m.host&&(!own||m.w&&m.b<NET.born)){if(!own){location.reload();return}host=false;NET.setHost(false);toast('The farm is already open somewhere else, joining it');}if(started)NET.send({t:'p',p:pk(),L:me.L});if(host)NET.send({t:'S',S});return}
+function flushD(){const ak=Object.keys(ACKS).length;if(!host||!(dG||DO.size||DA.size||EV.length||ak))return;const m={t:'d'};if(dG){m.G=Gof();dG=false}if(DO.size){m.O=[];m.D=[];for(const i of DO)S.o[i]?m.O.push(S.o[i]):m.D.push(i);DO.clear()}if(DA.size){m.A=[];m.X=[];for(const i of DA)S.a[i]?m.A.push(S.a[i]):m.X.push(i);DA.clear()}if(EV.length){m.E=EV;EV=[]}if(ak){m.K=ACKS;ACKS={}}m.n=++dN;if(NET.peers.size)NET.send(m);if(m.E)m.E.forEach(onEv);if(m.G)hud()}
+let fT=0,rT=0,qz=0;function flush(dt){flushD();fT+=dt;rT+=dt;if(fT>.12){fT=0;if(NET.peers.size)NET.send({t:'q',Q:Qof(),z:++qz,n:dN},1)}if(rT>60&&NET.peers.size){rT=0;sendS()}}
+function onNet(m,id){if(m.t=='peer'){if(host&&m.host&&(!own||m.w&&m.b<NET.born)){if(!own){location.reload();return}host=false;NET.setHost(false);toast('The farm is already open somewhere else, joining it');}if(started)NET.send({t:'p',p:pk(),L:me.L});if(host)sendS();return}
  if(m.t=='bye'){const p=PL[id];if(p){toast((p.L&&p.L.nm||'Your friend')+' went home');delete PL[id];if(me.by==id)me.by=null;hud()}if(own&&!host&&ready&&![...NET.peers.values()].some(p=>p.host)){host=true;NET.setHost(true)}return}
- if(m.t=='S'&&!host){const first=!S||!ready;S=m.S;if(first){ready=true;onReady()}hud();return}
- if(m.t=='p'){let p=PL[id];if(!p){p=PL[id]={id,x:m.p.x,y:m.p.y,z:0,d:0,sc:'f',L:null};}const o=m.p;p.tx=o.x;p.ty=o.y;p.tz=o.z||0;if(p.sc!=o.s){p.x=o.x;p.y=o.y}p.sc=o.s;p.d=o.d;p.m=o.m;p.ps=o.q;p.trot=o.r||0;p.by=o.by||null;p.ani=o.an||null;p.sit=o.st?{dz:o.st}:null;if(!host||o.zz!=null)p.zz=o.zz;if(m.L){const f=!p.L;p.L=m.L;if(f){toast(m.L.nm+' is here!');sfx(10);hud();if(host)NET.send({t:'S',S})}}return}
- if(m.t=='need'){if(host)NET.send({t:'S',S});return}
+ if(m.t=='S'&&!host){const first=!S||!ready,old=first?{}:S.a;S=m.S;dn=m.n||0;heldG=null;for(const z of[...PEND.keys()])PEND.delete(z);for(const i in S.a){const a=S.a[i],b=old[i];a.dx=b?b.dx:null;a.dy=b?b.dy:null}if(first){ready=true;onReady()}hud();return}
+ if(m.t=='p'){let p=PL[id];if(!p){p=PL[id]={id,x:m.p.x,y:m.p.y,z:0,d:0,sc:'f',L:null};}if(m.z&&p.z_&&m.z<p.z_)return;if(m.z)p.z_=m.z;const o=m.p;p.tx=o.x;p.ty=o.y;p.tz=o.z||0;if(p.sc!=o.s){p.x=o.x;p.y=o.y}p.sc=o.s;p.d=o.d;p.m=o.m;p.ps=o.q;p.trot=o.r||0;p.by=o.by||null;p.ani=o.an||null;p.sit=o.st?{dz:o.st}:null;if(!host||o.zz!=null)p.zz=o.zz;if(m.L){const f=!p.L;p.L=m.L;if(f){toast(m.L.nm+' is here!');sfx(10);hud();if(host)sendS()}}return}
+ if(m.t=='need'){if(host)sendS();return}
  if(!S||!ready)return;
- if(m.t=='a'&&host){act(id,m.a);return}
+ if(m.t=='a'&&host){gotAct(id,m.a);return}
  if(m.t=='c'){const p=PL[id];if(p){p.say={m:m.m,t:now+(m.u?7:3)};if(m.u)chatLog(p.L&&p.L.nm||'friend',m.m,p.L)}beep(30,0,0,.08);return}
  if(m.t=='em'){const p=PL[id];if(p)p.emo={n:m.n,t:now+3};return}
  if(m.t=='f'){const p=PL[id];if(p)p.fs=m.f;return}
- if(m.t=='d'&&!host){if(m.G)Object.assign(S,m.G);for(const o of m.O||[])S.o[o.i]=o;for(const i of m.D||[])delete S.o[i];for(const a of m.A||[]){const b=S.a[a.i];if(b){a.dx=b.dx;a.dy=b.dy}S.a[a.i]=a}for(const i of m.X||[])delete S.a[i];const Q=m.Q;S.t=Q.t;S.hog=Q.h;S.dis=Q.d;if(Q.c&&S.crow&&S.crow.s==Q.c.s){const ox=S.crow.x,oy=S.crow.y;S.crow=Q.c;S.crow.x=ox+(Q.c.x-ox)*.6;S.crow.y=oy+(Q.c.y-oy)*.6}else S.crow=Q.c;for(const[i,x,y,f,w,t]of Q.a){const a=S.a[i];if(a){a.x=x;a.y=y;a.f=f;a.w=w;a.t=t}}(m.E||[]).forEach(onEv);if(m.G)hud()}}
+ if(m.t=='q'&&!host){if(m.z<(onNet.z||0)&&onNet.z-m.z<500)return;onNet.z=m.z;if(m.n>dn){if(!onNet.g)onNet.g=tnow();else if(tnow()-onNet.g>700){onNet.g=0;need()}}else onNet.g=0;const Q=m.Q;S.t=Q.t;S.hog=Q.h;S.dis=Q.d;if(Q.c&&S.crow&&S.crow.s==Q.c.s){const ox=S.crow.x,oy=S.crow.y;S.crow=Q.c;S.crow.x=ox+(Q.c.x-ox)*.6;S.crow.y=oy+(Q.c.y-oy)*.6}else S.crow=Q.c;for(const[i,x,y,f,w,t]of Q.a){const a=S.a[i];if(a){a.x=x;a.y=y;a.f=f;a.w=w;if(!pendI(i))a.t=t}}return}
+ if(m.t=='d'&&!host){if(m.n<=dn)return;if(m.n!=dn+1)need();dn=m.n;for(const z of m.K&&m.K[NET.id]||[]){OUTQ.delete(z);dropPend(z)}
+  for(const o of m.O||[])if(!pendI(o.i))S.o[o.i]=o;for(const i of m.D||[])delete S.o[i];for(const a of m.A||[]){const b=S.a[a.i];if(b){a.dx=b.dx;a.dy=b.dy;if(pendI(a.i))continue}S.a[a.i]=a}for(const i of m.X||[])delete S.a[i];
+  if(m.G)heldG=m.G;let G=0;if(heldG&&!PEND.size){const k=()=>S.money+JSON.stringify([S.inv,S.house,S.wd,S.un]),b=k();Object.assign(S,heldG);heldG=null;G=1;if(panel&&k()!=b)refresh()}
+  (m.E||[]).forEach(e=>e.nb==NET.id||onEv(e));if(G)hud()}}
 const pk=()=>({x:Math.round(me.x*10)/10,y:Math.round(me.y*10)/10,z:me.z|0,d:me.d,m:me.m?1:0,s:me.sc,q:me.ps,r:me.rot?+me.rot.toFixed(2):0,by:me.by||0,an:me.ani||0,st:me.sit?me.sit.dz||1:0,zz:me.zz?1:0});
-let pT=0,pL='',lkT=0;function sendMe(dt){if(!started)return;pT+=dt;lkT+=dt;if(pT<.08)return;pT=0;const s=JSON.stringify(pk());if(s==pL&&lkT<2)return;pL=s;const m={t:'p',p:pk()};if(lkT>2){lkT=0;m.L=me.L}if(NET.peers.size)NET.send(m)}
+let pT=0,pL='',lkT=0;function sendMe(dt){if(!started)return;pT+=dt;lkT+=dt;if(pT<.08)return;pT=0;const s=JSON.stringify(pk());if(s==pL&&lkT<2)return;pL=s;const m={t:'p',p:pk(),z:++sendMe.z};let full=0;if(lkT>2){lkT=0;m.L=me.L;full=1}if(NET.peers.size)NET.send(m,!full)}sendMe.z=0;
 // ---------- events ----------
 const LAFF={flick:['ouch!','hey!','my forehead!','bonk'],kick:['AAAAA','weeee','why','oof'],tickle:['hahaha','stop it haha','hihihi','no no no'],boo:['AAA!','eek!','my soul left'],slap:['FISH?!','it smells','wet...'],bonk:['bonk!','carrot?!','oww'],throw:['ow!','nom','rude!','got it!'],snow:['brr!','cold!!','it is war'],splash:['nooo','wet!','my hair!'],boop:['boop!','*blink*'],pat:['♥','purr'],toss:['WEEEE','I can fly','noooo'],kiss:['♥'],hug:['♥'],five:['yeah!'],dance:['♪'],spin:['wooo','dizzy']};
 function face(a,b){a.d=b.x>a.x?2:3}
@@ -97,7 +114,6 @@ function click(right){audioStart();const x=wx(),y=wy();M_.go=false;if(fs){fishCl
  if(me.sc=='f'){if(S.crow&&!S.crow.l&&dist(x,y,S.crow.x,S.crow.y-5)<16){req({k:'crow'});return}if(S.hog&&!S.hog.p&&dist(x,y,S.hog.x,S.hog.y-6)<16){to(S.hog.x,S.hog.y,30,()=>req({k:'hog'}));return}
   if(Math.abs(x-HX)<38&&y>HY-76&&y<HY+2){to(HX,HY+6,16,GO.h);return}if(Math.abs(x-HX+64)<14&&y>HY-26&&y<HY+36){openOrder();return}if(Math.abs(x-HX-53)<10&&y>HY-2&&y<HY+26){openMail();return}if(x>FW-48&&y>300&&y<342){openMap();return}}
  if(me.sc=='m'){const i=STALL.findIndex(s=>Math.abs(x-s[3])<40&&y<s[4]+4&&y>s[4]-64);if(i>=0){to(STALL[i][3],STALL[i][4]+12,22,()=>openStall(i));return}if(x<42&&y>200&&y<240){openMap();return}if(dist(x,y,290,196)<22){req({k:'wish',s:'m',x:290,y:196});return}}
- if(me.sc=='h'&&S.house.lv<3&&x>HOUSE[S.house.lv][0]+6&&Math.abs(y-62)<34){openUp();return}
  if(me.sc=='h'&&y>HOUSE[S.house.lv][1]-10&&Math.abs(x-HOUSE[S.house.lv][0]/2)<16){to(HOUSE[S.house.lv][0]/2,HOUSE[S.house.lv][1]-10,12,()=>GO.f());return}
  if(me.sc=='b'){if(x<40&&y>84&&y<120){openMap();return}const seats=[[252,82,-1],[272,82,-1],[283,102,3],[357,102,3],[345,16,8],[363,16,8]];for(const[a,b,z]of seats)if(Math.abs(x-a)<12&&Math.abs(y-b)<12){const f=()=>sitAt(a,b,z,1);if(b<24)f();else to(a,b,60,f);return}if(shoot&&y<-34){beep(40,0,0,.2);beep(45,0,.1,.3);txt('b',x,y,'make a wish...','#ffec27');return}}
  const o=hitObj(x,y);if(o){if(right){if(o.k=='bed'&&!o.c)openSeeds(o.i);else openObj(o);return}if(o.k=='bed')M_.go=true;if(useObj(o,right))return}
@@ -114,8 +130,8 @@ function useObj(o,right){const I=IT[o.k]||{};if(o.k=='bed'){bedClick(o,right);re
  return 0}
 const x0=(o,n,x)=>x<o.x?n[0]:n[1];
 function sitAt(x,y,z,dz,ps){const bx=me.x,by=me.y;dropAni();me.sit={bx,by,dz:dz||1};me.x=x;me.y=y;me.z=Math.max(0,z);me.ps=ps||'sit';me.d=0;me.m=0;q=null;if(me.sc=='b')me.d=ps?0:1;if(me.sc=='b')me.ps='sit'}
-function bedClick(o,right){to(o.x,o.y+4,34,()=>{const b=S.o[o.i];if(!b)return;if(b.c&&b.g>=growT(b))req({k:'harv',i:b.i});else if(!b.c){if(tool&&tool.t=='seed'||!tool)req({k:'plant',i:b.i,c:seed});else return}else if(right)openObj(b);else txt('f',b.x,b.y-14,CR[b.c]+' '+Math.floor(b.g/growT(b)*100)+'%');me.an={k:'act',t:now,d:.25,r:'a'}})}
-function holdBeds(){if(!M_.d||overUI||me.sc!='f'||tool&&tool.t!='seed'||me.sit||fs)return;const o=hitObj(wx(),wy(),o=>o.k=='bed');if(!o||o.i==lastBed)return;if(dist(o.x,o.y,me.x,me.y)<48){if(o.c&&o.g>=growT(o)){req({k:'harv',i:o.i});lastBed=o.i}else if(!o.c&&S.money>=CROP[seed][0]){req({k:'plant',i:o.i,c:seed});lastBed=o.i}}}
+function bedClick(o,right){M_.bed=right?0:o.i;to(o.x,o.y+4,34,()=>{const b=S.o[o.i];if(!b)return;if(!right)lastBed=o.i;M_.bed=0;if(b.c&&b.g>=growT(b))req({k:'harv',i:b.i});else if(!b.c){if(S.money<CROP[seed][0]){toast('Not enough money for '+CR[seed],'no');sfx(4);return}req({k:'plant',i:b.i,c:seed})}else if(right)openObj(b);else txt('f',b.x,b.y-14,CR[b.c]+' '+Math.floor(b.g/growT(b)*100)+'%');me.an={k:'act',t:now,d:.25,r:'a'}})}
+function holdBeds(){if(!M_.d||overUI||me.sc!='f'||tool&&tool.t!='seed'||me.sit||fs)return;const o=hitObj(wx(),wy(),o=>o.k=='bed');if(!o||o.i==lastBed)return;if(dist(o.x,o.y,me.x,me.y)<48){if(M_.bed==o.i)M_.bed=0;if(o.c&&o.g>=growT(o)){req({k:'harv',i:o.i});lastBed=o.i}else if(!o.c&&S.money>=CROP[seed][0]){req({k:'plant',i:o.i,c:seed});lastBed=o.i}}}
 // ---------- tools ----------
 const grab=(o,x,y)=>{tool.o=o.i;tool.gx=x==null?(o.k=='pen'?-o.w/2:0):o.x-x;tool.gy=y==null?0:o.y-y;gho.f=o.fl?1:0;sfx(3)};
 function setTool(t){if(me.sit)stand();tool=t;pan={x:0,y:0};drag=null;gho.f=0;hud();hint()}
