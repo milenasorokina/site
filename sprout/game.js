@@ -108,7 +108,7 @@ function dFence(p,front,nb){const n=nb||penN(p),x=p.x,y=p.y,T=PT_;if(front){if(!
 let badN=0;function safe(f){C.save();try{f()}catch(e){if(badN++<5)console.error(e)}C.restore()}
 const HID=o=>tool&&tool.o&&(tool.o==o.i||tool.G&&tool.G.has(o.i));
 function sorted(sc,extra){const Q=[];for(const i in S.o){const o=S.o[i];if(o.s!=sc||o.k=='pen'||HID(o))continue;if(o.x<camX-60||o.x>camX+VW+60||o.y<camY-20||o.y>camY+VH+90)continue;if(!FLATK(o)||o.k=='bed')Q.push([IT[o.k]&&IT[o.k].wall?-99:o.k=='bed'?o.y+(o.z?6.5:6):IT[o.k]&&IT[o.k].glass?o.y+2:o.y,()=>dO(o)])}
- for(const k in PL){const p=PL[k];if(p==me&&!started)continue;if(p.sc==sc&&!p.by)Q.push([p.y+(p.sit?p.sit.dz||1:0),()=>{dP(p,p.x,p.y);for(const j in PL)if(PL[j].by==k&&PL[j].sc==sc)dP(PL[j],p.x,p.y)}])}
+ for(const k in PL){const p=PL[k];if(p==me&&!started)continue;if(p.sc==sc&&!p.by)Q.push([p.y+(p.sit?(p.sit.dz||1)+.9:0),()=>{dP(p,p.x,p.y);for(const j in PL)if(PL[j].by==k&&PL[j].sc==sc)dP(PL[j],p.x,p.y)}])}
  for(const e of extra||[])Q.push(e);Q.sort((a,b)=>a[0]-b[0]);for(const q of Q)safe(q[1])}
 function flats(sc){const F=[];for(const i in S.o){const o=S.o[i];if(o.s==sc&&FLATK(o)&&!HID(o)&&o.k!='dirt path')F.push(o)}for(const o of F)if(o.k=='bed')dBed(o);for(const o of F)if(o.k!='bed')safe(()=>dO(o))}
 function drawFarm(){C.drawImage(ground('f'),0,0);trails();const p=POND;if(season()!=3)for(let i=0;i<9;i++){const a=i*2.4,x=p.x+Math.cos(a)*p.rx*.75+Math.sin(now*.7+i)*4,y=p.y+Math.sin(a*1.7)*p.ry*.7;C.fillStyle='#b5eaff';C.fillRect(x|0,y|0,4+(i%3),1)}
