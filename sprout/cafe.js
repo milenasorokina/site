@@ -14,6 +14,8 @@ M_c('cdec',[['menu board',70,{wall:1}],['spice shelf',80,{wall:1}],['hanging ivy
 M_c('home',[['jukebox',420,{lit:34,act:'music',gc:'255,190,110'},'click for another tune'],['neon heart',180,{wall:1,lit:36,gc:'255,110,170'}],['velvet curtain',150,{wall:1}],['poster: tea time',70,{wall:1}]]);
 // house things that make sense in a cafe
 const CNO=['bathtub','kitchen','fridge','double bed','surfboard','stockings'],CYES=['lantern','flowers','string lights','gnome','umbrella','new year tree','jack o lantern','candy cane','snow lantern','birdhouse','star jar','disco ball','arcade','frog statue','wind chime','crystal ball','firefly jar','snow globe','aurora lamp','lemonade stand','flower arch'];
+// kitchen things, cafe tables and cafe decor live in the cafe and nowhere else
+const onlyC=k=>IT[k]&&['cafe','cdec'].includes(IT[k].shop);
 const cafeOK=k=>{const I=IT[k];return I&&!I.tree&&!I.water&&!I.glass&&!I.animal&&!I.bed&&(I.ped||['cafe','cdec','green'].includes(I.shop)||I.shop=='home'&&!CNO.includes(k)||CYES.includes(k)||showy(k))};
 // what the walls and floors can look like
 const CWALL=[...WALLS.map(w=>[...w,0]),['strawberry stripes','#fff1e8','#ff9ab8',1],['mint tiles','#d8f2e4','#a8d8c4',2],['white tiles','#f4f6f8','#cfd8e2',2],['red brick','#b8583f','#8f3f2c',3],['navy dots','#2f3f74','#ffd98a',4],['green panels','#3f7a66','#2f6152',5]];
