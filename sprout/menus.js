@@ -21,7 +21,9 @@ $('#calm').onclick=()=>openMap();$('#ord').onclick=e=>me.sc=='c'?cafeOrdClick(e)
 function invite(){const u=location.origin+location.pathname+(LOCALQ?location.search:'')+'#'+code;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('The link is copied. Send it to your friend!')).catch(()=>{});openP(`<h2>Invite a friend</h2><p>Send this link. It is always the same, it is the address of your farm.</p><input readonly value="${esc(u)}" onclick="this.select()" style="width:min(560px,80vw);margin-top:10px">`)}
 function openOrder(){if(canOrder()){req({k:'order'});closeP();return}const o=S.ord;openP(`<h2>A letter from ${WHOL[o.who-1]}</h2><p style="font-size:20px;max-width:460px">${esc(o.txt)}</p><h3>Bring</h3>${o.it.map(([k,q])=>`<div class="row">${ico(k,3)} ${k}: ${S.inv[k]||0} of ${q}</div>`).join('')}<h3>Reward</h3><div class="row">$${o.mon}${o.rw?` and ${o.rw<11?CR[o.rw]+' seeds':REW[o.rw]}`:''}</div>`)}
 // ---------- seeds / shop ----------
-const card=(n,t,sub,pr,f,lock)=>{const b=btn(`<span class="i">${ico(n,2)}</span><span>${t}${pr!=null?` <b>${pr}</b>`:''}<small>${sub||''}</small></span>`,f,'card'+(lock?' lock':''));b.disabled=!!lock;return b};
+const card=(n,t,sub,pr,f,lock)=>{const b=btn(`<span class="i">${ico(n,2)}</span><span>${t}${pr!=null?` <b>${pr}</b>`:''}<small>${sub||''}</small></span>`,f,'card'+(lock?' lock':''));b.disabled=!!lock;fitW(b,n);return b};
+// long words get a slightly smaller letter so they stay inside the frame
+function fitW(b,n){const l=Math.max(...String(n).split(/[ -]/).map(w=>w.length));if(l>12)b.classList.add('lw2');else if(l>10)b.classList.add('lw')}
 function grid(L){const g=document.createElement('div');g.className='grid';g.append(...L);win.append(g)}
 function tabs(T,cur,f){const d=document.createElement('div');d.className='tabs';for(const[k,n]of T)d.append(btn(n,()=>f(k),k==cur?'on':''));win.append(d)}
 function openSeeds(bed){openShop('seeds',bed)}
