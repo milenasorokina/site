@@ -14,8 +14,10 @@
  s({plank:2,stone:2,sand:1,clay:3,coal:4,glass:6,brick:7,'copper ore':6,'iron ore':8,'gold ore':28,'copper bar':22,'iron bar':30,'gold bar':110,'pink quartz':45,amethyst:60,emerald:180,'glowing mushroom':18,amber:90,'amber with a fly':280,'dinosaur bone':110});
  // furniture and fun: small things cheaper, impressive things cost real money
  const keep=['cafe','craft','mini'];for(const n in IT){const I=IT[n];if(!I.p||I.animal||I.tree||keep.includes(I.shop)&&!I.ped)continue;I.p=rd(I.p<100?I.p*.7:I.p<200?I.p*1.3:I.p<400?I.p*2.2:I.p*3.2)}
- p({scarecrow:60,'rain bell':900,'guinea pig cage':140,'double bed':700});
+ p({scarecrow:60,'guinea pig cage':140,'double bed':700});
  for(const k of['ht','gl','ex','tp'])LOOKP[k]=LOOKP[k].map(v=>v<=0?v:rd(v<150?v:v<250?v*1.6:v*2.6));
  HUP.splice(0,3,600,3000,9000);CUP.splice(0,3,2500,8000,20000);
  // cars are a serious hobby
- Object.assign(CCOST,{sh:1500,co:150,st:300,sc:100,wh:120,tp:[0,900,500,4000,120,450,200,350,400]})}
+ Object.assign(CCOST,{sh:1500,co:150,st:300,sc:100,wh:120,tp:[0,900,500,4000,120,450,200,350,400]})
+ // the bell is not for sale, it is the gift of the very last town letter
+ Object.assign(IT['rain bell'],{p:0,shop:'gift'})}
