@@ -104,7 +104,7 @@ function padBar(dt){const L=barEls(),out=()=>{PAD.bar=0;padFocus(null);PAD.lx=PA
 const curX=()=>me.x+PAD.ox,curY=()=>me.y+PAD.oy;
 function padAim(){if(!PAD.on||!S||!started)return;mIn=true;overUI=false;let x,y;if(tool||PAD.cur){x=curX();y=curY()}else if(PAD.tg){x=PAD.tg.cx;y=PAD.tg.cy}else{x=-999;y=-999}M_.x=(x-camX)*Z;M_.y=(y-camY)*Z}
 function padTick(dt){if(!started){const e=$('#tpad'),L=padList();if(e){let t=padErr?'controller problem: '+padErr:HIDP.msg||'controller: press any button on it. If it stays silent, click here';if(L.length){const g=L.find(g=>g.index==PAD.id)||L[0],n=pNorm(g),b=n.b.map((v,i)=>v?i:-1).filter(i=>i>=0);t='controller found: '+(g.id.replace(/\(.*/,'').trim()||'gamepad')+(b.length?', button '+b.join(' '):'')}if(e.textContent!=t){e.textContent=t;e.style.display=''}}}if(!padRead()||!PAD.on){if(PAD.on&&M_.d)mUp();return}const ch=document.activeElement&&document.activeElement.id=='chat';if(ch){if(pHit('b'))closeChat();return}
- if(padBox()){if(!PAD.lxw)PAD.hold=1;PAD.lxw=1;if(M_.d)mUp();const lx=PAD.lx,ly=PAD.ly;padWin(dt);PAD.lx=PAD.ly=0;return}
+ if(pkind=='arc'&&arcPad(dt))return;if(padBox()){if(!PAD.lxw)PAD.hold=1;PAD.lxw=1;if(M_.d)mUp();const lx=PAD.lx,ly=PAD.ly;padWin(dt);PAD.lx=PAD.ly=0;return}
  if(!started||!S)return;if(PAD.bar&&padBar(dt))return;if(PAD.el)padFocus(null);if(PAD.lxw){PAD.sig='';if(Math.hypot(PAD.lx,PAD.ly)<.1)PAD.lxw=0;PAD.lx=PAD.ly=0}
  if(me.car){PAD.gas=PAD.gp&&PAD.gp.buttons[7]?PAD.gp.buttons[7].value||(pDown('rt')?1:0):0;PAD.brk=PAD.gp&&PAD.gp.buttons[6]?PAD.gp.buttons[6].value||(pDown('lt')?1:0):0;if(pHit('a')||pHit('rb'))nitro();if(pHit('x'))resetCar();if(pHit('y'))req({k:'horn'});if(pHit('b'))leaveRace();return}
  // the pointer

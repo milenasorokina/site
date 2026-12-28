@@ -35,7 +35,7 @@ function onNet(m,id){if(m.t=='peer'){if(host&&m.host&&(!own||m.w&&m.b<NET.born))
  if(m.t=='S'&&!host){const first=!S||!ready,old=first?{}:S.a;S=m.S;dn=m.n||0;for(const z of[...PEND.keys()])PEND.delete(z);for(const i in S.a){const a=S.a[i],b=old[i];a.dx=b?b.dx:null;a.dy=b?b.dy:null}cutG();if(first){ready=true;onReady()}hud();return}
  if(m.t=='p'){let p=PL[id];if(!p){p=PL[id]={id,x:m.p.x,y:m.p.y,z:0,d:0,sc:'f',L:null};}if(m.z&&p.z_&&m.z<p.z_)return;if(m.z)p.z_=m.z;const o=m.p;p.tx=o.x;p.ty=o.y;p.tz=o.z||0;if(p.sc!=o.s){p.x=o.x;p.y=o.y}p.sc=o.s;p.d=o.d;p.m=o.m;p.ps=o.q;p.trot=o.r||0;p.by=o.by||null;p.ani=o.an||null;p.hv=o.hv||0;p.sg=o.sg|0;p.ca=o.ca==null?null:o.ca;p.sit=o.st?{dz:o.st}:null;if(!host||o.zz!=null)p.zz=o.zz;if(m.L){const f=!p.L;p.L=m.L;p.v=m.v||'0';if(f)p.v0=now;if(f){toast(m.L.nm+' is here!');sfx(10);hud();if(host)sendS()}}return}
  if(m.t=='need'){if(host)sendS();return}
- if(!S||!ready)return;
+ if(!S||!ready)return;if(arcNet(m,id))return;
  if(m.t=='a'&&host){gotAct(id,m.a);return}
  if(m.t=='c'){const p=PL[id];if(p){p.say={m:m.m,t:now+(m.u?7:3)};if(m.u)chatLog(p.L&&p.L.nm||'friend',m.m,p.L)}beep(30,0,0,.08);return}
  if(m.t=='em'){const p=PL[id];if(p)p.emo={n:m.n,t:now+3};return}
