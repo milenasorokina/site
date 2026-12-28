@@ -153,7 +153,7 @@ const ACT={
  wear(p,a,o,A,no){const l=S.wd[a.s];if(!l||l.includes(a.n))return;const c=LOOKP[a.s][a.n];if(!(c>0))return;if(S.money<c)return no('you need $'+c);money(-c);l.push(a.n);dG=true;snd(5);ev({e:'toast',m:'New in the wardrobe!'})},
  tramp(p,a,o){if(!o||o.k!='trampoline'||!(a.n>1))return;if(a.n>=50){once('jump50');if(!pcOf(p).jump50)bumpP(p,'jump50')}if(a.n>=100)once('jump100');const nm=plName(p),R_=o.rc=o.rc||{},old=R_[nm]||0,top=Math.max(0,...Object.values(R_));if(a.n>old){R_[nm]=a.n|0;DO.add(o.i);if(a.n>top&&top)ev({e:'toast',m:nm+' has a new trampoline record: '+a.n+'!'})}},
  use(p,a){if(!S.inv[a.n])return;inv(a.n,-1);ev({e:'fw',s:a.s,x:a.x,y:a.y})},
- wish(p,a,o){if(S.money<1)return;money(-1);const r=Math.random();if(r<.02){money(100);say(a.s,a.x,a.y-30,'+$100!!','#ffec27');snd(10,a.s)}else say(a.s,a.x,a.y-30,pick(['plink','the well heard you','maybe tomorrow','it will come true','plop']),'#8fd8ff');snd(6,a.s)},
+ wish(p,a,o){if(S.money<1)return;money(-1);const r=Math.random();if(r<.02){money(100);say(a.s,a.x,a.y-(o&&o.k=='well'?52:30),'+$100!!','#ffec27');snd(10,a.s)}else say(a.s,a.x,a.y-(o&&o.k=='well'?52:30),pick(['plink','the well heard you','maybe tomorrow','it will come true','plop']),'#8fd8ff');snd(6,a.s)},
  bug(p,a){if(S.dis&&S.dis.k=='locusts'&&S.dis.p=='on'){S.dis.hp=(S.dis.hp||0)-1;if(S.dis.hp<=0)S.dis.t=0}},
  soc(p,a){const b_={slap:'slap',throw:'veg'}[a.s];if(b_&&a.b&&a.b!=p&&PL[a.b])bump(b_);if(a.s=='blown')once('wind');ev({e:'soc',k:a.s,a:p,b:a.b,v:R(1),it:a.it})},
  ev(p,a){ev(a.m)}

@@ -24,6 +24,15 @@ function buildArt6(){const A=(n,w,h,f,o)=>ART[n]=mk(w,h,f,o),W='#a9643a',WL='#c9
  {const box=(g,y)=>{plank(g,2,y,26,5,W);plank(g,2,y+5,26,5,W);for(const x of[4,23]){g.r(x,y,3,10,IR);g.r(x,y,1,10,IL)}g.r(2,y,26,1,WH)};
  A('chest',30,24,g=>{for(let i=0;i<8;i++)g.r(4-Math.min(2,i*.7),3+i,22+Math.min(4,i*1.4),1,i<2?WH:i==4?WD:WL);for(const x of[4,23]){g.r(x,3,3,8,IR);g.r(x,3,1,8,IL)}box(g,11);g.r(13,9,4,5,GO);g.r(13,9,4,1,'#fff0b0');g.r(14,11,2,2,WK)});
  A('chest open',30,30,g=>{for(let i=0;i<6;i++)g.r(3,2+i,24,1,i==0?WH:i<4?W:WD);for(const x of[4,23])g.r(x,2,3,6,IR);g.r(3,8,24,9,'#2a1a18');for(const[x,y,w,c]of[[5,12,6,WL],[10,10,6,'#c8c2d2'],[15,12,6,BR],[20,11,5,'#5fb858'],[7,14,8,WH],[15,15,7,'#ff8ab4']])g.r(x,y,w,4,c);box(g,17);g.r(13,17,4,4,GO);g.r(14,18,2,2,WK)})}
+ // the well: taller than a person, round stones, water inside, a bucket on the rope
+ A('well',50,58,g=>{const q=rng(21),cx=25,rw=y=>19;
+  for(let y=36;y<56;y++){const w=19-Math.max(0,y-52)*1.4;g.r(cx-w,y,w*2,1,'#8f8a9a')}g.e(cx,37,19,6,'#a8a4b4');g.e(cx,37,15.4,4.4,'#5b5668');g.e(cx,38,14.6,3.6,'#1a6a9a');g.e(cx-2,38.4,9,2,'#2f8fc8');g.r(cx-8,38,6,1,'#9fdcf4');g.r(cx+3,39,4,1,'#9fdcf4');
+  for(let r=0;r<3;r++)for(let i=-1;i<6;i++){const x=6+i*8+(r%2)*4,y=43+r*4,l=Math.max(7,x),e=Math.min(43,x+7);if(e-l<2)continue;const c=['#9d98a8','#b4b0be','#a7a2b2','#c0bcc8'][q()*4|0];g.r(l,y,e-l,3,c);g.r(l,y,e-l,1,'#cfccd8');g.r(l,y+2,e-l,1,'#7d7888')}
+  for(const[x,y]of[[8,54],[35,53],[24,55]]){g.r(x,y,4,1,'#5fa04a');g.r(x+1,y-1,2,1,'#7cc05c')}
+  for(const x of[7,39]){g.r(x,16,4,23,W);g.r(x,16,1,23,WL);g.r(x+3,16,1,23,WD)}
+  g.r(8,21,34,3,WD);g.r(8,21,34,1,WL);g.r(cx-5,20,10,5,'#d8c08a');for(let i=0;i<5;i++)g.r(cx-5+i*2,20,1,5,'#b0945c');g.l(43,22,46,22,ID);g.l(46,22,46,27,ID);g.r(45,27,3,2,WL);
+  g.r(cx,25,1,6,'#e8d5a0');g.r(cx-3,31,7,6,WL);g.r(cx-3,31,7,1,WH);g.r(cx-3,33,7,1,IR);g.r(cx-3,36,7,1,WD);g.r(cx+3,31,1,6,W);
+  for(let y=0;y<15;y++){const w=4+y*1.42,c=y%4==3?'#a01c3c':y%4==0?'#f05a74':'#d8304e';g.r(cx-w,2+y,w*2,1,c);if(y%4==1||y%4==2)for(let x=cx-w+((y>>2)%2?1:4);x<cx+w-1;x+=6)g.r(x,2+y,1,1,'#a01c3c')}g.r(2,17,46,2,'#8a1834');g.r(cx-4,1,8,2,'#f58a9c')});
  // the clothes made here
  A('emerald crown',22,18,g=>{const Y='#ffc93a',L='#fff0b0',D='#d8921a',G='#2fc070';for(const[x,h]of[[2,7],[6,9],[10,12],[14,9],[18,7]]){g.r(x,14-h,2,h,Y);g.r(x,14-h,1,h,L);g.r(x-(x==10?1:0),13-h,x==10?4:2,2,x==10?G:Y)}g.r(2,9,18,6,Y);g.r(2,9,18,1,L);g.r(2,14,18,2,D);for(const x of[4,16])g.r(x,11,2,2,G);g.r(9,10,4,4,G);g.r(9,10,2,1,'#c8ffe0');g.r(10,1,2,3,G);g.r(10,1,1,1,'#c8ffe0')});
  A('emerald necklace',22,22,g=>{const Y='#ffc93a',L='#fff0b0';for(let i=0;i<=26;i++){const t=i/26*Math.PI,x=11-Math.cos(t)*8,y=3+Math.sin(t)*10;g.r(x-.5,y,2,2,i%3?Y:L)}g.e(11,16,4,4.6,Y);g.e(11,16,2.8,3.4,'#2fc070');g.r(9,14,2,2,'#c8ffe0');g.r(12,18,1,1,'#1a7a48')});
