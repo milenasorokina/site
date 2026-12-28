@@ -11,22 +11,26 @@ const pHit=k=>PAD.b[pIdx(k)]&&!PAD.pv[pIdx(k)],pUp=k=>!PAD.b[pIdx(k)]&&PAD.pv[pI
 const padKind=id=>/playstation|dualsense|dualshock|054c|wireless controller/i.test(id)?'ps':/nintendo|switch|joy-?con|pro controller|057e/i.test(id)?'sw':'xbox';
 function rum(a,b,ms){try{const v=PAD.gp&&PAD.gp.vibrationActuator;v&&v.playEffect&&v.playEffect('dual-rumble',{duration:ms,strongMagnitude:a,weakMagnitude:b})}catch(e){}}
 function padMode(on){if(PAD.on==on)return;PAD.on=on;document.body.classList.toggle('pad',on);PAD.cur=0;PAD.lx=PAD.ly=0;if(!on){PAD.tg=null;padFocus(null);if(M_.d)mUp();mIn=false}hud.bk=null;if(started&&S)hud();if(tool)hint()}
-addEventListener('mousemove',e=>{if(PAD.on&&Math.abs(e.movementX)+Math.abs(e.movementY)>2)padMode(false)});
-addEventListener('mousedown',e=>{if(PAD.on&&e.isTrusted)padMode(false)},true);
-addEventListener('keydown',e=>{if(PAD.on&&e.isTrusted&&!/INPUT|TEXTAREA/.test(e.target.tagName))padMode(false)},true);
+// Steam and some drivers turn a controller into a second mouse and keyboard. While the controller itself is being used, those are ignored
+const padBusy=()=>PAD.on&&performance.now()-(PAD.la||0)<900;
+addEventListener('mousemove',e=>{if(padBusy()){e.stopImmediatePropagation();return}if(PAD.on&&Math.abs(e.movementX)+Math.abs(e.movementY)>2)padMode(false)},true);
+for(const t of['mousedown','mouseup','click','contextmenu'])addEventListener(t,e=>{if(!e.isTrusted)return;if(padBusy()){e.stopImmediatePropagation();e.preventDefault();return}if(t=='mousedown'&&PAD.on)padMode(false)},true);
+for(const t of['keydown','keyup'])addEventListener(t,e=>{if(!e.isTrusted||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(padBusy()){e.stopImmediatePropagation();e.preventDefault();return}if(t=='keydown'&&PAD.on)padMode(false)},true);
 addEventListener('gamepadconnected',()=>{if(started)toast('Controller connected')});
 addEventListener('gamepaddisconnected',e=>{if(PAD.id==e.gamepad.index){PAD.b=[];PAD.id=-1;if(PAD.on){padMode(false);if(started)toast('The controller is gone','no')}}});
 // ---------- reading the buttons ----------
 // browsers name the buttons of unknown controllers in their own order, here they all become the usual one
 const hatD=v=>{const o=Array(4).fill(false);if(v==null||v>1.05||v<-1.05)return o;const k=Math.round((v+1)*3.5);o[0]=[7,0,1].includes(k);o[3]=[1,2,3].includes(k);o[1]=[3,4,5].includes(k);o[2]=[5,6,7].includes(k);return o};
-function pNorm(g){const p=g.buttons.map(b=>b.pressed||b.value>.5),a=[...g.axes];if(g.mapping=='standard')return{b:p,a:a.slice(0,4)};const k=padKind(g.id);let b=p.slice(),x=[a[0]||0,a[1]||0,a[2]||0,a.length>5?a[5]:a[3]||0];if(k=='ps'&&!/linux/i.test(navigator.platform))[b[0],b[1],b[2],b[3]]=[p[1],p[2],p[0],p[3]];else if(a.length>5&&k!='sw')x=[a[0],a[1],a[3],a[4]];if(a.length>9)hatD(a[9]).forEach((v,i)=>{b[12+i]=b[12+i]||v});else if(a.length>7&&b.length<14){b[14]=a[6]<-.5;b[15]=a[6]>.5;b[12]=a[7]<-.5;b[13]=a[7]>.5}return{b,a:x.map(v=>Math.abs(v)>.98&&g.mapping!='standard'&&!PAD.seen?0:v)}}
-const padList=()=>{try{return[...navigator.getGamepads()].filter(g=>g&&g.connected&&g.buttons.length>5)}catch(e){return[]}};
-function padRead(){const L=padList();
- const act=g=>{const n=pNorm(g);return n.b.some(v=>v)||n.a.some(v=>Math.abs(v)>.5)};
- let g=L.find(g=>g.index==PAD.id);const o=L.find(act);if(!g||o&&!act(g))g=o||g||L[0];if(!g||!document.hasFocus()){PAD.pv=PAD.b;PAD.b=[];PAD.lx=PAD.ly=PAD.rx=PAD.ry=0;return 0}
- if(PAD.id!=g.index){PAD.id=g.index;PAD.t=padKind(g.id);PAD.b=pNorm(g).b}const N_=pNorm(g);if(N_.b.some(v=>v))PAD.seen=1;PAD.gp=g;PAD.pv=PAD.b;PAD.b=N_.b;
- const dz=(x,y)=>{const m=Math.hypot(x,y);return m<.28?[0,0]:[x/m*Math.min(1,(m-.2)/.75),y/m*Math.min(1,(m-.2)/.75)]};[PAD.lx,PAD.ly]=dz(N_.a[0]||0,N_.a[1]||0);[PAD.rx,PAD.ry]=dz(N_.a[2]||0,N_.a[3]||0);
- if(act(g))padMode(true);return 1}
+function pNorm(g){const p=g.buttons.map(b=>b.pressed||b.value>.5),a=[...g.axes];if(g.mapping=='standard')return{b:p,a:a.slice(0,4)};const k=padKind(g.id);let b=p.slice(),x=[a[0]||0,a[1]||0,a[2]||0,a.length>5?a[5]:a[3]||0];if(k=='ps'&&!/linux/i.test(navigator.platform))[b[0],b[1],b[2],b[3]]=[p[1],p[2],p[0],p[3]];else if(a.length>5&&k!='sw')x=[a[0],a[1],a[3],a[4]];if(a.length>9)hatD(a[9]).forEach((v,i)=>{b[12+i]=b[12+i]||v});else if(a.length>7&&b.length<14){b[14]=a[6]<-.5;b[15]=a[6]>.5;b[12]=a[7]<-.5;b[13]=a[7]>.5}return{b,a:x}}
+const padList=()=>{try{return[...navigator.getGamepads()].filter(g=>g&&g.connected!==false&&g.buttons.length>3)}catch(e){return[]}};
+// a device that lies still is not a controller in use, even when one of its axes is stuck at the end
+const PB={};
+function padUsed(g,n){const k=g.index+g.id,z=PB[k];if(!z){PB[k]={b:n.b.slice(),a:n.a.slice()};return n.b.some((v,i)=>v&&i<16)&&g.mapping=='standard'}n.b.forEach((v,i)=>{if(!v)z.b[i]=false});const r=n.b.some((v,i)=>v&&!z.b[i])||n.a.some((v,i)=>Math.abs(v)>.45&&Math.abs(v-z.a[i])>.4);n.a.forEach((v,i)=>{if(Math.abs(v)<.2)z.a[i]=0});return r}
+function padRead(){const L=padList();PAD.n=L.length;if(!L.length||document.hidden){PAD.pv=PAD.b;PAD.b=[];PAD.lx=PAD.ly=PAD.rx=PAD.ry=0;return 0}
+ let g=null,N_=null,use=0;for(const c of L){const n=pNorm(c),u=padUsed(c,n);if(c.index==PAD.id&&!use||u&&(!use||c.index==PAD.id)){g=c;N_=n;use=use||u}else if(!g){g=c;N_=n}}
+ const z=PB[g.index+g.id];if(z)N_={b:N_.b.map((v,i)=>v&&!z.b[i]),a:N_.a.map((v,i)=>Math.abs(z.a[i])>.3&&Math.abs(v-z.a[i])<.4?0:v)};
+ if(PAD.id!=g.index){PAD.id=g.index;PAD.t=padKind(g.id);PAD.b=[]}if(N_.b.some(v=>v))PAD.seen=1;PAD.gp=g;PAD.pv=PAD.b;PAD.b=N_.b;const dz=(x,y)=>{const m=Math.hypot(x,y);return m<.28?[0,0]:[x/m*Math.min(1,(m-.2)/.75),y/m*Math.min(1,(m-.2)/.75)]};[PAD.lx,PAD.ly]=dz(N_.a[0]||0,N_.a[1]||0);[PAD.rx,PAD.ry]=dz(N_.a[2]||0,N_.a[3]||0);
+ if(use){PAD.la=performance.now();padMode(true)}return 1}
 // ---------- windows: jumping from button to button ----------
 const padBox=()=>panel?win:!started?$('#ttl'):null;
 const padEls=()=>[...padBox().querySelectorAll('button,input,textarea,.up,.bin')].filter(e=>!e.disabled&&e.offsetParent&&!e.readOnly);
@@ -93,7 +97,7 @@ function padTick(dt){if(!started){const e=$('#tpad'),v=padList().length?'':'none
  if(M_.d&&!tool&&!PAD.cur){const L=padTargets().filter(t=>t.o&&t.o.k=='bed'&&(M_.md!='p'?t.l=='harvest':1)&&(M_.md!='h'?t.l.startsWith('plant'):1)&&t.o.i!=lastBed);const b=best(L);if(b)PAD.tg=b}
  else PAD.tg=fs||me.by||carried()||tool||PAD.cur?null:me.sit?(w=>w?{cx:w[0],cy:w[1],l:'fish',f:()=>startFish(w[0],w[1]),w:1}:{cx:me.x,cy:me.y-20,l:'stand up',f:stand})(me.ps!='lie'&&waterPt()):best(padTargets());
  padAim();
- if(pHit('a')){audioStart();if(fs)fishClick();else if(me.by||carried())click(false);else{M_.d=true;M_.t=now;lastBed=0;M_.md='';M_.dn=0;if(tool||PAD.cur)click(false);else if(PAD.tg){const t=PAD.tg;t.f();if(!t.o||t.o.k!='bed')M_.d=false}else M_.d=false}M_.go=false}
+ if(pHit('a')){audioStart();if(fs)fishClick();else if(me.tr){if(S.o[me.tr.i])tramp(S.o[me.tr.i])}else if(me.by||carried())click(false);else{M_.d=true;M_.t=now;lastBed=0;M_.md='';M_.dn=0;if(tool||PAD.cur)click(false);else if(PAD.tg){const t=PAD.tg;t.f();if(!t.o||t.o.k!='bed')M_.d=false}else M_.d=false}M_.go=false}
  else if(pUp('a')&&M_.d)mUp();if(M_.d)M_.go=false;
  if(pHit('b')){if(fs)endFish();else if(tool&&tool.o)tool.o=null;else if(tool)setTool(null);else if(PAD.cur)PAD.cur=0;else if(me.sit)stand();else if(q)q=null}
  if(pHit('x')&&!fs){if(tool)padFlip();else if(PAD.cur)click(true);else{const t=best(padTargets(1));if(t){PAD.sig='';t.f()}else toast('Nothing to move here')}}
