@@ -1,6 +1,6 @@
 'use strict';
 // ---------- the race track, the garage and the cars ----------
-const TW=1120,TH=810,TQ=[0],GARG=[210,772],STRT=[452,716],WSGN=[330,548];
+const TW=1120,TH=872,TQ=[0],GARG=[106,800],STRT=[524,800],WSGN=[348,800];
 const CSH=['old hatchback','pickup','beetle','roadster','van'],CCO=['#c8503c','#e08a2a','#e8c83a','#6aa84a','#3f9a8a','#4a86d0','#5a5ac0','#9a5ac0','#e07aa8','#f0ece4','#8a93a0','#3a3844'],CST=['none','two stripes','one stripe','flames','stars','checkers','flowers'],CTP=['none','spoiler','rubber duck','golden crown','flag','surfboard','flower pot','taxi light','pumpkin'];
 const CCOST={sh:400,co:50,st:80,sc:30,wh:40,tp:[0,220,180,900,60,150,90,120,140]};
 const CUP_={en:['Engine',[900,2600,7000],'more top speed'],ty:['Tyres',[600,1800,4500],'better grip in the corners']};
@@ -14,7 +14,7 @@ const cStat=(c,B=CSB[c.sh]||CSB[0])=>({vm:116+B[0]-(6-c.fx)*3+c.en*18+(c.gb|0)*5
 const TPT=[[170,626],[400,650],[640,640],[800,570],[735,455],[590,455],[500,365],[585,255],[770,275],[905,375],[1020,300],[985,140],[800,86],[570,112],[380,88],[185,128],[105,255],[225,360],[205,470],[95,540]];
 const TRK=(()=>{const n=TPT.length,P=[];for(let i=0;i<n;i++){const a=TPT[(i+n-1)%n],b=TPT[i],c=TPT[(i+1)%n],d=TPT[(i+2)%n];for(let t=0;t<1;t+=.004){const u=t*t,v=u*t;P.push([0,1].map(k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*u+(3*b[k]-a[k]-3*c[k]+d[k])*v)))}}const R_=[P[0]];let l=0;for(let i=1;i<P.length;i++){const q=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);l+=q;if(l>=3){R_.push(P[i]);l=0}}return R_})(),TN=TRK.length,TWD=28;
 const TS0=(()=>{let b=0,d=1e9;TRK.forEach(([x,y],i)=>{const q=Math.abs(x-420)+(y>500?0:999);if(q<d){d=q;b=i}});return b})(),tDir=i=>{const a=TRK[(i+TN-3)%TN],b=TRK[(i+3)%TN];return Math.atan2(b[1]-a[1],b[0]-a[0])};
-const solidT=(x,y)=>x<24||x>760||y<692||y>TH-8||Math.abs(x-GARG[0])<74&&y<GARG[1]+2&&y>GARG[1]-40;
+const solidT=(x,y)=>x<24||x>760||y<692||y>TH-8||y<GARG[1]+2&&(Math.abs(x-GARG[0])<78||Math.abs(x-WSGN[0])<96);
 // ---------- cars made of little cubes ----------
 const VL=36,VW_=18,VH_=20;
 function carVox(c,big){const G=Array.from({length:VH_},()=>Array(VL*VW_).fill(0)),hsh=(x,y,z)=>{const v=Math.sin(x*12.9+y*78.2+z*37.7)*43758.5;return v-Math.floor(v)},set=(x,y,z,k)=>{x|=0;y|=0;z|=0;if(x>=0&&y>=0&&z>=0&&x<VL&&y<VW_&&z<VH_)G[z][y*VL+x]=k},F=c.fx|0,dl=k=>F<6?hMix(k,'#8f877e',.34):k,B=dl(CCO[c.co]),SC=dl(CCO[c.sc]);
@@ -60,7 +60,7 @@ function drive(dt){const c=me.car,K=cStat(carOf(carK(me)));if(c.cd>0){const b=Ma
  if(window.BOT)[up,br,st]=BOT(c,K);
  const f=[Math.cos(c.a),Math.sin(c.a)];let vf=c.vx*f[0]+c.vy*f[1],vl=-c.vx*f[1]+c.vy*f[0];let vm=K.vm,ac=K.ac;if(c.nt>0){c.nt-=dt;vm*=1.42;ac*=2.6}if(c.off)vm*=K.of;if(up)vf+=vf<vm?ac*up*dt*(1.15-Math.max(0,vf)/vm*.85):0;if(br)vf-=(vf>4?K.br:70)*br*dt;if(!up&&!br)vf*=1-dt*.7;if(vf>vm)vf-=Math.min(vf-vm,(c.off?300:90)*dt);if(vf<-46)vf=-46;
  c.a+=st*K.tn*dt*Math.min(1,Math.abs(vf)/46)*(vf<0?-1:1)*(1-Math.min(.32,Math.max(0,vf-90)/420));const nf=[Math.cos(c.a),Math.sin(c.a)],Vx=f[0]*vf-f[1]*vl,Vy=f[1]*vf+f[0]*vl;vf=Vx*nf[0]+Vy*nf[1];vl=(-Vx*nf[1]+Vy*nf[0])*Math.exp(-K.gr*(c.off?.6:1)*dt);c.vx=nf[0]*vf-nf[1]*vl;c.vy=nf[1]*vf+nf[0]*vl;
- let nx=me.x+c.vx*dt,ny=me.y+c.vy*dt;const bad=nx<22||nx>TW-22||ny<30||ny>686||Math.abs(nx-WSGN[0])<96&&ny<WSGN[1]+3&&ny>WSGN[1]-12||Math.abs(nx-680)<92&&ny<196&&ny>172;if(bad){c.vx*=-.4;c.vy*=-.4;beep(8,6,0,.12,6);shake=1.6;burst('t',me.x,me.y-6,['#8a7a6a','#fff'],10,60);nx=me.x;ny=me.y}me.x=nx;me.y=ny;me.d=nf[0]>0?2:3;
+ let nx=me.x+c.vx*dt,ny=me.y+c.vy*dt;const bad=nx<22||nx>TW-22||ny<30||ny>686||Math.abs(nx-680)<92&&ny<196&&ny>172;if(bad){c.vx*=-.4;c.vy*=-.4;beep(8,6,0,.12,6);shake=1.6;burst('t',me.x,me.y-6,['#8a7a6a','#fff'],10,60);nx=me.x;ny=me.y}me.x=nx;me.y=ny;me.d=nf[0]>0?2:3;
  // where on the road are we
  let b=c.i,bd=1e9;for(let k=-14;k<=26;k++){const j=(c.i+k+TN)%TN,d=dist(TRK[j][0],TRK[j][1],me.x,me.y);if(d<bd){bd=d;b=k}}const adv=b;c.i=(c.i+b+TN)%TN;c.n+=adv;c.off=bd>TWD+2?1:0;c.far=bd>130?c.far+dt:0;if(c.far>1.6)resetCar();
  const sp=Math.abs(vf);if(Math.abs(vl)>26||br&&sp>60){SKID.push([me.x-nf[0]*9,me.y-nf[1]*8,now]);if(SKID.length>260)SKID.shift();if(Math.random()<.4)PT.push({s:'t',x:me.x-nf[0]*12,y:me.y-nf[1]*10,vx:R(16)-8,vy:-8,g:0,c:CDT.sm[1][carOf(carK(me)).sm|0],t:.5,z:3})}if(c.off&&sp>30&&Math.random()<.7)PT.push({s:'t',x:me.x-nf[0]*12+R(8)-4,y:me.y-nf[1]*10,vx:R(30)-15,vy:-20-R(20),g:120,c:season()==3?'#fff':pick(['#5a9a4a','#8a6a44']),t:.5,z:2});if(c.nt>0)for(let i=0;i<3;i++)PT.push({s:'t',x:me.x-nf[0]*18,y:me.y-nf[1]*15-5,vx:-nf[0]*60+R(20)-10,vy:-nf[1]*60+R(20)-10,g:0,c:pick(['#5ab8ff','#fff','#ffb03a']),t:.3,z:3});
@@ -91,7 +91,7 @@ const _tg={};function groundT(){const se=season();if(_tg[se])return _tg[se];cons
   g.r(20,700,742,TH-700,se==3?'#c8c4c0':'#b8a890');for(let i=0;i<900;i++)g.r(20+Q()*740,700+Q()*(TH-702),3,1,Q()<.5?'#a89880':'#c8b8a0');for(let x=20;x<762;x+=12){g.r(x,697,6,5,'#e0404a');g.r(x+6,697,6,5,'#fff6ee')}
   // tyres, cones and flowers
   const ty=(x,y)=>{for(let k=0;k<3;k++){g.e(x,y-k*4,5,3.4,'#24222c');g.e(x,y-k*4-1,3,1.6,'#4a4854')}};for(let i=0;i<TN;i+=9)if(cur(i)>.3){const a=tDir(i),s=angD(tDir((i+14)%TN),tDir((i+TN-14)%TN))>0?-1:1,x=TRK[i][0]-Math.sin(a)*s*(TWD+16),y=TRK[i][1]+Math.cos(a)*s*(TWD+16);if(TRK.every(([X,Y])=>dist(X,Y,x,y)>TWD+10)&&y<690)ty(x|0,y|0)}},0)}
-const TTR=[[60,60],[300,220],[700,360],[1070,60],[1075,470],[940,560],[900,640],[1040,640],[420,200],[260,240],[640,560],[60,400],[880,200],[1080,220],[960,470]].filter(([x,y])=>TRK.every(([X,Y])=>dist(X,Y,x,y)>TWD+20));
+const TTR=[[292,540],[372,528],[410,545],[60,60],[300,220],[700,360],[1070,60],[1075,470],[940,560],[900,640],[1040,640],[420,200],[260,240],[640,560],[60,400],[880,200],[1080,220],[960,470]].filter(([x,y])=>TRK.every(([X,Y])=>dist(X,Y,x,y)>TWD+20));
 function drawTrack(){C.drawImage(groundT(),0,0);SKID=SKID.filter(s=>now-s[2]<9);C.fillStyle='rgba(30,26,36,.45)';for(const[x,y]of SKID)C.fillRect(x|0,y|0,3,2);const E=[],se=season(),w=trWinr();
  E.push([GARG[1],()=>C.drawImage(ART[se==3?'garage snow':'garage'],GARG[0]-80,GARG[1]-94)]);if(isNight())glows.push([GARG[0]-camX,GARG[1]-40-camY,90]);
  E.push([GARG[1]+1,()=>{const x=GARG[0]+104,y=GARG[1];C.fillStyle='rgba(20,20,40,.25)';pxe(x,y,9,3);C.drawImage(person(MECH,0,0,'walk'),x-17,y-40);if(mSay&&mSay.t>now)wrapS(mSay.m,28).forEach((l,i,L)=>LBL.push([x,y-46-(L.length-1-i)*9.5,l,7,'#291814','#fff1e8']))}]);
