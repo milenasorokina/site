@@ -1,6 +1,6 @@
 'use strict';
 // ---------- the workshop: a furnace, a saw and a table ----------
-const WKX=402,WKY=170,SROOM=[240,152];
+const WKX=98,WKY=170,SROOM=[240,152];
 const MATS=[['wood',4],['plank',3],['stone',3],['sand',2],['clay',5],['coal',5],['glass',9],['brick',10],['copper ore',9],['iron ore',12],['gold ore',38],['copper bar',20],['iron bar',26],['gold bar',85],['pink quartz',35],['amethyst',45],['emerald',120],['glowing mushroom',20],['amber',60],['amber with a fly',150],['dinosaur bone',80]];
 MATS.forEach(([n,s])=>{if(!IT[n])it(n,{s})});it('pizza',{s:75});const MATN=MATS.map(m=>m[0]);
 const MK=(shop,rows)=>rows.forEach(([n,o,d])=>it(n,Object.assign({shop,pl:1,mk:1,d,s:0},o)));
@@ -41,7 +41,7 @@ Object.assign(ACT,{
  jam(p,a,o){if(!o||o.k!='alien jammer')return;o.off=o.off?0:1;DO.add(o.i);say(o.s,o.x,o.y-60,o.off?'off. they may come':'on. no saucers today',o.off?'#ff9a9a':'#5affc8');snd(o.off?4:10,o.s)}});
 function craftSim(dt){if(S.fq&&S.fq.length){S.ft=(S.ft||0)+dt;const n=S.fq[0];if(S.ft>=FURN[n][1]){S.ft=0;S.fq.shift();inv(n.trim(),1);dG=true;ev({e:'smelt',n:n.trim(),l:S.fq.length})}}}
 // the workshop needs a place: whatever stands there steps aside
-function wsClear(){if(S.ws)return;S.ws=1;const out=(o,ok,mv)=>{for(let r=8;r<420;r+=8)for(let k=0;k<20;k++){const x=Math.round(o.x+Math.cos(k*.314)*r),y=Math.round(o.y+Math.sin(k*.314)*r);if(ok(x,y)){mv(x,y);return 1}}return 0};
+function wsClear(){if(S.ws==2)return;S.ws=2;const out=(o,ok,mv)=>{for(let r=8;r<420;r+=8)for(let k=0;k<20;k++){const x=Math.round(o.x+Math.cos(k*.314)*r),y=Math.round(o.y+Math.sin(k*.314)*r);if(ok(x,y)){mv(x,y);return 1}}return 0};
  // beds move together with their neighbours, so the rows stay rows
  {const B=Object.values(S.o).filter(o=>o.k=='bed'),G=new Set(B.filter(o=>inWk(o.x,o.y,8)));let more=1;while(more){more=0;for(const b of B)if(!G.has(b))for(const g of G)if(Math.abs(b.x-g.x)<=17&&Math.abs(b.y-g.y)<=17){G.add(b);more=1;break}}if(G.size){for(const b of G)delete S.o[b.i];let D=null;for(let r=0;r<420&&!D;r+=8)for(let k=0;k<24;k++){const dx=Math.round(Math.sin(k*.262)*r/8)*8,dy=Math.round(Math.cos(k*.262)*r/8)*8;if([...G].every(b=>bedOK(b.x+dx,b.y+dy))){D=[dx,dy];break}}for(const b of G){if(D){b.x+=D[0];b.y+=D[1]}S.o[b.i]=b}}}
  let n=0;for(const i in S.o){const o=S.o[i];if(o.s!='f')continue;if(o.k=='pen'){if(o.x+PT_>WKX-52&&o.x<WKX+52&&o.y+PT_>WKY-58&&o.y<WKY+10){delete S.o[i];S.money+=PENP;n++}continue}if(!inWk(o.x,o.y,4))continue;n++;if(!out(o,(x,y)=>o.k=='bed'?bedOK(x,y,'f',o.i):o.k=='tree'?mvOK(o,'f',x,y):putOK(o.k,'f',x,y,o.i),(x,y)=>{o.x=x;o.y=y})&&IT[o.k]&&IT[o.k].pl){delete S.o[i];S.inv[o.k]=(S.inv[o.k]||0)+1}}}
