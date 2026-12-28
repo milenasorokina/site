@@ -160,7 +160,7 @@ const ACT={
  use(p,a){if(!S.inv[a.n])return;inv(a.n,-1);ev({e:'fw',s:a.s,x:a.x,y:a.y})},
  wish(p,a,o){if(S.money<1)return;money(-1);const r=Math.random();if(r<.02){money(100);say(a.s,a.x,a.y-(o&&o.k=='well'?52:30),'+$100!!','#ffec27');snd(10,a.s)}else say(a.s,a.x,a.y-(o&&o.k=='well'?52:30),pick(['plink','the well heard you','maybe tomorrow','it will come true','plop']),'#8fd8ff');snd(6,a.s)},
  bug(p,a){if(S.dis&&S.dis.k=='locusts'&&S.dis.p=='on'){S.dis.hp=(S.dis.hp||0)-1;if(S.dis.hp<=0)S.dis.t=0}},
- soc(p,a){const b_={slap:'slap',throw:'veg'}[a.s];if(b_&&a.b&&a.b!=p&&PL[a.b])bump(b_);if(a.b&&a.b!=p&&PL[a.b]&&['hug','kiss','dance'].includes(a.s))loveAdd(a.s);if(a.s=='blown')once('wind');ev({e:'soc',k:a.s,a:p,b:a.b,v:R(1),it:a.it})},
+ soc(p,a){const b_={slap:'slap',throw:'veg'}[a.s];if(b_&&a.b&&a.b!=p&&PL[a.b])bump(b_);if(a.b&&a.b!=p&&PL[a.b]&&['hug','kiss','dance'].includes(a.s))loveAdd(a.s);if(a.b&&a.b!=p&&PL[a.b])loveLose(a.s,p,a.b);if(a.s=='blown')once('wind');ev({e:'soc',k:a.s,a:p,b:a.b,v:R(1),it:a.it})},
  ev(p,a){ev(a.m)}
 };
 // all squares joined with this one

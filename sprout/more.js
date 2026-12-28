@@ -23,7 +23,7 @@ Object.assign(ACT,{ufoin(p,a,o,A,no){if(S.dis)return no('something is happening 
   const q=Math.min(n,S.inv['alien plant']||0);if(q){inv('alien plant',-q);n-=q}for(const i in S.o)if(n&&S.o[i].k=='alien plant'){puff(S.o[i].s,S.o[i].x,S.o[i].y-10,'#5affc8',24);delO(i);n--}if(n&&S.al){puff('f',S.al.x,S.al.y-20,'#5affc8',50);S.al=null}S.ufc=0;dG=true;ev({e:'sys',m:pick(SAYD)})}});
 function moreEv(e){if(e.e=='sys'){chatLog('',e.m,null,'alien');beep(30,2,0,.3,4);beep(37,2,.2,.4,4)}}
 const CMDS={'/bagwithillegalmoney':'rob a bank','/returnmoney':'give $10,000 back','/ufoinvasion':'call the saucer','/mysteriousdisappearance':'nothing happened here'};
-const CMDR={'/bagwithillegalmoney':'rob','/returnmoney':'unrob','/ufoinvasion':'ufoin','/mysteriousdisappearance':'ufoout'},runCmd=c=>()=>req({k:CMDR[c]});
+const CMDR={'/bagwithillegalmoney':'rob','/returnmoney':'unrob','/ufoinvasion':'ufoin','/mysteriousdisappearance':'ufoout'},runCmd=c=>()=>CASK[c]?setTimeout(()=>askCmd(c),0):req({k:CMDR[c]});
 // a list of commands over the chat line
 let cmI=0;const cmL=()=>{const v=$('#chat').value.trim().toLowerCase();return v[0]=='/'?Object.keys(CMDS).filter(c=>c.startsWith(cmL.b!=null?cmL.b:v)):[]};
 function cmShow(){let d=$('#cmds');if(!d){d=document.createElement('div');d.id='cmds';$('#chat').parentNode.append(d)}const L=$('#chat').className=='on'?cmL():[];d.style.display=L.length?'block':'none';d.innerHTML='';L.forEach((c,i)=>{const r=document.createElement('div');r.className=i==cmI?'on':'';r.innerHTML=`<b>${c}</b> ${CMDS[c]}`;r.onmousedown=e=>{e.preventDefault();$('#chat').value=c;cmL.b=null;runCmd(c)();CHH.push(c);chI=CHH.length;closeChat();cmShow()};d.append(r);if(i==cmI)setTimeout(()=>r.scrollIntoView({block:'nearest'}),0)})}
