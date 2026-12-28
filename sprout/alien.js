@@ -64,7 +64,7 @@ function alienSim(dt){for(const i in S.o){const o=S.o[i];if(o.k!='alien plant'||
  if(L.m=='slack'){L.w=0;if(L.t<=0){L.m='idle';L.t=.5;dG=true}return}
  L.ask-=dt*(on.length?1:0);if(L.ask<0&&on.length&&L.m!='work'){L.ask=99;const nw=on.filter(p=>!alMax(L,ckP(p.id))),who=pick(nw.length?nw:on),M=L.P[ckP(who.id)],all=ALQ.map((_,i)=>i),nh=all.filter(i=>!M.hd.includes(i)),nq=nh.filter(i=>!M.q.includes(i)),left=nq.length?nq:nh;if(R(1)<(max?.12:.3)){L.m='slack';L.t=12+R(10);L.ask=30+R(30);dG=true;alSay(pick(ALSLACK),5);return}if(!nw.length){L.ask=80+R(60);alSay(pick(ALIDLE));return}L.cq=left.length?left[R(left.length)|0]:R(ALQ.length)|0;L.ap=who.id;L.m='ask';L.at=45;dG=true;ev({e:'alq',p:L.ap});return}
  if((L.job.k=='forest'||L.job.k=='mine')&&max){if(walk_(FW-14,332,5)){L.aw=50+R(20);L.w=0;dG=true;alToast(alName(L)+' went to the '+L.job.k)}return}
- if(L.m=='work'){if(L.t<=0){alDo(L,S.o[L.g]);L.g=0;L.m='idle';L.t=max?.15:.9;if(R(1)<.05)alSay(pick(ALIDLE))}return}
+ if(L.m=='work'){if(L.t<=0){{const n=EV.length;alDo(L,S.o[L.g]);for(const e of EV.slice(n))if(e.e=='sfx')e.al=1}L.g=0;L.m='idle';L.t=max?.15:.9;if(R(1)<.05)alSay(pick(ALIDLE))}return}
  if(L.t>0)return;const o=L.g&&S.o[L.g]&&L.gk==JSON.stringify(L.job)?S.o[L.g]:null,ok=o&&(()=>{const J=L.job.k;return J=='harvest'||J=='replant'?o.c&&o.g>=growT(o):J=='plant'?!o.c:1})()?o:alTask(L);
  if(ok){L.g=ok.i;L.gk=JSON.stringify(L.job);if(walk_(ok.x+(L.x<ok.x?-10:10),ok.y+4,3)){L.f=L.x<ok.x?0:1;L.m='work';L.t=max?.35:1.1}}
  else{L.g=0;if(L.wx==null||R(1)<dt*.12){L.wx=Math.max(40,Math.min(FW-40,L.x+R(160)-80));L.wy=Math.max(200,Math.min(FH-50,L.y+R(90)-45));if(inPond(L.wx,L.wy,14))L.wx+=180}walk_(L.wx,L.wy,3)}}
@@ -97,6 +97,8 @@ function drawAlien(E){for(const i in S.o){const o=S.o[i];if(o.k=='alien plant'&&
  const work=L.m=='work'||L.lv&&!L.w,sl=L.m=='slack',s=sl?ART.aliens:work&&(now*5|0)%2?ART.alienw:L.w?ART['alien'+((now*(alMax(L)?12:7)|0)%4||'')]:L.m=='ask'?ART.aliena:ART.alien;
  E.push([y,()=>{C.fillStyle='rgba(20,20,40,.25)';pxe(x,y,sl?16:9,3);C.save();C.translate(x,y);if(L.f)C.scale(-1,1);C.drawImage(s,-(s.width>>1),-s.height+1);C.restore();if(work&&Math.random()<.06)PT.push({s:'f',x:x+(L.f?-14:14),y:y-4,vx:R(30)-15,vy:-20,g:90,c:'#ab5236',t:.4,z:1});if(isNight())glows.push([x-camX,y-40-camY,30,'255,230,110']);
   if(alTxt&&alTxt.t>now){const W_=wrapS(alTxt.m,28);W_.forEach((l,i)=>LBL.push([x,y-52-(W_.length-1-i)*9.5,l,7,'#291814','#fff1e8']))}else if(L.m=='ask')bub(x,y-58,()=>{C.fillStyle='#8a4ad8';for(const[a,b,w,h]of[[-2,-6,5,2],[2,-4,2,3],[0,-1,2,2],[0,3,2,2]])C.fillRect(x+a,y-58+b,w,h)});else if(sl&&(now*1.2|0)%3)LBL.push([x+18,y-34-(now*3%6),'z z',7,'#fff']);LBL.push([x,y+8,alName(L),6,alMax(L)?'#8fffb0':'#d8ffe8'])}])}
+// his work can be silent: a switch in the menu, for each player on his own
+let alSnd=true;
 // ---------- his window ----------
 function clickAlien(x,y){const L=alV(carK(me));if(!L||L.aw||me.sc!='f'||L.lv&&alFly)return 0;const X=alSX?alSX.x:L.x,Y=alSX?alSX.y:L.y;if(Math.abs(x-X)>15||y>Y+3||y<Y-48)return 0;to(X,Y+2,40,openAlien);return 1}
 // from -10 to +10: the red half on the left, the green half on the right, it grows from the middle
