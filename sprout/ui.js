@@ -64,6 +64,7 @@ function social(e){const A=PL[e.a],B=PL[e.b];if(!A||!B||A.sc!=B.sc)return;
  if(k=='toss'){B.by=null;if(B==me){me.by=null;const s=A.d==2?1:A.d==3?-1:0;me.x=A.x;me.y=A.y+1;me.z=24;me.vx=s*190;me.vy=A.d==0?120:A.d==1?-120:20;me.vz=120;me.ps='cheer'}sfx(3);txt(sc,A.x,A.y-50,ln);return}
  if(k=='down'){B.by=null;if(B==me){me.by=null;me.x=A.x+(A.d==3?-14:14);me.y=A.y;me.z=0}return}
  if(near_){if(A==me){const s=me.x<B.x?-1:1;me.x=B.x+s*(k=='hug'?13:k=='kiss'?17:16);me.y=B.y+(k=='hug'?.5:0);me.d=s<0?2:3;me.z=0}else if(B==me){me.d=A.x<me.x?3:2}if(A==me||B==me){me.fz=now+(k=='dance'?5:k=='dip'?2.5:k=='smooch'?1.9:k=='hug'?2.2:k=='kick'?.1:k=='kiss'?1.6:.7);me.m=0;q=null}if(A!=me)A.d=A.x<B.x?2:3;if(B!=me)B.d=A.x<B.x?3:2;if(k=='butt')B.d=B.d==2?3:2}
+ if(B==me&&me.ice&&(near_||['boo','spin','throw','snow'].includes(k)))setTimeout(()=>thaw(),['hug','kiss','smooch','dip','dance'].includes(k)?900:180);
  A.an={k,t:now,d:D,r:'a'};if(k!='boo'&&k!='spin')B.an={k,t:now,d:D,r:'b'};
  const mx=(A.x+B.x)/2,my=Math.min(A.y,B.y)-30,later=(ms,f)=>setTimeout(f,ms),hitTxt=()=>txt(sc,B.x,B.y-38,ln,'#ffec27');
  const stars=()=>burst(sc,B.x,B.y-26,['#ffec27','#fff'],10,50);
@@ -104,6 +105,7 @@ function wayR(Q,F0,sc){const G=4,[W,H]=ROOM(sc),w=W/G|0,h=H/G|0,X=i=>(i%w)*G+2,Y
 const wayH=Q=>wayR(Q,me,me.sc);
 function solid(x,y){if(me.sc=='f'){if(x<8||y<16||x>FW-8||y>FH-3)return 1;const A=me.ani&&S.a[me.ani];if(A&&A.k!='duck'&&A.k!='dog'&&inPond(x,y,-2))return 1;if(x>HX-40&&x<HX+40&&y>HY-34&&y<HY+2)return 1;if(x>WKX-46&&x<WKX+46&&y>WKY-44&&y<WKY+2)return 1}else if(me.sc=='w')return solidW(x,y);else if(me.sc=='k')return solidK(x,y);else if(me.sc=='d')return solidD(x,y);else if(me.sc=='y')return solidY(x,y);else if(UG(me.sc))return solidU(x,y);else if(me.sc=='t')return solidT(x,y);else if(INR(me.sc)){if(wallH(x,y))return 1;if(furnAt(x,y)&&!furnAt(me.x,me.y))return 1}else if(me.sc=='m'){if(x<8||x>752||y<76||y>352||x>604&&x<732&&y>120&&y<210)return 1;if(solidM(x,y))return 1}else{if(x<8||x>642||y>121||x>552&&y<42)return 1;if(y<24&&!(x>423&&x<467&&y>-15))return 1}return 0}
 function moveMe(dt){
+ if(me.ice&&!me.by){me.m=0;return}
  if(me.car&&me.sc=='t'){drive(dt);return}if(me.sc=='j'){skiMove(dt);return}if(me.cab){cabMove(dt);return}if(FLY){me.m=0;return}if(me.sc=='y')yMove(dt);
  if(me.by){const p=PL[me.by];if(!p||p.sc!=me.sc&&!p.sc){me.by=null}else{if(p.sc!=me.sc){me.sc=p.sc;camSnap=1}me.x=p.x;me.y=p.y;me.d=p.d;me.m=0;return}}
  // whoever sits stays on the seat. A kick, a fright or a meteor throws him off
@@ -122,7 +124,7 @@ function moveMe(dt){
  if(me.sc=='s'&&me.y>SROOM[1]-6&&Math.abs(me.x-SROOM[0]/2)<17&&me.d==0)go('f',WKX-22,WKY+14);
  if(me.sc=='h'&&me.y>HOUSE[S.house.lv][1]-6&&Math.abs(me.x-HOUSE[S.house.lv][0]/2)<16&&me.d==0)go('f',HX,HY+14);
  if(me.sc=='f'&&me.x>FW-14&&Math.abs(me.y-330)<26&&!panel){me.x-=16;openMap()}}
-function go(sc,x,y){if(me.sc==sc&&sc!='f')return;q=null;tool=null;fs=null;stand();const A=me.ani&&S.a[me.ani];if(A&&sc!='f'&&!(sc=='h'&&A.md=='carry'&&PETH.includes(A.k)))dropAni();me.tr=null;me.cab=null;if(sc!='d')me.air=null;me.jv=me.jz=0;if(sc=='y')drawY.t0=now;if(sc!='j'){SKI=null;document.body.classList.remove('skiing')}me.sc=sc;me.x=x;me.y=y;me.z=0;still=false;camSnap=1;fade=1;sfx(3);closeP();hud();NET.send({t:'p',p:pk()})}
+function go(sc,x,y){if(me.ice&&!me.by){toast('You are a piece of ice. Pieces of ice do not walk','no');return}if(me.sc==sc&&sc!='f')return;q=null;tool=null;fs=null;stand();const A=me.ani&&S.a[me.ani];if(A&&sc!='f'&&!(sc=='h'&&A.md=='carry'&&PETH.includes(A.k)))dropAni();me.tr=null;me.cab=null;if(sc!='d')me.air=null;me.jv=me.jz=0;if(sc=='y')drawY.t0=now;if(sc!='j'){SKI=null;document.body.classList.remove('skiing')}me.sc=sc;me.x=x;me.y=y;me.z=0;still=false;camSnap=1;fade=1;sfx(3);closeP();hud();NET.send({t:'p',p:pk()})}
 const GO={t:()=>{go('t',318,826);setTimeout(()=>me.sc=='t'&&!carOf(carK(me)).seen&&!panel&&openGarage(),700)},s:()=>go('s',SROOM[0]/2,SROOM[1]-14),u:()=>go('u',LIFT[0]+34,LIFT[1]+18),v:()=>go('v',LIFT[0]+34,LIFT[1]+18),x:()=>go('x',LIFT[0]+34,LIFT[1]+18),f:()=>go('f',HX,HY+30),h:()=>go('h',HOUSE[S.house.lv][0]/2,HOUSE[S.house.lv][1]-14),m:()=>go('m',60,215),b:()=>go('b',120,110),c:()=>go('c',CDX(),ROOM('c')[1]-14),w:()=>{go('w',60,306);if(!granHome())setTimeout(()=>me.sc=='w'&&granTalk(1),900)}};
 const to=(x,y,r,f)=>{if(dist(x,y,me.x,me.y)<=r)f();else q={x,y,r,f,t:6}};
 // ---------- hit testing ----------
@@ -145,7 +147,7 @@ function click(right){audioStart();const x=wx(),y=wy();M_.go=false;if(fs){fishCl
   if(Math.abs(x-HX)<38&&y>HY-76&&y<HY+2){to(HX,HY+6,16,GO.h);return}if(Math.abs(x-HX+64)<14&&y>HY-26&&y<HY+36){openOrder();return}if(Math.abs(x-HX-53)<10&&y>HY-2&&y<HY+26){openMail();return}if(x>FW-48&&y>300&&y<342){openMap();return}}
  if(me.sc=='m'){const i=stallAt(x,y);if(i>=0){const[a,b]=stFront(STALL[i]);to(a,b,22,()=>openStall(i));return}if(x<42&&y>200&&y<240){openMap();return}if(Math.abs(x-290)<34&&y>148&&y<216){req({k:'wish',s:'m',x:290,y:196});return}}
  if(me.sc=='m'&&x>610&&x<728&&y>96&&y<210){to(668,216,20,GO.c);return}
- if(me.sc=='c'&&clickCafe(x,y,right))return;if(me.sc=='w'&&!right&&clickWoods(x,y,right))return;if(me.sc=='j'){skiGo();return}if(me.cab)return;if(me.sc=='k'&&clickMt(x,y))return;if(me.sc=='l'&&clickLodge(x,y))return;if(me.sc=='d'&&clickSea(x,y,right))return;if(me.sc=='y'&&!right&&clickY(x,y))return;
+ if(me.sc=='c'&&clickCafe(x,y,right))return;if(me.sc=='w'&&!right&&clickWoods(x,y,right))return;if(me.sc=='j'){skiGo();return}if(me.cab){if(me.cab.t<0)me.cab.w=99;return}if(me.sc=='k'&&clickMt(x,y))return;if(me.sc=='l'&&clickLodge(x,y))return;if(me.sc=='d'&&clickSea(x,y,right))return;if(me.sc=='y'&&!right&&clickY(x,y))return;
  if(!right&&me.sc=='s'&&clickShop(x,y))return;if(!right&&UG(me.sc)&&clickMine(x,y))return;if(!right&&clickAlien(x,y))return;if(me.sc=='t'&&(me.car||!right&&clickTrack(x,y)))return;if(!right&&me.sc=='f'&&Math.abs(x-WKX)<50&&y<WKY+3&&y>WKY-90&&!hitObj(x,y)){to(WKX-22,WKY+8,16,GO.s);return}
  if(me.sc=='h'&&y>HOUSE[S.house.lv][1]-10&&Math.abs(x-HOUSE[S.house.lv][0]/2)<16){to(HOUSE[S.house.lv][0]/2,HOUSE[S.house.lv][1]-10,12,()=>GO.f());return}
  if(me.sc=='b'){if(x>424&&x<490&&y<-6&&y>-52){to(445,-6,14,dive);return}if(Math.abs(x-SBRD[0])<26&&y>SBRD[1]-46&&y<SBRD[1]+4){to(SBRD[0],SBRD[1]+12,20,openSea);return}if(x<40&&y>84&&y<120){openMap();return}const seats=[[252,82,-1],[272,82,-1],[283,102,3],[357,102,3],[351,18,1],[375,18,1]];for(const[a,b,z]of seats)if(Math.abs(x-a)<12&&Math.abs(y-b)<12){const f=()=>sitAt(a,b,z,1);if(b<24)f();else to(a,b,60,f);return}if(shoot&&y<-34){beep(40,0,0,.2);beep(45,0,.1,.3);txt('b',x,y,'make a wish...','#ffec27');return}}
