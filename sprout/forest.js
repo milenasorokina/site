@@ -43,12 +43,7 @@ function goChop(n){const w=WOODS[n],lg=w[0]=='fallen log',s=me.x<w[1]?-1:1;to(w[
 function treeAt(x,y){let b=-1;WOODS.forEach((w,i)=>{if(!chopable(i))return;const lg=w[0]=='fallen log';if(lg?Math.abs(x-w[1])<29&&y<w[2]+1&&y>w[2]-20:Math.abs(x-w[1])<9&&y<w[2]+2&&y>w[2]-24)if(b<0||w[2]>WOODS[b][2])b=i});return b}
 function granGo(){to(GRAN[0],GRAN[1]+4,34,()=>granTalk())}
 const PLU={wood:'pieces of wood',porcini:'porcini',coal:'coal',stone:'stones',clay:'clay','copper ore':'copper ore','iron ore':'iron ore',cheese:'cheese',honey:'honey'},itList=L=>L.map(([k,q])=>q+' '+(PLU[k]&&q>1?PLU[k]:q<2?(k=='wood'?'piece of wood':k):k.endsWith('berry')?k.slice(0,-1)+'ies':k+'s')).join(' and ');
-function granTalk(first){const g=S.gq;[24,27,25,29].forEach((n,i)=>beep(n,3,i*.07,.05,2));if(!first&&granCan()){req({k:'gpay'});return}
- if(g&&!g.on&&!first){req({k:'gask'});gSay={m:g.m+' Bring me '+itList(g.it)+' before dark, dear.',t:now+9};return}
- if(first&&g&&!g.on){gSay={m:'Good '+(S.t<.45?'morning':'day')+', dear! Come closer, I need your help.',t:now+6};return}
- if(S.t>.66&&!(granTalk.d==S.day)){granTalk.d=S.day;gSay={m:GRSAY[0],t:now+8};return}
- if(g&&g.on&&!g.ok&&gN%2){gN++;gSay={m:'I am still waiting for '+itList(g.it.map(([k,q])=>[k,q-(S.inv[k]||0)]).filter(z=>z[1]>0))+'.',t:now+5};return}
- gSay={m:GRSAY[gN++%GRSAY.length],t:now+6}}
+function granTalk(first){if(!first)return outTalk('gran');const g=S.gq;[24,27,25,29].forEach((n,i)=>beep(n,3,i*.07,.05,2));if(g&&!g.on)gSay={m:'Good '+(S.t<.45?'morning':'day')+', dear! Come closer, I need your help.',t:now+6}}
 // ---------- the corner note while we are in the forest ----------
 function woodsHud(){const g=S.gq,f=theFire();let h='';if(granHome())h='<p><b>'+(f?'The fire is burning':'It is dark')+'</b><br>'+(f?'nobody will rob you while it burns':'grandma sleeps, someone else does not')+'</p>';
  else if(!g||!g.on)h='<p><b>grandma</b><br>she needs something, go and ask</p>';else if(g.ok)h='<p><b>grandma</b><br>is happy today!</p>';
