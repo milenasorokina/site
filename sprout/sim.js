@@ -101,7 +101,10 @@ const mvOK=(o,s,x,y)=>o.k=='bed'?bedOK(x,y,s,o.i):o.k=='tree'?s=='f'&&putOK('oak
 const DOGL=ORDL.findIndex(z=>+z.split('/')[1]==28)+1,anLk=k=>{const i=REW.indexOf(k);return i==28?S.on<=DOGL:i>0&&i<16&&!S.un[i]};
 const inSe=I=>!I.se||I.se.includes(season());
 const growT=o=>CROP[o.c][2];
-function rate(o,rain,se){const c=CROP[o.c];let r=c[5].includes(se)?1.5:se==3?(near(o,'greenhouse',40)?1.2:.75):1;if(rain)r*=2;if(near(o,'sprinkler',38))r*=2;if(TL('golden watering can'))r*=1.25;for(const i in S.a){const a=S.a[i];if(a.k=='elephant'&&!a.s&&dist(a.x,a.y,o.x,o.y)<85){r*=1.6;break}}return r}
+// RX: once a second the simulation makes short lists of what helps plants, so every bed does not look through the whole farm
+let RX=null;function mkRX(){const L={sp:[],gh:[],el:[],sf:[],pen:[]};for(const i in S.o){const o=S.o[i];if(o.k=='sprinkler')L.sp.push(o);else if(o.k=='greenhouse')L.gh.push(o);else if(o.k=='pen')L.pen.push(o);else if(o.k=='bed'&&o.c==6)L.sf.push(o)}for(const i in S.a){const a=S.a[i];if(a.k=='elephant'&&!a.s)L.el.push(a)}return L}
+const nearL=(L,o,r)=>L.some(p=>p.s==o.s&&dist(p.x,p.y,o.x,o.y)<r);
+function rate(o,rain,se){const X_=RX||mkRX(),c=CROP[o.c];let r=c[5].includes(se)?1.5:se==3?(nearL(X_.gh,o,40)?1.2:.75):1;if(rain)r*=2;if(nearL(X_.sp,o,38))r*=2;if(TL('golden watering can'))r*=1.25;if(X_.el.some(a=>dist(a.x,a.y,o.x,o.y)<85))r*=1.6;return r}
 const plName=p=>(PL[p]&&PL[p].L&&PL[p].L.nm)||'someone';
 // ---------- actions (host only) ----------
 function act(p,a){const o=a.i!=null?S.o[a.i]:null,A=a.i!=null?S.a[a.i]:null,no=(m)=>{ev({e:'no',to:p,m})};const f=ACT[a.k];if(f)f(p,a,o,A,no)}
@@ -207,12 +210,12 @@ function slow(d){const se=season(),rain=S.wx&&S.wx.k=='rain',night=isNight();if(
  for(const p of Object.values(PL)){if(p.L){pcOf(p.id);if(p.sc=='x')once('bottom')}if(p.by&&PL[p.by]){p.cy=(p.cy||0)+d;if(p.cy>=10)once('taxi')}else p.cy=0;if(p.und>now&&p.sc=='m')once('market')}
  for(const i in S.a){const a=S.a[i];if(a.k=='elephant'&&R(1)<d*.2){const B=Object.values(S.o).filter(o=>o.k=='bed'&&o.c&&dist(o.x,o.y,a.x,a.y)<85);if(B.length){const o=pick(B);puff('f',o.x,o.y-8,'#8fd8ff',10)}}}
  thieves(d);forageSim(d);forestSim(d);mineSim(d);
- const capy=Object.values(S.a).filter(a=>a.k=='capybara');
+ const capy=Object.values(S.a).filter(a=>a.k=='capybara');RX=mkRX();const inPen=a=>RX.pen.some(p=>a.x>p.x&&a.x<p.x+p.w&&a.y>p.y&&a.y<p.y+p.h);
  for(const i in S.o){const o=S.o[i];if(o.k=='bed'){if(o.c)growBed(o,rate(o,rain,se)*d)}else if(o.k=='tree'){const b=o.g<60?0:o.g<150?1:2;o.g=Math.min(999,o.g+d*(rain?2:1));if((o.g<60?0:o.g<150?1:2)!=b)DO.add(+i);if(b==2&&(se!=3||EVER.includes(o.t))&&FRUIT.includes(o.t)&&o.f<90){o.f+=d;if(o.f>=90)DO.add(+i)}}
-  else if(o.k=='beehive'&&o.g<60){let s=0;for(const j in S.o){const b=S.o[j];if(b.k=='bed'&&b.c==6&&dist(b.x,b.y,o.x,o.y)<60)s++}o.g+=d*.45*(1+Math.min(s,6)*.4);if(o.g>=60)DO.add(+i)}else if(o.c&&o.g<60&&['jam pot','cheese press','loom','oven','pizza oven'].includes(o.k)){o.g+=d;if(o.g>=60){DO.add(+i);snd(10,o.s)}}}
+  else if(o.k=='beehive'&&o.g<60){let s=0;for(const b of RX.sf)if(dist(b.x,b.y,o.x,o.y)<60)s++;o.g+=d*.45*(1+Math.min(s,6)*.4);if(o.g>=60)DO.add(+i)}else if(o.c&&o.g<60&&['jam pot','cheese press','loom','oven','pizza oven'].includes(o.k)){o.g+=d;if(o.g>=60){DO.add(+i);snd(10,o.s)}}}
  // animals only make things while somebody is on the farm
- const onF=Object.values(PL).some(p=>p.sc=='f');let gn=0;for(const i in S.a){const a=S.a[i];if(a.k=='guest'){gn++;a.life-=d;if(a.life<0){delete S.a[i];DA.add(+i)}continue}const K=AN[a.k];if(!K||!K.g||a.t>=K.t||!onF)continue;let r=a.s!='h'&&penOf(a.x,a.y)?1.5:1;if(a.k!='capybara'&&capy.some(c=>dist(c.x,c.y,a.x,a.y)<90))r*=1.4;a.t+=d*r;if(a.t>=K.t)DA.add(+i)}
- if(!night&&!S.dis&&gn<Math.min(3,cozy()/4|0)&&R(1)<.02*d){const g=addA('guest',FW-10,330);g.life=90;g.lk=R(999)|0}
+ const onF=Object.values(PL).some(p=>p.sc=='f');let gn=0;for(const i in S.a){const a=S.a[i];if(a.k=='guest'){gn++;a.life-=d;if(a.life<0){delete S.a[i];DA.add(+i)}continue}const K=AN[a.k];if(!K||!K.g||a.t>=K.t||!onF)continue;let r=a.s!='h'&&inPen(a)?1.5:1;if(a.k!='capybara'&&capy.some(c=>dist(c.x,c.y,a.x,a.y)<90))r*=1.4;a.t+=d*r;if(a.t>=K.t)DA.add(+i)}
+ RX=null;if(!night&&!S.dis&&gn<Math.min(3,cozy()/4|0)&&R(1)<.02*d){const g=addA('guest',FW-10,330);g.life=90;g.lk=R(999)|0}
  if(!S.crow&&!night&&!S.dis&&R(1)<.011*d){const c=Object.values(S.o).filter(o=>o.k=='bed'&&o.c&&!near(o,'scarecrow',90));if(c.length>3){const b=pick(c);S.crow={x:b.x+(R(1)<.5?-220:220),y:b.y-140,s:b.i,l:0,t:0};snd(12,'f')}}
  if(!S.hog&&night&&R(1)<.02*d)S.hog=R(1)<.5?{x:-8,y:260+R(300),d:1,p:0}:{x:FW+8,y:260+R(300),d:-1,p:0};
  let sh=0;for(const i in S.o)if(S.o[i].sh&&S.o[i].s=='b'&&S.o[i].k!='sand')sh++;const sd=Object.values(S.o).filter(o=>o.s=='b'&&o.k=='sand'&&o.sh);for(const o of sd.slice(2))delO(o.i);if(R(1)<.03*d&&sd.length<2)putO('sand','b',40+R(480),30+R(44),{sh:1});if(sh<7&&R(1)<.05*d){const r=R(1);putO(r<.5?'shell':r<.75?'blue shell':r<.9?'starfish':r<.97?'golden shell':'pearl','b',30+R(510),22+R(48),{sh:1})}}
