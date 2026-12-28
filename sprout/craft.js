@@ -30,7 +30,7 @@ const FURN={glass:[{sand:2},4],brick:[{clay:2},4],'copper bar':[{'copper ore':2}
 const TL=k=>!!(S.tl&&S.tl[k]),recOf=n=>RECP[n]||(n.startsWith('trophy: ')?[{[n.slice(8)]:1,plank:1},1]:null),canMk=m=>Object.keys(m).every(k=>(S.inv[k]||0)>=m[k]),ufoSeen=()=>!!S.book['survived: ufo'];
 const cSpd=I=>I.st=='board'?TL('sharp knife')?2:1:(I.st=='stove'||I.st=='oven')&&TL('copper pots')?1.6:1;
 // every horseshoe on a wall, up to three, makes golden, diamond and giant plants a third more likely
-const luck=()=>1+Math.min(3,Object.values(S.o).filter(o=>o.k=='lucky horseshoe').length)/3;
+const luck=()=>(S.ld==S.day?2:1)*(1+Math.min(3,Object.values(S.o).filter(o=>o.k=='lucky horseshoe').length)/3);
 const jamOn=()=>Object.values(S.o).some(o=>o.k=='alien jammer'&&!o.off);
 const inWk=(x,y,m=0)=>x>WKX-48-m&&x<WKX+48+m&&y>WKY-50&&y<WKY+2+m;
 // ---------- host ----------
