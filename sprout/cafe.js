@@ -5,7 +5,7 @@ const CAFE=[[360,156],[430,184],[510,212],[590,240]],CUP=[1500,4000,9000];
 const KW=[112,130,150,172],cK=()=>KW[S.cafe.lv],cB=()=>cK()+72,CDX=()=>cB()+32,PASS=[56,96],KDOOR=[96,134],GATE=[100,134];
 function cBlocks(){const k=cK(),b=cB(),h=CAFE[S.cafe.lv][1];return[[k-7,k+7,30,PASS[0]+1],[k-15,k+15,PASS[0]-4,PASS[1]+2],[k-7,k+7,KDOOR[1]-2,h+9],[b-13,b+13,30,GATE[0]+2],[b-13,b+13,GATE[1]-2,h+9]]}
 const qSpot=i=>[cB()+[25,29,47][i],[68,97,124][i]];
-const ROOM=sc=>sc=='c'?CAFE[S.cafe.lv]:HOUSE[S.house.lv],INR=sc=>sc=='h'||sc=='c';
+const ROOM=sc=>sc=='c'?CAFE[S.cafe.lv]:sc=='s'?SROOM:HOUSE[S.house.lv],INR=sc=>sc=='h'||sc=='c'||sc=='s';
 const M_c=(shop,rows)=>rows.forEach(([n,p,o,d])=>it(n,Object.assign({p,shop,pl:1,d,s:Math.floor(p*.5)},o)));
 M_c('cafe',[['kitchen counter',40,{st:'counter'},'put anything down for a moment'],['cutting board',60,{st:'board',tm:1.4},'slices vegetables, fruit, mushrooms and fish'],['mixing bowl',60,{st:'bowl',tm:1.5},'salads and everything cold'],['cafe stove',220,{st:'stove',tm:5},'soups, omelettes, pancakes'],['blender',180,{st:'blender',tm:3.5},'smoothies, juice, lemonade'],['cafe oven',300,{st:'oven',tm:6},'pies, muffins, baked fish'],['ice cream machine',420,{st:'ice',tm:4.5},'milk goes in, ice cream comes out'],['plate rack',90,{st:'rack'},'6 plates more. every dish needs one'],['cafe fridge',300,{st:'fridge'},'one more way to your ingredients'],['trash bin',20,{st:'bin'},'for things that went wrong'],
  ['table for two',90,{seats:[[-19,3,2],[19,3,3]]},'2 guests'],['table for four',200,{seats:[[-24,3,2],[24,3,3],[-9,-13,0],[9,-13,0]]},'4 guests'],['cozy booth',240,{seats:[[-12,-11,0],[12,-11,0]]},'2 guests, they tip more']]);
@@ -81,7 +81,7 @@ function portions(r,V){V=Object.assign({},V);let n=0;while(n<99&&takeRec(r,V))n+
 function cafeCan(){const V=pantry();for(const g of Object.values(S.cu))if(g.st<2&&g.d)takeRec(g.d,V);return S.cafe.menu.filter(r=>hasSt(REC[r][0])&&portions(r,V)>0)}
 let cuId=1;const cHere=()=>Object.values(PL).filter(p=>p.sc=='c');
 function cafeSim(dt){const F=S.cafe;if(!F)return;for(const k in S.hd)if(!PL[k]||PL[k].sc!='c')handBack(k);const here=cHere().length;
- for(const i in S.o){const o=S.o[i];if(o.s!='c'||!o.in||!o.in.length||o.done)continue;const I=IT[o.k];if(!I||!I.tm||I.st!='board'&&!o.r)continue;o.g=(o.g||0)+dt;if(o.g>=I.tm){o.done=1;DO.add(o.i);snd(I.st=='board'?6:10,'c')}}
+ for(const i in S.o){const o=S.o[i];if(o.s!='c'||!o.in||!o.in.length||o.done)continue;const I=IT[o.k];if(!I||!I.tm||I.st!='board'&&!o.r)continue;o.g=(o.g||0)+dt*cSpd(I);if(o.g>=I.tm){o.done=1;DO.add(o.i);snd(I.st=='board'?6:10,'c')}}
  if(here)F.em=0;else if(F.open||Object.keys(S.cu).length){F.em=(F.em||0)+dt;if(F.em>25){if(F.open)ev({e:'toast',m:'The cafe closed itself, nobody was there'});F.open=0;F.em=0;S.cu={};dG=true}return}
  const[w,h]=ROOM('c');
  if(F.open&&here){F.nx=(F.nx==null?3:F.nx)-dt;if(F.nx<=0){const used=new Set(Object.values(S.cu).filter(g=>g.st!=3).map(g=>g.o+':'+g.k)),fr=[];for(const i in S.o){const o=S.o[i];if(o.s=='c'&&IT[o.k]&&IT[o.k].seats&&!tool_o(o))IT[o.k].seats.forEach((s,k)=>{if(!used.has(o.i+':'+k)&&!(o.ds&&o.ds[k]))fr.push([o,k])})}

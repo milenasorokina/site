@@ -10,7 +10,7 @@ const cutSt=i=>{const c=S.ch&&S.ch[i];return c==null?2:Math.min(2,S.day-c)};
 const chopable=i=>{const w=WOODS[i];return w&&(TREE(w[0])&&w[2]>122||w[0]=='fallen log')&&cutSt(i)==2};
 const theFire=()=>{for(const i in S.o)if(S.o[i].k=='log fire')return S.o[i]};
 function woodArt(w){const n=w[0],s=season();return TREE(n)||n=='fern'||n=='wbush'?ART[n+s+(w[3]||'a')]:s==3&&ART[n+' snow']||ART[n]}
-const shArt=o=>o.s=='w'&&(season()==3&&ART['w: '+o.k+' snow']||ART['w: '+o.k])||icoOf(o.k);
+const shArt=o=>o.s=='w'&&season()==3&&ART['w: '+o.k+' snow']||ART['w: '+o.k]||icoOf(o.k);
 // ---------- host ----------
 const CHP={};
 Object.assign(ACT,{
@@ -39,7 +39,7 @@ function chopTick(){if(!chopT)return;const w=WOODS[chopT.n];if(me.m||q||me.sit||
 function goChop(n){const w=WOODS[n],lg=w[0]=='fallen log',s=me.x<w[1]?-1:1;to(w[1]+s*(lg?22:15),w[2]+(lg?5:2),lg?14:7,()=>startChop(n))}
 function treeAt(x,y){let b=-1;WOODS.forEach((w,i)=>{if(!chopable(i))return;const lg=w[0]=='fallen log';if(lg?Math.abs(x-w[1])<29&&y<w[2]+1&&y>w[2]-20:Math.abs(x-w[1])<9&&y<w[2]+2&&y>w[2]-24)if(b<0||w[2]>WOODS[b][2])b=i});return b}
 function granGo(){to(GRAN[0],GRAN[1]+4,34,()=>granTalk())}
-const PLU={wood:'pieces of wood',porcini:'porcini'},itList=L=>L.map(([k,q])=>q+' '+(PLU[k]&&q>1?PLU[k]:q<2?(k=='wood'?'piece of wood':k):k.endsWith('berry')?k.slice(0,-1)+'ies':k+'s')).join(' and ');
+const PLU={wood:'pieces of wood',porcini:'porcini',coal:'coal',stone:'stones',clay:'clay','copper ore':'copper ore','iron ore':'iron ore',cheese:'cheese',honey:'honey'},itList=L=>L.map(([k,q])=>q+' '+(PLU[k]&&q>1?PLU[k]:q<2?(k=='wood'?'piece of wood':k):k.endsWith('berry')?k.slice(0,-1)+'ies':k+'s')).join(' and ');
 function granTalk(first){const g=S.gq;[24,27,25,29].forEach((n,i)=>beep(n,3,i*.07,.05,2));if(!first&&granCan()){req({k:'gpay'});return}
  if(g&&!g.on&&!first){req({k:'gask'});gSay={m:g.m+' Bring me '+itList(g.it)+' before dark, dear.',t:now+9};return}
  if(first&&g&&!g.on){gSay={m:'Good '+(S.t<.45?'morning':'day')+', dear! Come closer, I need your help.',t:now+6};return}
