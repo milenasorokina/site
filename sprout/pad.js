@@ -81,6 +81,7 @@ function padTargets(alt){const L=[],[dx,dy]=PDIR[me.d]||[0,1],px=me.x+dx*13,py=m
  if(sc=='b'){add(24,106,36,24,94,'map',openMap);for(const[a,b,z]of[[252,82,-1],[272,82,-1],[283,102,3],[357,102,3],[351,18,8],[375,18,8]]){const pr=partner();if(pr&&pr.sit&&Math.abs(pr.x-a)<6&&Math.abs(pr.y-b)<8)continue;add(a,b<24?26:b,b<24?46:28,a,b-8,'sit',()=>sitAt(a,b,z,1))}}
  if(sc=='c'){const[w,h]=ROOM('c');add(CDX(),h-8,20,CDX(),h+26,' ',leaveCafe,4);add(CDX()+30,h-8,20,CDX()+30,h-14,S.cafe.open?'close the cafe':'open the cafe',()=>req({k:'copen'}),6);const g=Object.values(S.cu).find(g=>g.st==6&&!g.n);if(g&&me.x>cK())add(g.x,g.y,66,g.x,g.y+30,'take the order',()=>takeOrder(g),-26)}
  if(sc=='f'&&S.al&&!S.al.aw)add(S.al.x,S.al.y,36,S.al.x,S.al.y-26,S.al.m=='ask'?'answer':'talk',openAlien,S.al.m=='ask'?-10:3);if(sc=='f')add(WKX-22,WKY+6,26,WKX-22,WKY-14,'workshop',GO.s);if(sc=='s'){ST_.forEach((z,i)=>add(z[1],z[2]+8,34,z[1],z[2]-26,z[0],()=>useSt(i)));add(SROOM[0]/2,SROOM[1]-6,22,SROOM[0]/2,SROOM[1]+26,' ',()=>go('f',WKX-22,WKY+14),4)}
+ if(sc=='t'){add(GARG[0]-10,GARG[1]+8,60,GARG[0],GARG[1]-30,'garage',()=>openGarage());add(STRT[0],STRT[1]+8,50,STRT[0],STRT[1]-30,'race',openStart)}
  if(UG(sc)){add(LIFT[0],LIFT[1]+8,36,LIFT[0],LIFT[1]-26,'lift',openLift);if(sc=='u'&&!granHome())add(GUS[0],GUS[1],40,GUS[0],GUS[1]-20,gusCan()?'give':'talk',gusTalk);for(const i in S.o){const o=S.o[i];if(o.s==sc&&o.k=='rock'&&!(digT&&digT.i==o.i))add(o.x,o.y,38,o.x,o.y-14,'dig',()=>goDig(o),2,o)}}
  if(sc=='h'){const[w,h]=ROOM('h');add(w/2,h-6,22,w/2,h+26,' ',()=>GO.f(),4)}
  if(sc=='w'){if(!granHome())add(GRAN[0],GRAN[1],42,GRAN[0],GRAN[1]-20,granCan()?'give':'talk',()=>granTalk());WOODS.forEach((w,i)=>{if(Math.abs(w[1]-me.x)<40&&Math.abs(w[2]-me.y)<30&&!(chopT&&chopT.n==i)&&chopable(i))add(w[1],w[2],w[0]=='fallen log'?40:27,w[1],w[2]-12,'chop',()=>goChop(i),6)});add(MINE[0],MINE[1]+8,44,MINE[0],MINE[1]-40,'go in',()=>GO.u());add(24,GRAN[1],38,24,GRAN[1]-14,'map',openMap)}
@@ -92,6 +93,7 @@ function padAim(){if(!PAD.on||!S||!started)return;mIn=true;overUI=false;let x,y;
 function padTick(dt){if(!started){const e=$('#tpad'),L=padList();if(e){let t=padErr?'controller problem: '+padErr:'controller: press any button on it'+(padRaw?' ('+padRaw+')':'');if(L.length){const g=L.find(g=>g.index==PAD.id)||L[0],n=pNorm(g),b=n.b.map((v,i)=>v?i:-1).filter(i=>i>=0);t='controller found: '+(g.id.replace(/\(.*/,'').trim()||'gamepad')+(b.length?', button '+b.join(' '):'')}if(e.textContent!=t){e.textContent=t;e.style.display=''}}}if(!padRead()||!PAD.on){if(PAD.on&&M_.d)mUp();return}const ch=document.activeElement&&document.activeElement.id=='chat';if(ch){if(pHit('b'))closeChat();return}
  if(padBox()){if(!PAD.lxw)PAD.hold=1;PAD.lxw=1;if(M_.d)mUp();const lx=PAD.lx,ly=PAD.ly;padWin(dt);PAD.lx=PAD.ly=0;return}
  if(!started||!S)return;if(PAD.el)padFocus(null);if(PAD.lxw){PAD.sig='';if(Math.hypot(PAD.lx,PAD.ly)<.1)PAD.lxw=0;PAD.lx=PAD.ly=0}
+ if(me.car){PAD.gas=PAD.gp&&PAD.gp.buttons[7]?PAD.gp.buttons[7].value||(pDown('rt')?1:0):0;PAD.brk=PAD.gp&&PAD.gp.buttons[6]?PAD.gp.buttons[6].value||(pDown('lt')?1:0):0;if(pHit('a')||pHit('rb'))nitro();if(pHit('y')||pHit('x'))resetCar();if(pHit('b'))leaveRace();return}
  // the pointer
  if((PAD.rx||PAD.ry)&&!fs){if(!tool&&!PAD.cur){PAD.cur=1;const[a,b]=PDIR[me.d]||[0,1];PAD.ox=a*20;PAD.oy=b*16-8}const v=M_.d&&tool?105:170;PAD.ox+=PAD.rx*v*dt;PAD.oy+=PAD.ry*v*dt;PAD.cq=now}
  PAD.ox=Math.max(-VW*.44,Math.min(VW*.44,PAD.ox));PAD.oy=Math.max(-VH*.46,Math.min(VH*.4,PAD.oy));
@@ -110,7 +112,7 @@ function padTick(dt){if(!started){const e=$('#tpad'),L=padList();if(e){let t=pad
  if(pHit('rb'))spaceAct();if(pHit('lb')&&tool)padFlip();
  for(const[k,t]of[['lt','bag'],['rt','shop'],['mn','menu'],['vw','book'],['up','map'],['rg','emo']])if(pHit(k)){padOpen(t);return}
  if(pHit('dn')){PAD.sig='';if(me.sc=='c')openDishes();else openOrder();return}
- if(pHit('lf')){PAD.sig='';if(me.sc=='h')openHouse();else if(me.sc=='c')openPaint();else if(me.sc=='w')req({k:'fire',x:me.x,y:me.y});else if(me.sc=='m'||me.sc=='s'||UG(me.sc))toast('Nothing can be moved here');else{const O=me.sc=='f'?['bed','pen','move']:['move'],i=tool?O.indexOf(tool.t):-1;setTool(i+1<O.length?{t:O[i+1]}:null)}}
+ if(pHit('lf')){PAD.sig='';if(me.sc=='h')openHouse();else if(me.sc=='c')openPaint();else if(me.sc=='w')req({k:'fire',x:me.x,y:me.y});else if(me.sc=='m'||me.sc=='s'||me.sc=='t'||UG(me.sc))toast('Nothing can be moved here');else{const O=me.sc=='f'?['bed','pen','move']:['move'],i=tool?O.indexOf(tool.t):-1;setTool(i+1<O.length?{t:O[i+1]}:null)}}
  // a little shake in the hands
  if(fs&&fs.ph==1&&PAD.fp!=1)rum(.5,.9,260);PAD.fp=fs?fs.ph:0;if(shake>1.2&&!(PAD.sh>1.2))rum(.8,.5,220);PAD.sh=shake}
 function padFlip(){if(tool.t=='pen'||tool.t=='place'&&IT[tool.n].lay){tool.er=!tool.er;tool.lx=null;hint()}else{gho.f=!gho.f;sfx(3)}}
