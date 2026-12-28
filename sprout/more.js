@@ -20,7 +20,7 @@ const SAYU=['ALL RADIO STATIONS: hide your carrots. This is not a drill.','Someb
 Object.assign(ACT,{ufoin(p,a,o,A,no){if(S.dis)return no('something is happening already');forceDis('ufo');S.dis.ch=1;ev({e:'sys',m:pick(SAYU)})},
  ufoout(p,a,o,A,no){const D=S.dis&&S.dis.k=='ufo'&&S.dis.ch;let n=S.ufc||0;if(!D&&!n)return no('there is nothing to forget');if(D){S.dis=null;ev({e:'end'});for(const i in S.a){const b=S.a[i];if(b.s=='h')continue;b.x=b.hx;b.y=b.hy;b.tx=b.x;b.ty=b.y;DA.add(+i)}}
   // the seeds from this visit, then what was planted, then the one who grew out of them
-  const q=Math.min(n,S.inv['alien plant']||0);if(q){inv('alien plant',-q);n-=q}for(const i in S.o)if(n&&S.o[i].k=='alien plant'){puff(S.o[i].s,S.o[i].x,S.o[i].y-10,'#5affc8',24);delO(i);n--}if(n&&S.al){puff('f',S.al.x,S.al.y-20,'#5affc8',50);S.al=null}S.ufc=0;dG=true;ev({e:'sys',m:pick(SAYD)})}});
+  const q=Math.min(n,S.inv['alien plant']||0);if(q){inv('alien plant',-q);n-=q}for(const i in S.o)if(n&&S.o[i].k=='alien plant'){puff(S.o[i].s,S.o[i].x,S.o[i].y-10,'#5affc8',24);delO(i);n--}if(n&&S.al){for(const k of['a','b']){const B=alV(k);if(B)puff('f',B.x,B.y-20,'#5affc8',50)}S.al=null}S.ufc=0;dG=true;ev({e:'sys',m:pick(SAYD)})}});
 function moreEv(e){if(e.e=='sys'){chatLog('',e.m,null,'alien');beep(30,2,0,.3,4);beep(37,2,.2,.4,4)}}
 const CMDS={'/bagwithillegalmoney':'rob a bank','/returnmoney':'give $10,000 back','/ufoinvasion':'call the saucer','/mysteriousdisappearance':'nothing happened here'};
 const CMDR={'/bagwithillegalmoney':'rob','/returnmoney':'unrob','/ufoinvasion':'ufoin','/mysteriousdisappearance':'ufoout'},runCmd=c=>()=>CASK[c]?setTimeout(()=>askCmd(c),0):req({k:CMDR[c]});
