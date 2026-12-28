@@ -160,7 +160,7 @@ const ACT={
  use(p,a){if(!S.inv[a.n])return;inv(a.n,-1);ev({e:'fw',s:a.s,x:a.x,y:a.y})},
  wish(p,a,o){if(S.money<1)return;money(-1);const r=Math.random();if(r<.02){money(100);say(a.s,a.x,a.y-(o&&o.k=='well'?52:30),'+$100!!','#ffec27');snd(10,a.s)}else say(a.s,a.x,a.y-(o&&o.k=='well'?52:30),pick(['plink','the well heard you','maybe tomorrow','it will come true','plop']),'#8fd8ff');snd(6,a.s)},
  bug(p,a){if(S.dis&&S.dis.k=='locusts'&&S.dis.p=='on'){S.dis.hp=(S.dis.hp||0)-1;if(S.dis.hp<=0)S.dis.t=0}},
- soc(p,a){const b_={slap:'slap',throw:'veg'}[a.s];if(b_&&a.b&&a.b!=p&&PL[a.b])bump(b_);if(a.s=='blown')once('wind');ev({e:'soc',k:a.s,a:p,b:a.b,v:R(1),it:a.it})},
+ soc(p,a){const b_={slap:'slap',throw:'veg'}[a.s];if(b_&&a.b&&a.b!=p&&PL[a.b])bump(b_);if(a.b&&a.b!=p&&PL[a.b]&&['hug','kiss','dance'].includes(a.s))loveAdd(a.s);if(a.s=='blown')once('wind');ev({e:'soc',k:a.s,a:p,b:a.b,v:R(1),it:a.it})},
  ev(p,a){ev(a.m)}
 };
 // all squares joined with this one
@@ -181,7 +181,7 @@ function growBed(o,d){const N=growT(o);if(o.g>=N)return;const b=Math.min(3,o.g*3
 function forceDis(k){S.dis={k,p:'warn',t:20,x:-60,y:200+R(300),hp:14};dG=true;for(const i in S.a){const a=S.a[i];if(a.by){a.by=0;a.md=0}DA.add(+i)}ev({e:'warn',k})}
 function sim(dt){if(!S.ts)S.t+=dt/DAY;if(S.t>=1){S.t-=1;S.day++;dG=true}
  // everybody asleep?
- const pp=Object.values(PL);if(pp.length&&isNight()&&pp.every(p=>p.zz)){S.zz=(S.zz||0)+dt;if(S.zz>2.5){S.zz=0;if(pp.length>1)bump('sleep');pp.forEach(p=>p.zz=0);nextMorning()}}else S.zz=0;
+ const pp=Object.values(PL);if(pp.length&&isNight()&&pp.every(p=>p.zz)){S.zz=(S.zz||0)+dt;if(S.zz>2.5){S.zz=0;if(pp.length>1){bump('sleep');loveAdd('sleep')}pp.forEach(p=>p.zz=0);nextMorning()}}else S.zz=0;
  secT+=dt;if(secT>=1){const d=secT;secT=0;slow(d)}
  const se=season(),night=isNight();
  for(const i in S.a){const a=S.a[i],K=AN[a.k]||{v:14};if(a.by){const p=PL[a.by],hm=p&&p.sc=='h'&&a.md=='carry'&&PETH.includes(a.k);if(!p||p.sc!='f'&&!hm){a.by=0;a.md=0;a.hx=a.tx=a.x;a.hy=a.ty=a.y;DA.add(+i)}else{if(aSc(a)!=p.sc){a.s=p.sc;DA.add(+i)}a.x=p.x;a.y=p.y;a.w=p.m;a.f=p.d==2||p.d==0?0:1}continue}
@@ -209,10 +209,10 @@ function slow(d){const se=season(),rain=S.wx&&S.wx.k=='rain',night=isNight();if(
  if(S.uf==null)S.uf=S.book['survived: ufo']?S.day:S.day-26;if(!S.dis&&S.day-S.uf>=32&&S.t>.35&&S.t<.7&&R(1)<.01*d&&Object.values(PL).some(p=>p.sc=='f')){S.uf=S.day;dG=true;if(!jamOn())forceDis('ufo')}
  for(const p of Object.values(PL)){if(p.L){pcOf(p.id);if(p.sc=='x')once('bottom')}if(p.by&&PL[p.by]){p.cy=(p.cy||0)+d;if(p.cy>=10)once('taxi')}else p.cy=0;if(p.und>now&&p.sc=='m')once('market')}
  for(const i in S.a){const a=S.a[i];if(a.k=='elephant'&&R(1)<d*.2){const B=Object.values(S.o).filter(o=>o.k=='bed'&&o.c&&dist(o.x,o.y,a.x,a.y)<85);if(B.length){const o=pick(B);puff('f',o.x,o.y-8,'#8fd8ff',10)}}}
- thieves(d);forageSim(d);forestSim(d);mineSim(d);
+ loveSlow(d);thieves(d);forageSim(d);forestSim(d);mineSim(d);
  const capy=Object.values(S.a).filter(a=>a.k=='capybara');RX=mkRX();const inPen=a=>RX.pen.some(p=>a.x>p.x&&a.x<p.x+p.w&&a.y>p.y&&a.y<p.y+p.h);
  for(const i in S.o){const o=S.o[i];if(o.k=='bed'){if(o.c)growBed(o,rate(o,rain,se)*d)}else if(o.k=='tree'){const b=o.g<60?0:o.g<150?1:2;o.g=Math.min(999,o.g+d*(rain?2:1));if((o.g<60?0:o.g<150?1:2)!=b)DO.add(+i);if(b==2&&(se!=3||EVER.includes(o.t))&&FRUIT.includes(o.t)&&o.f<90){o.f+=d;if(o.f>=90)DO.add(+i)}}
-  else if(o.k=='beehive'&&o.g<60){let s=0;for(const b of RX.sf)if(dist(b.x,b.y,o.x,o.y)<60)s++;o.g+=d*.45*(1+Math.min(s,6)*.4);if(o.g>=60)DO.add(+i)}else if(o.c&&o.g<60&&['jam pot','cheese press','loom','oven','pizza oven'].includes(o.k)){o.g+=d;if(o.g>=60){DO.add(+i);snd(10,o.s)}}}
+  else if(o.k=='rose bush')roseUp(o,d,se);else if(o.k=='beehive'&&o.g<60){let s=0;for(const b of RX.sf)if(dist(b.x,b.y,o.x,o.y)<60)s++;o.g+=d*.45*(1+Math.min(s,6)*.4);if(o.g>=60)DO.add(+i)}else if(o.c&&o.g<60&&['jam pot','cheese press','loom','oven','pizza oven'].includes(o.k)){o.g+=d;if(o.g>=60){DO.add(+i);snd(10,o.s)}}}
  // animals only make things while somebody is on the farm
  const onF=Object.values(PL).some(p=>p.sc=='f');let gn=0;for(const i in S.a){const a=S.a[i];if(a.k=='guest'){gn++;a.life-=d;if(a.life<0){delete S.a[i];DA.add(+i)}continue}const K=AN[a.k];if(!K||!K.g||a.t>=K.t||!onF)continue;let r=a.s!='h'&&inPen(a)?1.5:1;if(a.k!='capybara'&&capy.some(c=>dist(c.x,c.y,a.x,a.y)<90))r*=1.4;a.t+=d*r;if(a.t>=K.t)DA.add(+i)}
  RX=null;if(!night&&!S.dis&&gn<Math.min(3,cozy()/4|0)&&R(1)<.02*d){const g=addA('guest',FW-10,330);g.life=90;g.lk=R(999)|0}
