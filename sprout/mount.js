@@ -2,7 +2,7 @@
 // ---------- the mountains: winter tyres open the road. A cable car, a ski run, thyme for tea and a lodge with a red telephone ----------
 const MTW=640,MTH=720,LDG=[446,232],KST=[[86,640],[86,214]],SKG=[236,240],KBR=[322,226],KPK=[430,668],KFIN=[566,660],LROOM=[250,150],WTY=1200;
 const mtOK=()=>!!(S.wty&&(S.wty.a||S.wty.b)),KCL=[[338,374,470,560],[548,584,180,262]];
-const TASTE=['mushroom soup','truffle toast','pancakes with jam','stuffed tomatoes','pumpkin pie'],tasted=r=>S.tst&&S.tst[r]||0,knows=r=>!TASTE.includes(r)||tasted(r)>=3;
+const TASTE=['mushroom soup','truffle toast','pancakes with jam','stuffed tomatoes','pumpkin pie'],tasted=r=>S.tst&&S.tst[r]||0,knows=r=>townRec(r)&&(!TASTE.includes(r)||tasted(r)>=3);
 it('mountain thyme',{s:18,wild:1,d:'grows between the rocks. for tea in the cafe'});
 REC['mountain tea']=['stove',['mountain thyme','honey']];RN_.push('mountain tea');INGR.push('mountain thyme');
 const PHONE=[...TASTE,'hot chocolate'],phPr=r=>r=='hot chocolate'?18:rPrice(r);

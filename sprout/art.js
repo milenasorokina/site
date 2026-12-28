@@ -11,7 +11,7 @@ function outline(c,k){const x=c.getContext('2d',{willReadFrequently:true}),w=c.w
  const f=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&a[(j*w+i)*4+3]>40;
  for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(!f(i,j)&&(f(i-1,j)||f(i+1,j)||f(i,j-1)||f(i,j+1)))L.push([i,j]);
  x.fillStyle=k;for(const[i,j]of L)x.fillRect(i,j,1,1)}
-function shade(h,f){let n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;const m=v=>Math.max(0,Math.min(255,Math.round(f<0?v*(1+f):v+(255-v)*f)));return'#'+((1<<24)+(m(r)<<16)+(m(g)<<8)+m(b)).toString(16).slice(1)}
+function shade(h,f){if(h.length==4)h='#'+h[1]+h[1]+h[2]+h[2]+h[3]+h[3];let n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;const m=v=>Math.max(0,Math.min(255,Math.round(f<0?v*(1+f):v+(255-v)*f)));return'#'+((1<<24)+(m(r)<<16)+(m(g)<<8)+m(b)).toString(16).slice(1)}
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // ---------- original sheet ----------
 const BX="0,54,16,16|32,104,12,4|51,80,12,8|54,89,10,7|97,54,15,10|31,70,12,9|43,70,14,9|57,70,14,9|16,54,10,14|115,0,13,18|71,70,13,9|84,70,13,9|112,54,15,10|97,70,15,9|63,80,8,8|64,89,7,7|17,97,8,6|25,97,7,6|71,89,7,7|78,89,7,7|85,89,7,7|92,89,7,7|99,89,8,7|115,97,9,5|71,80,20,8|124,97,4,5|107,89,7,7|91,80,10,8|0,104,7,5|114,89,7,7|32,97,6,6|112,70,11,9|0,80,11,9|101,80,14,8|0,89,14,8|57,54,19,11|37,54,20,13|38,97,11,6|49,97,11,6|121,89,7,7|53,0,32,32|85,0,26,32|0,97,10,7|0,70,12,10|60,97,14,6|12,70,5,10|10,97,7,7|74,97,11,6|85,97,9,6|7,104,5,5|76,54,14,11|17,70,14,10|11,80,13,9|24,80,13,9|94,97,5,6|99,97,7,6|14,89,9,8|23,89,11,8|34,89,9,8|106,97,9,6|90,54,7,11|0,0,53,54|12,104,16,5|111,0,4,20|28,104,4,5|43,89,11,8|26,54,11,14|37,80,14,9".split('|').map(s=>s.split(',').map(Number));
@@ -33,7 +33,7 @@ const HATS=['none','straw hat','beanie','cowboy hat','flower crown','cat ears','
 const GLS=['none','round glasses','sunglasses','heart glasses','monocle','robber mask'];
 const EXT=['none','scarf','cape','angel wings','bee wings','backpack','balloon','tiny crow','butterfly wings','flower lei','bat wings','money bag','emerald necklace'];
 const _pc=new Map;
-function person(L,dir,fr,pose){const key=[L.sk,L.hs,L.hc,L.ey,L.tp,L.tc,L.bt,L.bc,L.ht,L.gl,L.ex,L.un|0,L.bl|0,L.km|0,dir,fr,pose].join();let c=_pc.get(key);if(c)return c;if(_pc.size>900)_pc.clear();c=drawPerson(L,dir,fr,pose);_pc.set(key,c);return c}
+function person(L,dir,fr,pose){const key=[L.sk,L.hs,L.hc,L.ey,L.tp,L.tc,L.bt,L.bc,L.ht,L.gl,L.ex,L.un|0,L.bl|0,L.km|0,dir,fr,pose].join();let c=_pc.get(key);if(c)return c;if(_pc.size>900)_pc.clear();c=hairG(L,drawPerson(L,dir,fr,pose));_pc.set(key,c);return c}
 // dir 0 down 1 up 2 right (left is flipped)
 const OUTF={'wedding dress':['#fffaf6','#fffaf6'],'wedding suit':['#3a3448','#3a3448'],'silver suit':['#c8d4e4','#aebbd0'],'heart sweater':['#e0304c']};
 function drawPerson(L,dir,fr,pose){const of_=!L.un&&OUTF[TOPS[L.tp]]||[],sk=SKIN[L.sk],sd=shade(sk,-.16),hc=HAIRC[L.hc],hd=shade(hc,-.28),hl=shade(hc,.22),rob=!L.un&&TOPS[L.tp]=='robber suit',hk=rob?'#17121c':sk,tc=L.un?'#fff6ee':rob?'#f7f2ea':of_[0]||CLOTHC[L.tc],td=shade(tc,-.25),tl=shade(tc,.3),bc=rob?'#f7f2ea':of_[1]||CLOTHC[L.bc],bd=shade(bc,-.25),ey=EYEC[L.ey];
@@ -82,6 +82,7 @@ function drawPerson(L,dir,fr,pose){const of_=!L.un&&OUTF[TOPS[L.tp]]||[],sk=SKIN
   if(top=='suit'&&dir==0){r(11,19+b,2,4,'#fff');r(11,20+b,1,3,'#ff004d')}
   if(top=='raincoat'){r(bx-1,24+b,bw+2,3,tc);if(dir==0)for(let i=0;i<3;i++)r(12,20+b+i*2,1,1,'#fff')}
   if(rob){for(let i=0;i<4;i++)r(bx,19+b+i*2,bw,1,'#241d2b');if(pose!='lie')if(sit){if(dir==2)for(const q of[12,14,16])r(q,26,1,3,'#241d2b');else for(const q of[27,29]){r(8,q,3,1,'#241d2b');r(13,q,3,1,'#241d2b')}}else{const l1=dir==2?9-ls:9,l2=dir==2?12+ls:13;for(const q of[27,29]){r(l2,q,3,1,'#241d2b');r(l1,q,3,1,'#241d2b')}}}
+  if(!un)lookTop({r,e,dir,b,bx,bw,tc,td,tl,bc,sk,top,pose});
   // arms
   const sl=un?0:top=='tee'||top=='dress'||top=='overalls'||top=='wedding dress'?2:5,arm=(x,y,h)=>{r(x,y,2,h,hk);r(x,y,2,Math.min(h,rob?h-2:sl),td);if(rob)for(let i=0;i<h-2;i+=2)r(x,y+i,2,1,'#241d2b')};
   if(pose=='carry'||pose=='cheer'){if(dir==2){arm(12,13+b,7)}else{r(4,12+b,2,8,hk);r(18,12+b,2,8,hk);r(4,16+b,2,4,td);r(18,16+b,2,4,td);r(6,19+b,2,2,td);r(16,19+b,2,2,td)}}
@@ -117,13 +118,14 @@ function drawPerson(L,dir,fr,pose){const of_=!L.un&&OUTF[TOPS[L.tp]]||[],sk=SKIN
    if(hs=='buns'){e(hx,hy-2,3,3,hc);e(hx+12,hy-2,3,3,hc);r(hx-1,hy-3,1,1,hl);r(hx+11,hy-3,1,1,hl)}
    if(hs=='messy'){r(hx+2,hy-4,2,2,hc);r(hx+6,hy-3,2,1,hc);r(hx+9,hy-4,2,2,hc)}
    if(hs=='beard'&&dir!=1){if(dir==0){r(hx,hy+8,3,3,hc);r(hx+9,hy+8,3,3,hc);r(hx+1,hy+10,10,3,hc);r(hx+4,hy+8,4,1,hc);r(11,hy+9,2,1,'#c06060')}else{r(hx+5,hy+9,7,4,hc)}}}
+  lookHair({r,e,dir,hx,hy,hc,hd,hl,hs,sk});
   if(hs=='mohawk')dir==2?r(hx+1,hy-4,9,5,hc):r(hx+4,hy-5,4,dir==1?11:7,hc);
   // glasses
   const gl=GLS[L.gl];if(gl!='none'&&dir!=1){const gc=gl=='sunglasses'?'#1a1420':gl=='robber mask'?'#17121c':gl=='heart glasses'?'#ff2f6d':'#6a4a2a';if(gl=='robber mask'){if(dir==0){r(hx,hy+4,12,4,gc);r(8,hy+5,2,2,'#fff');r(14,hy+5,2,2,'#fff');r(9,hy+5,1,2,ey);r(14,hy+5,1,2,ey)}else{r(hx,hy+4,12,4,gc);r(14,hy+5,3,2,'#fff');r(15,hy+5,1,2,ey)}}else if(dir==0){if(gl=='monocle'){r(13,hy+4,3,1,'#ffa300');r(13,hy+8,3,1,'#ffa300');r(12,hy+5,1,3,'#ffa300');r(16,hy+5,1,3,'#ffa300')}
     else if(gl=='round glasses'){for(const q of[8,13]){r(q,hy+4,3,1,gc);r(q,hy+8,3,1,gc);r(q-1,hy+5,1,3,gc);r(q+3,hy+5,1,3,gc)}}else{r(7,hy+5,10,1,gc);r(7,hy+5,4,3,gc);r(13,hy+5,4,3,gc);r(8,hy+5,1,1,'#fff');r(14,hy+5,1,1,'#fff')}}
    else{if(gl=='round glasses'||gl=='monocle'){r(14,hy+4,3,1,gc);r(14,hy+8,3,1,gc);r(13,hy+5,1,3,gc);r(17,hy+5,1,3,gc);r(9,hy+5,4,1,gc)}else{r(14,hy+5,4,3,gc);r(9,hy+5,5,1,gc)}}}
   // hats
-  const H=hy-2;
+  const H=hy-2;lookHat({r,e,dir,hx,hy,H,hat,tc,tl,td,hc});lookGl({r,e,dir,hx,hy,gl:GLS[L.gl]});if(!un)lookEx({r,e,dir,b,bx,bw,ex,hx,hy});
   if(hat=='straw hat'){r(hx-3,H+2,18,2,'#e8b84a');r(hx+1,H-3,10,5,'#ffd86b');r(hx+1,H,10,2,'#ff004d')}
   if(hat=='veil'){if(dir==1){r(hx-1,H+1,14,18,'#f4f0ff');r(hx,H+18,12,3,'#e4dcf4');r(hx+2,H+4,1,14,'#fff');r(hx+8,H+4,1,14,'#fff')}else if(dir==2){r(hx-2,H+2,4,17,'#f4f0ff');r(hx-2,H+18,4,1,'#e4dcf4')}else{r(hx-3,H+3,2,16,'#f4f0ff');r(hx+13,H+3,2,16,'#f4f0ff')}r(hx,H,12,2,'#fff');['#ffb8cc','#ffffff','#ff8fb0','#ffffff','#ffb8cc'].forEach((c,i)=>{r(hx+i*2.4,H-1+(i%2),3,2,c)})}
   if(hat=='antennas'){for(const[q,d]of[[2,-1],[9,1]]){r(hx+q,H-3,1,4,'#8a94a8');r(hx+q+d,H-5,1,2,'#8a94a8');r(hx+q+d-1,H-8,3,3,'#7dffb0');r(hx+q+d-1,H-8,1,1,'#e8fff0')}r(hx,H,12,1,'#8a94a8')}
