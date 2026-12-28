@@ -27,7 +27,7 @@ const CRAFT=[
 const RECP={};for(const[,L]of CRAFT)for(const[n,m,q]of L)RECP[n]=[m,q||1];
 const WEAR={'emerald crown':['ht',24],'emerald necklace':['ex',12]};
 const FURN={glass:[{sand:2},4],brick:[{clay:2},4],'copper bar':[{'copper ore':2},5],'iron bar':[{'iron ore':2},6],'gold bar':[{'gold ore':2},8],'iron bar ':[{horseshoe:1},5]};
-const TL=k=>!!(S.tl&&S.tl[k]),recOf=n=>RECP[n]||(n.startsWith('trophy: ')?[{[n.slice(8)]:1,plank:1},1]:null),getM=k=>(S.inv[k]||0)+(S.ch&&S.ch[k]||0),canMk=m=>Object.keys(m).every(k=>getM(k)>=m[k]),ufoSeen=()=>!!S.book['survived: ufo'];
+const TL=k=>!!(S.tl&&S.tl[k]),recOf=n=>RECP[n]||(n.startsWith('trophy: ')?[{[n.slice(8)]:1,plank:1},1]:null),getM=k=>(S.inv[k]||0)+(S.box&&S.box[k]||0),canMk=m=>Object.keys(m).every(k=>getM(k)>=m[k]),ufoSeen=()=>!!S.book['survived: ufo'];
 const cSpd=I=>I.st=='board'?TL('sharp knife')?2:1:(I.st=='stove'||I.st=='oven')&&TL('copper pots')?1.6:1;
 // every horseshoe on a wall, up to three, makes golden, diamond and giant plants a third more likely
 const luck=()=>(S.ld==S.day?2:1)*(1+Math.min(3,Object.values(S.o).filter(o=>o.k=='lucky horseshoe').length)/3);
@@ -57,9 +57,11 @@ const ST_=[['furnace',42,80,34],['saw',122,80,36],['workbench',198,82,40],['ches
 const sBlocks=()=>ST_.map(([n,x,y,w])=>[x-w-1,x+w+1,n=='chest'?y-14:30,y+1]);
 const useSt=i=>[openFurn,openSaw,()=>openCraft('Tools'),()=>openChest()][i]();
 // ---------- the chest: things rest here. The furnace, the saw and the workbench take from it by themselves ----------
-const useM=(k,q)=>{const c=Math.min(q,S.ch&&S.ch[k]||0);if(c){S.ch[k]-=c;if(S.ch[k]<=0)delete S.ch[k];dG=true}if(q>c)inv(k,-(q-c))};
-Object.assign(ACT,{chest(p,a){const C_=S.ch=S.ch||{},mv=(k,q,put)=>{const A=put?S.inv:C_,B=put?C_:S.inv;q=Math.min(q,A[k]||0);if(q<=0||!IT[k])return;A[k]-=q;if(A[k]<=0)delete A[k];B[k]=(B[k]||0)+q};if(a.all){for(const k of Object.keys(S.inv))if(bagCat(k)=='mat')mv(k,1e9,1)}else mv(a.n,a.q,a.put);dG=true;snd(3,'s')}});
-let CHQ=1e9;function openChest(){openP('<h2>Chest</h2>');pkind='chest';const C_=S.ch||{},p=document.createElement('p');p.style.cssText='margin-bottom:10px;max-width:640px';p.textContent='Things stay here for both of you, and nobody sells or eats them by accident. The workbench, the saw and the furnace take from the chest by themselves.';win.append(p);
+// S.ch belongs to the forest (cut trees). Things that were put there by mistake come to the chest
+function boxUp(){for(const k in S.ch||{})if(IT[k]){S.box=S.box||{};S.box[k]=(S.box[k]||0)+S.ch[k];delete S.ch[k]}}
+const useM=(k,q)=>{const c=Math.min(q,S.box&&S.box[k]||0);if(c){S.box[k]-=c;if(S.box[k]<=0)delete S.box[k];dG=true}if(q>c)inv(k,-(q-c))};
+Object.assign(ACT,{chest(p,a){const C_=S.box=S.box||{},mv=(k,q,put)=>{const A=put?S.inv:C_,B=put?C_:S.inv;q=Math.min(q,A[k]||0);if(q<=0||!IT[k])return;A[k]-=q;if(A[k]<=0)delete A[k];B[k]=(B[k]||0)+q};if(a.all){for(const k of Object.keys(S.inv))if(bagCat(k)=='mat')mv(k,1e9,1)}else mv(a.n,a.q,a.put);dG=true;snd(3,'s')}});
+let CHQ=1e9;function openChest(){openP('<h2>Chest</h2>');pkind='chest';const C_=S.box||{},p=document.createElement('p');p.style.cssText='margin-bottom:10px;max-width:640px';p.textContent='Things stay here for both of you, and nobody sells or eats them by accident. The workbench, the saw and the furnace take from the chest by themselves.';win.append(p);
  const d=document.createElement('div');d.className='tabs';for(const[q,t]of[[1,'move 1'],[10,'move 10'],[1e9,'move all']])d.append(btn(t,()=>{CHQ=q;refresh()},CHQ==q?'on':''));const m=btn('Put all the materials in',()=>{req({k:'chest',all:1});setTimeout(refresh,host?30:500)},'go');m.disabled=!Object.keys(S.inv).some(k=>bagCat(k)=='mat');d.append(m);win.append(d);
  const part=(t,O,put,no_)=>{const h=document.createElement('h3');h.className='bdiv';h.innerHTML=`<span>${t}</span>`;win.append(h);const L=Object.keys(O).filter(k=>IT[k]&&O[k]>0),cs=BCAT.map(c=>c[0]);cs.unshift(cs.splice(cs.indexOf('mat'),1)[0]);L.sort((a,b)=>cs.indexOf(bagCat(a))-cs.indexOf(bagCat(b)));if(!L.length){win.append(no_);return}grid(L.map(k=>card(k,k+' x'+O[k],put?'put in':'take out',null,()=>{req({k:'chest',n:k,q:CHQ,put});setTimeout(refresh,host?30:500)})))};part('In the chest',C_,0,'Empty so far.');part('In the bag',S.inv,1,'The bag is empty.')}
 function clickShop(x,y){const[w,h]=SROOM;if(y>h-12&&Math.abs(x-w/2)<18){to(w/2,h-10,12,()=>go('f',WKX-22,WKY+14));return 1}const i=ST_.findIndex(s=>Math.abs(x-s[1])<s[3]&&y<s[2]+4&&y>s[2]-(s[0]=='furnace'?74:44));if(i>=0){to(ST_[i][1],ST_[i][2]+8,12,()=>useSt(i));return 1}return 0}

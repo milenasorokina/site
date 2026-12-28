@@ -9,7 +9,7 @@ const cPr=(f,v)=>f=='tp'?CCOST.tp[v]:v==0&&(f=='st'||CDT[f])?0:CCOST[f];
 const hMix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
 // the time to pass became 30 seconds, so everybody starts from zero once: times, the champion and the certificates
 function trkZero(){const T=S.trk;if(!T||T.v==30)return;const old=T.a||T.b||T.last||T.cert;S.trk={op:T.op||0,v:30};if(!old)return;for(const n of['winner certificate','second place certificate']){delete S.inv[n];for(const i in S.o)if(S.o[i].k==n)delete S.o[i]}if(S.car)for(const k in S.car)if(S.car[k].ra==1)S.car[k].ra=0}
-function carUp(){trkZero();pcInit();alUp();curUp();if(S.car)for(const k in S.car){const c=S.car[k];if(c.v!=2){c.v=2;c.fx=c.fx?6:c.seen?1:0}}}
+function carUp(){trkZero();pcInit();alUp();curUp();boxUp();if(S.car)for(const k in S.car){const c=S.car[k];if(c.v!=2){c.v=2;c.fx=c.fx?6:c.seen?1:0}}}
 Object.assign(ACT,{
  trbuy(p,a,o,A,no){if(trOpen())return;if(S.money<TRKP)return no('you need $'+TRKP);money(-TRKP);S.trk=S.trk||{v:30};S.trk.op=1;S.trk.v=30;dG=true;snd(10,'t');ev({e:'trop',m:plName(p)+' bought two old cars. The race track is open!'})},
  cfix(p,a,o,A,no){const c=getCar(p),F=FIXS[c.fx];if(!F||a.n!==c.fx)return;if(F[1]=='m'){if(S.money<F[2])return no('you need $'+F[2]);money(-F[2])}else if(F[2]){for(const n in F[2])if((S.inv[n]||0)<F[2][n])return no('you need more '+n);for(const n in F[2])inv(n,-F[2][n])}c.fx++;dG=true;snd(10,'t');ev({e:'cfix',m:c.fx==FIXS.length?plName(p)+"'s car is as good as new!":c.fx==1?plName(p)+"'s car starts! It coughs, but it starts":plName(p)+"'s car: "+F[0].toLowerCase()+', done'})}});
