@@ -34,7 +34,7 @@ const alP=(A,k)=>A.P&&A.P[k]||{fr:0,q:[],hd:[]},alMax=(A,k)=>!!A&&(k?[k]:['a','b
 // who hurts him loses him alone: P.a.g is the one who builds a saucer (only a sees him), P.a.out means he has flown away from a
 const alNew=()=>({fr:0,q:[],hd:[]}),alOut=(A,k)=>{const M=alP(A,k);return!!(M.g||M.out)},alV=k=>{const A=S.al;if(!A)return null;const M=alP(A,k);return M.g||(M.out?null:A)};
 // friendship for each of you starts from the beginning, once
-function alUp(){const A=S.al;if(!A||A.fv==3)return;if(A.fv==2){A.fv=3;for(const k of['a','b']){const M=A.P[k];M.fr=M.g||M.out?-10:Math.max(-9,Math.min(10,Math.round((M.fr-20)/5)))}return}A.fv=3;A.P={a:alNew(),b:alNew()};for(const n of['fr','q','mx','lv','pr','sx','sy','sn'])delete A[n];if(!A.aw){A.m='idle';A.t=1}A.cq=null;if(A.job&&['forest','mine','replant','all'].includes(A.job.k))A.job={k:'harvest'}}
+function alUp(){const A=S.al;if(A&&A.P&&A.m=='ask'){A.m='idle';A.t=1;A.cq=null}if(!A||A.fv==3)return;if(A.fv==2){A.fv=3;for(const k of['a','b']){const M=A.P[k];M.fr=M.g||M.out?-10:Math.max(-9,Math.min(10,Math.round((M.fr-20)/5)))}return}A.fv=3;A.P={a:alNew(),b:alNew()};for(const n of['fr','q','mx','lv','pr','sx','sy','sn'])delete A[n];if(!A.aw){A.m='idle';A.t=1}A.cq=null;if(A.job&&['forest','mine','replant','all'].includes(A.job.k))A.job={k:'harvest'}}
 const alName=A=>A.nm||'the alien';
 const alHere=()=>S.al&&!S.al.aw;
 function alSolid(x,y){return x>HX-46&&x<HX+46&&y>HY-46&&y<HY+6||x>WKX-52&&x<WKX+52&&y>WKY-56&&y<WKY+6}
@@ -62,7 +62,7 @@ function alienSim(dt){for(const i in S.o){const o=S.o[i];if(o.k!='alien plant'||
  L.t-=dt;
  if(L.m=='ask'){const p=PL[L.ap];if(!p||p.sc!='f'||L.at<0){L.m='slack';L.t=14;L.cq=null;L.ask=60+R(40);dG=true;if(p)alSay('Fine. I will ask the chicken.');return}L.at-=dt;if(walk_(p.x+(L.x<p.x?-24:24),p.y+1,6))L.f=L.x<p.x?0:1;return}
  if(L.m=='slack'){L.w=0;if(L.t<=0){L.m='idle';L.t=.5;dG=true}return}
- L.ask-=dt*(on.length?1:0);if(L.ask<0&&on.length&&L.m!='work'){L.ask=99;const nw=on.filter(p=>!alMax(L,ckP(p.id))),who=pick(nw.length&&R(1)<.85?nw:on),M=L.P[ckP(who.id)],all=ALQ.map((_,i)=>i),nh=all.filter(i=>!M.hd.includes(i)),nq=nh.filter(i=>!M.q.includes(i)),left=nq.length?nq:nh;if(R(1)<(max?.12:.3)){L.m='slack';L.t=12+R(10);L.ask=30+R(30);dG=true;alSay(pick(ALSLACK),5);return}if(alMax(L,ckP(who.id))&&R(1)<.6){L.ask=90;alSay(pick(ALIDLE));return}L.cq=left.length?left[R(left.length)|0]:R(ALQ.length)|0;L.ap=who.id;L.m='ask';L.at=45;dG=true;ev({e:'alq',p:L.ap});return}
+ L.ask-=dt*(on.length?1:0);if(L.ask<0&&on.length&&L.m!='work'){L.ask=99;const nw=on.filter(p=>!alMax(L,ckP(p.id))),who=pick(nw.length?nw:on),M=L.P[ckP(who.id)],all=ALQ.map((_,i)=>i),nh=all.filter(i=>!M.hd.includes(i)),nq=nh.filter(i=>!M.q.includes(i)),left=nq.length?nq:nh;if(R(1)<(max?.12:.3)){L.m='slack';L.t=12+R(10);L.ask=30+R(30);dG=true;alSay(pick(ALSLACK),5);return}if(!nw.length){L.ask=80+R(60);alSay(pick(ALIDLE));return}L.cq=left.length?left[R(left.length)|0]:R(ALQ.length)|0;L.ap=who.id;L.m='ask';L.at=45;dG=true;ev({e:'alq',p:L.ap});return}
  if((L.job.k=='forest'||L.job.k=='mine')&&max){if(walk_(FW-14,332,5)){L.aw=50+R(20);L.w=0;dG=true;alToast(alName(L)+' went to the '+L.job.k)}return}
  if(L.m=='work'){if(L.t<=0){alDo(L,S.o[L.g]);L.g=0;L.m='idle';L.t=max?.15:.9;if(R(1)<.05)alSay(pick(ALIDLE))}return}
  if(L.t>0)return;const o=L.g&&S.o[L.g]&&L.gk==JSON.stringify(L.job)?S.o[L.g]:null,ok=o&&(()=>{const J=L.job.k;return J=='harvest'||J=='replant'?o.c&&o.g>=growT(o):J=='plant'?!o.c:1})()?o:alTask(L);
