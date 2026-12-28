@@ -11,7 +11,7 @@ M_c('cafe',[['kitchen counter',40,{st:'counter'},'put anything down for a moment
  ['table for two',90,{seats:[[-19,3,2],[19,3,3]]},'2 guests'],['table for four',200,{seats:[[-24,3,2],[24,3,3],[-9,-13,0],[9,-13,0]]},'4 guests'],['cozy booth',240,{seats:[[-12,-11,0],[12,-11,0]]},'2 guests, they tip more']]);
 it('order window',{st:'pass',fix:1});
 M_c('cdec',[['menu board',70,{wall:1}],['spice shelf',80,{wall:1}],['hanging ivy',60,{wall:1}],['bunting',50,{wall:1}],['painting: croissant',90,{wall:1}],['painting: fish',90,{wall:1}],['coffee cup sign',160,{wall:1,lit:34,gc:'255,140,190'}],['pendant lamps',140,{wall:1,lit:50}],['checkered rug',130,{flat:1}],['flower box',70,{}],['cake stand',110,{}],['cash register',150,{say:['ka-ching!','ding!'],nt:40}],['coffee sacks',80,{}]]);
-M_c('home',[['jukebox',420,{lit:34,act:'music',gc:'255,190,110'},'click for another tune'],['neon heart',180,{wall:1,lit:36,gc:'255,110,170'}],['velvet curtain',150,{wall:1}],['poster: tea time',70,{wall:1}]]);
+M_c('home',[['jukebox',420,{lit:34,act:'music',gc:'255,190,110'},'click for another tune'],['neon heart',180,{wall:1,lit:36,gc:'255,110,170'}],['velvet curtain',150,{wall:1,cur:1}],['poster: tea time',70,{wall:1}]]);
 // house things that make sense in a cafe
 const CNO=['bathtub','kitchen','fridge','double bed','surfboard','stockings'],CYES=['lantern','flowers','string lights','gnome','umbrella','new year tree','jack o lantern','candy cane','snow lantern','birdhouse','star jar','disco ball','arcade','frog statue','wind chime','crystal ball','firefly jar','snow globe','aurora lamp','lemonade stand','flower arch'];
 // kitchen things, cafe tables and cafe decor live in the cafe and nowhere else
