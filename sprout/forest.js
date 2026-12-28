@@ -17,7 +17,7 @@ const shArt=o=>o.s=='w'&&season()==3&&ART['w: '+o.k+' snow']||ART['w: '+o.k]||ic
 // ---------- host ----------
 const CHP={};
 Object.assign(ACT,{
- chop(p,a){const i=a.n,w=WOODS[i];if(!chopable(i))return;const need=w[0]=='fallen log'?3:w[0]=='wbirch'?4:5;CHP[i]=(CHP[i]||0)+1;const P=PL[p],d=P&&P.x>w[1]?-1:1;ev({e:'hit',n:i,p});if(CHP[i]<need)return;delete CHP[i];S.ch=S.ch||{};S.ch[i]=S.day;dG=true;const q=w[0]=='woak'?5:w[0]=='wpine'?4:3;inv('wood',q);if(TREE(w[0])){bump('tree');bumpP(p,'tree')}ev({e:'fell',n:i,d,q})},
+ chop(p,a){const i=a.n,w=WOODS[i];if(!chopable(i))return;const need=w[0]=='fallen log'?3:w[0]=='wbirch'?4:5;CHP[i]=(CHP[i]||0)+1;const P=PL[p],d=P&&P.x>w[1]?-1:1;ev({e:'hit',n:i,p});if(CHP[i]<need)return;delete CHP[i];S.ch=S.ch||{};S.ch[i]=S.day;dG=true;const q=w[0]=='woak'?5:w[0]=='wpine'?4:3;inv('wood',q);if(TREE(w[0]))bump('tree');ev({e:'fell',n:i,d,q})},
  fire(p,a,o,A,no){const f=theFire(),x=Math.round(a.x),y=Math.round(a.y);if(!f&&(S.inv.wood||0)<FIREC)return no('a fire needs '+FIREC+' wood. chop a tree!');if(!fireOK(x,y))return no('it does not fit there');if(f){puff('w',f.x,f.y-6,'#8a8494',14);for(const k in PL)if(PL[k].sc=='w')ev({e:'fmove',p:k});f.x=x;f.y=y;DO.add(f.i);snd(3,'w');puff('w',x,y-6,'#ffb84a',20);return}inv('wood',-FIREC);putO('log fire','w',x,y,{b:FIREB});snd(10,'w');puff('w',x,y-6,'#ffb84a',26)},
  feed(p,a,o,A,no){if(!o||o.k!='log fire')return;if(o.b>200)return no('it burns well already');if((S.inv.wood||0)<3)return no('you need 3 wood');inv('wood',-3);o.b=Math.min(260,o.b+70);DO.add(o.i);snd(0,'w');puff('w',o.x,o.y-8,'#ffb84a',18)},
  gask(){const g=S.gq;if(!g||g.on)return;g.on=1;dG=true},
