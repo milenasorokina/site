@@ -79,7 +79,7 @@ function money(q){S.money=Math.min(999999,S.money+q);dG=true;if(S.money>=1e5)onc
 function ev(e){EV.push(e)}
 const say=(s,x,y,m,c)=>ev({e:'txt',s,x,y,m,c}),snd=(n,s)=>ev({e:'sfx',n,s}),puff=(s,x,y,c,n)=>ev({e:'puff',s,x,y,c,n:n||10});
 function nextOrder(){const n=S.on;let it_=[],rw=0,mon=0,who,txt;
- if(n<=ORDL.length){const[a,b,c]=ORDL[n-1].split('/'),q=a.split(',').map(Number);for(let i=0;i<q.length;i+=2)it_.push([RN[q[i]],q[i+1]]);rw=+b;mon=+c;who=+TXTL[n-1][0];txt=TXTL[n-1].slice(1)}
+ if(n<=ORDL.length){const[a,b,c]=ORDL[n-1].split('/'),q=a.split(',').map(Number);for(let i=0;i<q.length;i+=2)it_.push([RN[q[i]],q[i+1]]);rw=+b;{let v=0;for(const[k,q]of it_)v+=IT[k].s*q;mon=Math.max(+c,Math.round(v*1.1/5)*5)}who=+TXTL[n-1][0];txt=TXTL[n-1].slice(1)}
  else{const ok=RN.slice(1).filter(r=>{const c=CR.indexOf(r);return c>0?S.un[c]:(S.book[r]||0)>0});for(let i=0;i<2+n%2&&ok.length;i++){const k=ok.splice(R(ok.length)|0,1)[0];it_.push([k,3+(R(6)|0)])}let v=0;for(const[k,q]of it_)v+=IT[k].s*q;mon=Math.round(v*1.35+20);who=1+(R(6)|0);txt=pick(TXT2L)}
  S.ord={it:it_,rw,mon,who,txt};dG=true}
 const canOrder=()=>S.ord.it.every(([k,q])=>(S.inv[k]||0)>=q);
