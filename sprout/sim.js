@@ -209,7 +209,7 @@ function slow(d){const se=season(),rain=S.wx&&S.wx.k=='rain',night=isNight();if(
  if(S.uf==null)S.uf=S.book['survived: ufo']?S.day:S.day-26;if(!S.dis&&S.day-S.uf>=32&&S.t>.35&&S.t<.7&&R(1)<.01*d&&Object.values(PL).some(p=>p.sc=='f')){S.uf=S.day;dG=true;if(!jamOn())forceDis('ufo')}
  for(const p of Object.values(PL)){if(p.L){pcOf(p.id);if(p.sc=='x')once('bottom')}if(p.by&&PL[p.by]){p.cy=(p.cy||0)+d;if(p.cy>=10)once('taxi')}else p.cy=0;if(p.und>now&&p.sc=='m')once('market')}
  for(const i in S.a){const a=S.a[i];if(a.k=='elephant'&&R(1)<d*.2){const B=Object.values(S.o).filter(o=>o.k=='bed'&&o.c&&dist(o.x,o.y,a.x,a.y)<85);if(B.length){const o=pick(B);puff('f',o.x,o.y-8,'#8fd8ff',10)}}}
- loveSlow(d);thieves(d);forageSim(d);forestSim(d);mineSim(d);mountSim(d);
+ loveSlow(d);thieves(d);forageSim(d);forestSim(d);mineSim(d);mountSim(d);seaSim(d);
  const capy=Object.values(S.a).filter(a=>a.k=='capybara');RX=mkRX();const inPen=a=>RX.pen.some(p=>a.x>p.x&&a.x<p.x+p.w&&a.y>p.y&&a.y<p.y+p.h);
  for(const i in S.o){const o=S.o[i];if(o.k=='bed'){if(o.c)growBed(o,rate(o,rain,se)*d)}else if(o.k=='tree'){const b=o.g<60?0:o.g<150?1:2;o.g=Math.min(999,o.g+d*(rain?2:1));if((o.g<60?0:o.g<150?1:2)!=b)DO.add(+i);if(b==2&&(se!=3||EVER.includes(o.t))&&FRUIT.includes(o.t)&&o.f<90){o.f+=d;if(o.f>=90)DO.add(+i)}}
   else if(o.k=='rose bush')roseUp(o,d,se);else if(o.k=='beehive'&&o.g<60){let s=0;for(const b of RX.sf)if(dist(b.x,b.y,o.x,o.y)<60)s++;o.g+=d*.45*(1+Math.min(s,6)*.4);if(o.g>=60)DO.add(+i)}else if(o.c&&o.g<60&&['jam pot','cheese press','loom','oven','pizza oven'].includes(o.k)){o.g+=d;if(o.g>=60){DO.add(+i);snd(10,o.s)}}}
