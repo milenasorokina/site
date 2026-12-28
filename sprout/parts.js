@@ -17,6 +17,6 @@ const partEnds=E=>{for(const n of partMap().values())if(n.end)E.push([n.end.y,()
 // a quick hand does not leave holes: the cells between the last and the new one are filled too
 function partLine(a,b){const L=[];let[x,y]=a;while(x!=b[0]||y!=b[1]){if(x!=b[0])x+=Math.sign(b[0]-x)*16;else y+=Math.sign(b[1]-y)*16;L.push([x,y]);if(L.length>60)break}return L}
 // these are small enough for a table too
-for(const n of['tv','frog statue','cake stand','gingerbread house','fan','beach ball','cash register','telescope'])if(IT[n])IT[n].sm=1;
+for(const n of['tv','frog statue','cake stand','gingerbread house','fan','beach ball','cash register'])if(IT[n])IT[n].sm=1;
 function partArt(){ART.partition=mk(30,28,g=>{g.r(2,2,26,3,'#a8704c');g.r(2,2,26,1,'#cf9a70');g.r(2,5,26,20,'#ffe2c4');for(const x of[4,12,20])g.r(x,5,4,18,'#f2cfa9');g.r(2,22,26,3,'#fff1e8');g.r(2,24,26,1,'#cdb8a8')})}
 function openPart(){const n=S.inv.partition||0;if(n){closeP();setTool({t:'place',n:'partition'});return}if(S.money<50){toast('You need $50','no');sfx(4);return}req({k:'buy',n:'partition',q:10});closeP();setTimeout(()=>{if(S.inv.partition&&me.sc=='h')setTool({t:'place',n:'partition'})},host?40:700)}
