@@ -67,7 +67,7 @@ function padUse(o){const I=IT[o.k]||{};if(roseOn(o))return'pick roses';if(o.k=='
  if(I.sit)return'sit';if(FARMM.includes(o.k))return'use';if(o.k=='rain bell')return'ring';if(I.ped)return'pedestal';if(I.say)return'touch';if(I.act)return'use';return''}
 function padTargets(alt){const L=[],[dx,dy]=PDIR[me.d]||[0,1],px=me.x+dx*13,py=me.y+dy*9,sc=me.sc;
  const add=(x,y,r,cx,cy,l,f,pen=0,o)=>{if(dist(x,y,me.x,me.y)>r)return;L.push({x,y,cx,cy,l,f,o,s:dist(x,y,px,py)+pen})};
- for(const i in S.o){const o=S.o[i];if(o.s!=sc||Math.abs(o.x-me.x)>90||Math.abs(o.y-me.y)>90)continue;const I=IT[o.k]||{};
+ for(const i in S.o){const o=S.o[i];if(o.s!=sc||notMy(o)||Math.abs(o.x-me.x)>90||Math.abs(o.y-me.y)>90)continue;const I=IT[o.k]||{};
   if(o.k=='pen'){if(alt){const e=Math.min(Math.abs(me.x-o.x),Math.abs(me.x-o.x-PT_),Math.abs(me.y-o.y),Math.abs(me.y-o.y-PT_));if(me.x>o.x-12&&me.x<o.x+PT_+12&&me.y>o.y-12&&me.y<o.y+PT_+12&&e<14)L.push({x:o.x+16,y:o.y+16,cx:o.x+16,cy:o.y+PT_,l:'pen',o,f:()=>openObj(o),s:34})}continue}
   if(alt){if(o.sh||o.gr||I.fix)continue;const s=o.k=='bed'?S0[1]:sprOf(o);add(o.x,I.wall?o.y+24:o.y,Math.max(34,s.width/2+20),o.x,o.y-(o.k=='bed'?0:s.height/2),'move, put away',()=>openObj(o),FLATK(o)?22:I.wall?10:0,o);continue}
   const l=padUse(o);if(!l&&o.k!='bed')continue;const s=o.sh||o.gr||o.k=='bed'?null:sprOf(o),ps=I.st=='pass';
