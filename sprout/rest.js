@@ -19,7 +19,7 @@ function goSleep(a,dt){if(a.k!='cat'&&a.k!='dog')return 0;const o=a.sb&&S.o[a.sb
  if(a.sb){if(a.k=='cat'){a.x=a.hx=a.tx=o.x+soft(o)[0];a.y=a.hy=a.ty=o.y}a.w=0;return 1}
  if(a.sp===-1)return 0;if(!a.sp){const L=softs().filter(o=>a.k=='dog'?IT[o.k].bed:!homeA().some(b=>b!=a&&b.sb==o.i&&b.k=='cat'));if(!L.length){a.sp=-1;return 0}const B=L.filter(o=>IT[o.k].bed);a.sp=(a.k=='cat'&&R(1)<.4?pick(L):pick(B.length?B:L)).i;a.st_=0}
  const b=S.o[a.sp];if(!b){a.sp=0;return 0}const tx=b.x+(a.k=='dog'?-(sprOf(b).width/2|0)+10:soft(b)[0]),ty=b.y+(a.k=='dog'?9:7),d=Math.hypot(tx-a.x,ty-a.y);a.st_=(a.st_||0)+dt;a.tx=tx;a.ty=ty;if(d<5||a.st_>9){a.w=0;if(a.k=='cat'){a.sb=b.i;puff('h',a.x,a.y-6,'#fff',4)}else{a.x=tx;a.y=ty;a.sb=b.i;a.f=0}DA.add(a.i);return 1}return 2}
-const soft=o=>{const w=sprOf(o).width;return IT[o.k].bed?sideO(o)?[(o.fl==3?-1:1)*w*.24|0,8]:[w*.22|0,5]:sideO(o)&&/sofa/.test(o.k)?[(o.fl==3?-3:3),13]:/sofa/.test(o.k)?[w*.2|0,11]:[0,9]};
+const soft=o=>{const w=sprOf(o).width;return IT[o.k].bed?sideO(o)?[(o.fl==3?-1:1)*w*.24|0,8]:[w*.22|0,5+(IT[o.k].hover||0)]:sideO(o)&&/sofa/.test(o.k)?[(o.fl==3?-3:3),13]:/sofa/.test(o.k)?[w*.2|0,11]:[0,9]};
 // how high above the floor an animal lies
 const liesUp=a=>{const o=a.sb&&a.k=='cat'&&a.s=='h'&&S.o[a.sb];return o?soft(o)[1]:0};
 function wakeAll(L){for(const a of L)if(a.sb||a.sp){const o=S.o[a.sb];if(o&&a.k=='cat'){a.y=a.hy=a.ty=Math.min(ROOM('h')[1]-6,o.y+8)}a.sb=0;a.sp=0;a.wt=1;DA.add(a.i)}}

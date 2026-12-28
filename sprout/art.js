@@ -27,16 +27,17 @@ const HAIRC=['#2b1b17','#5a3422','#8f4a2b','#c0452c','#e2a03f','#f4dc8a','#e9e4d
 const EYEC=['#2b1b17','#3a7d44','#2d6fb0','#7a4a22','#7b8a86','#8a3fb0'];
 const CLOTHC=['#ff004d','#ff77a8','#ffa300','#ffec27','#00b543','#125359','#29adff','#3a4aa0','#7e2553','#fff1e8','#83769c','#2f2a33','#ab5236'];
 const HAIRS=['short','long','bob','curtain','ponytail','buns','braids','curly','messy','bald','mohawk','beard'];
-const TOPS=['tee','hoodie','striped','overalls','sweater','dress','plaid','suit','raincoat','knit star','robber suit'];
+const TOPS=['tee','hoodie','striped','overalls','sweater','dress','plaid','suit','raincoat','knit star','robber suit','heart sweater','wedding dress','wedding suit','silver suit'];
 const BOTS=['jeans','shorts','skirt','long skirt'];
-const HATS=['none','straw hat','beanie','cowboy hat','flower crown','cat ears','bunny ears','santa hat','frog hat','witch hat','chicken hat','strawberry hat','crown','headphones','pumpkin head','beret','halo','pirate hat','duck hat','leaf crown','earmuffs','ice crown','grandma hat','miner helmet','emerald crown'];
+const HATS=['none','straw hat','beanie','cowboy hat','flower crown','cat ears','bunny ears','santa hat','frog hat','witch hat','chicken hat','strawberry hat','crown','headphones','pumpkin head','beret','halo','pirate hat','duck hat','leaf crown','earmuffs','ice crown','grandma hat','miner helmet','emerald crown','veil','antennas'];
 const GLS=['none','round glasses','sunglasses','heart glasses','monocle','robber mask'];
 const EXT=['none','scarf','cape','angel wings','bee wings','backpack','balloon','tiny crow','butterfly wings','flower lei','bat wings','money bag','emerald necklace'];
 const _pc=new Map;
 function person(L,dir,fr,pose){const key=[L.sk,L.hs,L.hc,L.ey,L.tp,L.tc,L.bt,L.bc,L.ht,L.gl,L.ex,L.un|0,L.bl|0,L.km|0,dir,fr,pose].join();let c=_pc.get(key);if(c)return c;if(_pc.size>900)_pc.clear();c=drawPerson(L,dir,fr,pose);_pc.set(key,c);return c}
 // dir 0 down 1 up 2 right (left is flipped)
-function drawPerson(L,dir,fr,pose){const sk=SKIN[L.sk],sd=shade(sk,-.16),hc=HAIRC[L.hc],hd=shade(hc,-.28),hl=shade(hc,.22),rob=!L.un&&TOPS[L.tp]=='robber suit',hk=rob?'#17121c':sk,tc=L.un?'#fff6ee':rob?'#f7f2ea':CLOTHC[L.tc],td=shade(tc,-.25),tl=shade(tc,.3),bc=rob?'#f7f2ea':CLOTHC[L.bc],bd=shade(bc,-.25),ey=EYEC[L.ey];
- const un=L.un,top=un?'under':TOPS[L.tp],bot=un?'boxers':top=='dress'?'dress':rob?'jeans':BOTS[L.bt],hs=HAIRS[L.hs],hat=HATS[L.ht],ex=un?'none':EXT[L.ex];
+const OUTF={'wedding dress':['#fffaf6','#fffaf6'],'wedding suit':['#3a3448','#3a3448'],'silver suit':['#c8d4e4','#aebbd0'],'heart sweater':['#e0304c']};
+function drawPerson(L,dir,fr,pose){const of_=!L.un&&OUTF[TOPS[L.tp]]||[],sk=SKIN[L.sk],sd=shade(sk,-.16),hc=HAIRC[L.hc],hd=shade(hc,-.28),hl=shade(hc,.22),rob=!L.un&&TOPS[L.tp]=='robber suit',hk=rob?'#17121c':sk,tc=L.un?'#fff6ee':rob?'#f7f2ea':of_[0]||CLOTHC[L.tc],td=shade(tc,-.25),tl=shade(tc,.3),bc=rob?'#f7f2ea':of_[1]||CLOTHC[L.bc],bd=shade(bc,-.25),ey=EYEC[L.ey];
+ const un=L.un,top=un?'under':TOPS[L.tp],bot=un?'boxers':top=='dress'||top=='wedding dress'?'dress':top=='wedding suit'||top=='silver suit'?'jeans':rob?'jeans':BOTS[L.bt],hs=HAIRS[L.hs],hat=HATS[L.ht],ex=un?'none':EXT[L.ex];
  const A=[0,1,0,-1][fr%4],by=(fr%2&&pose=='walk')?1:0,sit=pose=='sit'||pose=='ride';
  const Y=8; // vertical offset for hats
  return mk(34,46,g=>{const X=5;const r=(x,y,w,h,c)=>g.r(X+x,Y+y,w,h,c),e=(x,y,a,b,c)=>g.e(X+x,Y+y,a,b,c);
@@ -69,6 +70,10 @@ function drawPerson(L,dir,fr,pose){const sk=SKIN[L.sk],sd=shade(sk,-.16),hc=HAIR
   const bw=dir==2?7:8,bx=dir==2?9:8;r(bx,19+b,bw,7,tc);r(bx,25+b,bw,1,td);
   if(un){r(bx,24+b,bw,3,'#9fdcff');r(bx,23+b,bw,1,'#ff2f5d');for(const[i,j]of[[1,25],[4,26],[6,25]])r(bx+i,j+b,1,1,'#ff2f5d');if(dir!=1)r(bx+2,19+b,bw-4,1,sk);r(bx,19+b,1,1,sk);r(bx+bw-1,19+b,1,1,sk)}
   if(top=='dress'){r(bx-1,24+b,bw+2,3,tc);r(bx-2,27+b,bw+4,2,tc);r(bx-2,28+b,bw+4,1,td);if(dir!=1)r(bx+2,20+b,bw-4,1,tl)}
+  if(top=='heart sweater'){r(bx,25+b,bw,1,tl);r(bx,19+b,bw,1,tl);if(dir==0){r(10,21+b,2,2,'#fff');r(13,21+b,2,2,'#fff');r(10,22+b,5,1,'#fff');r(11,23+b,3,1,'#fff');r(12,24+b,1,1,'#fff')}else if(dir==1){r(11,21+b,1,1,'#fff');r(13,21+b,1,1,'#fff');r(11,22+b,3,1,'#fff');r(12,23+b,1,1,'#fff')}else r(13,21+b,2,2,'#fff')}
+  if(top=='wedding dress'){r(bx,19+b,bw,1,dir==1?tc:sk);r(bx,23+b,bw,1,'#ffb8cc');for(let i=0;i<(pose=='lie'?3:7);i++)r(bx-1-(i>>1),24+b+i,bw+2+(i>>1)*2,1,i%3==2?'#ecdfe8':'#fffaf6');if(pose!='lie'){r(bx-4,30+b,bw+8,1,'#ffd6e2');for(let i=0;i<bw+7;i+=3)r(bx-4+i,29+b,1,1,'#ffd6e2')}if(dir!=1)r(dir==2?bx+4:12,21+b,1,1,'#ffb8cc')}
+  if(top=='wedding suit'){if(dir==0){r(11,19+b,2,4,'#fff');r(10,19+b,1,3,'#46405a');r(13,19+b,1,3,'#46405a');r(10,19+b,1,1,'#ff5a7a');r(13,19+b,1,1,'#ff5a7a');r(11,19+b,2,1,'#c8304a');r(14,21+b,2,2,'#ff4a6a');r(14,23+b,1,1,'#3fa34d')}else if(dir==2){r(14,19+b,2,3,'#fff');r(13,21+b,2,2,'#ff4a6a')}}
+  if(top=='silver suit'){r(bx,19+b,bw,2,'#eef4ff');r(bx,24+b,bw,1,'#5ac8e8');if(dir==0){r(11,21+b,2,2,'#a87aff');r(11,21+b,1,1,'#e0d0ff')}r(bx,21+b,1,3,'#9aa8c0')}
   if(top=='striped')for(let i=0;i<3;i++)r(bx,20+b+i*2,bw,1,'#fff1e8');
   if(top=='overalls'){r(bx,22+b,bw,4,bc);r(bx+1,19+b,1,3,bc);r(bx+bw-2,19+b,1,3,bc);if(dir!=1)r(bx+3,23+b,2,1,bd)}
   if(top=='sweater'||top=='knit star'){r(bx,21+b,bw,1,tl);r(bx,24+b,bw,1,tl);if(top!='sweater'&&dir==0){r(11,21+b,2,3,'#ffec27');r(10,22+b,4,1,'#ffec27')}}
@@ -78,7 +83,7 @@ function drawPerson(L,dir,fr,pose){const sk=SKIN[L.sk],sd=shade(sk,-.16),hc=HAIR
   if(top=='raincoat'){r(bx-1,24+b,bw+2,3,tc);if(dir==0)for(let i=0;i<3;i++)r(12,20+b+i*2,1,1,'#fff')}
   if(rob){for(let i=0;i<4;i++)r(bx,19+b+i*2,bw,1,'#241d2b');if(pose!='lie')if(sit){if(dir==2)for(const q of[12,14,16])r(q,26,1,3,'#241d2b');else for(const q of[27,29]){r(8,q,3,1,'#241d2b');r(13,q,3,1,'#241d2b')}}else{const l1=dir==2?9-ls:9,l2=dir==2?12+ls:13;for(const q of[27,29]){r(l2,q,3,1,'#241d2b');r(l1,q,3,1,'#241d2b')}}}
   // arms
-  const sl=un?0:top=='tee'||top=='dress'||top=='overalls'?2:5,arm=(x,y,h)=>{r(x,y,2,h,hk);r(x,y,2,Math.min(h,rob?h-2:sl),td);if(rob)for(let i=0;i<h-2;i+=2)r(x,y+i,2,1,'#241d2b')};
+  const sl=un?0:top=='tee'||top=='dress'||top=='overalls'||top=='wedding dress'?2:5,arm=(x,y,h)=>{r(x,y,2,h,hk);r(x,y,2,Math.min(h,rob?h-2:sl),td);if(rob)for(let i=0;i<h-2;i+=2)r(x,y+i,2,1,'#241d2b')};
   if(pose=='carry'||pose=='cheer'){if(dir==2){arm(12,13+b,7)}else{r(4,12+b,2,8,hk);r(18,12+b,2,8,hk);r(4,16+b,2,4,td);r(18,16+b,2,4,td);r(6,19+b,2,2,td);r(16,19+b,2,2,td)}}
   else if(pose=='shy'){if(dir==2){r(11,20,2,4,hk);r(12,23,5,2,hk)}else if(dir==0){r(6,20,2,4,hk);r(16,20,2,4,hk);r(7,23,5,2,hk);r(12,23,5,2,hk);r(11,23,1,2,sd)}else{r(6,20,2,4,hk);r(16,20,2,4,hk)}}
   else if(pose=='reach'){if(dir==2){r(14,20+b,6,2,hk);r(14,20+b,sl,2,td)}else if(dir==0){arm(6,20+b,7);arm(16,20+b,7)}else{arm(6,17+b,5);arm(16,17+b,5)}}
@@ -120,6 +125,8 @@ function drawPerson(L,dir,fr,pose){const sk=SKIN[L.sk],sd=shade(sk,-.16),hc=HAIR
   // hats
   const H=hy-2;
   if(hat=='straw hat'){r(hx-3,H+2,18,2,'#e8b84a');r(hx+1,H-3,10,5,'#ffd86b');r(hx+1,H,10,2,'#ff004d')}
+  if(hat=='veil'){if(dir==1){r(hx-1,H+1,14,18,'#f4f0ff');r(hx,H+18,12,3,'#e4dcf4');r(hx+2,H+4,1,14,'#fff');r(hx+8,H+4,1,14,'#fff')}else if(dir==2){r(hx-2,H+2,4,17,'#f4f0ff');r(hx-2,H+18,4,1,'#e4dcf4')}else{r(hx-3,H+3,2,16,'#f4f0ff');r(hx+13,H+3,2,16,'#f4f0ff')}r(hx,H,12,2,'#fff');['#ffb8cc','#ffffff','#ff8fb0','#ffffff','#ffb8cc'].forEach((c,i)=>{r(hx+i*2.4,H-1+(i%2),3,2,c)})}
+  if(hat=='antennas'){for(const[q,d]of[[2,-1],[9,1]]){r(hx+q,H-3,1,4,'#8a94a8');r(hx+q+d,H-5,1,2,'#8a94a8');r(hx+q+d-1,H-8,3,3,'#7dffb0');r(hx+q+d-1,H-8,1,1,'#e8fff0')}r(hx,H,12,1,'#8a94a8')}
   if(hat=='beanie'){r(hx,H-1,12,4,tc);r(hx+2,H-3,8,2,tc);r(hx,H+2,12,2,tl);r(hx+4,H-5,4,2,'#fff')}
   if(hat=='grandma hat'){r(hx-1,H-1,14,5,'#c8304a');r(hx,H-4,12,3,'#c8304a');r(hx+2,H-6,8,2,'#c8304a');r(hx-1,H+2,14,3,'#f4e6d0');for(let i=0;i<7;i++)r(hx-1+i*2,H+2,1,3,'#d8c4a4');for(let i=0;i<4;i++){r(hx+1+i*3,H-2,1,1,'#fff');r(hx+i*3,H-1,3,1,'#fff')}r(hx+4,H-9,4,4,'#fff');r(hx+4,H-9,4,1,'#f4e6d0')}
   if(hat=='miner helmet'){r(hx-1,H-1,14,4,'#f0b429');r(hx,H-4,12,3,'#f0b429');r(hx+2,H-5,8,1,'#ffd76a');r(hx-2,H+2,16,2,'#c98a14');if(dir!=1){const q=dir==2?hx+11:hx+4;r(q,H-3,4,4,'#5a6270');r(q+1,H-2,2,2,'#fffbe0')}}
