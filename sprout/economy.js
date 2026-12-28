@@ -20,6 +20,6 @@
  // cars are a serious hobby
  Object.assign(CCOST,{sh:1500,co:150,st:300,sc:100,wh:120,tp:[0,900,500,4000,120,450,200,350,400]})
  // made at the workbench, and also sold in the little shop
- Object.assign(IT['stone tiles'],{p:3,by:10,mini:1,d:'a light floor for the machines. draw it square by square, anything can stand on it'});
+ Object.assign(IT['wooden fence'],{p:3,by:10,mini:1});Object.assign(IT['stone tiles'],{p:3,by:10,mini:1,d:'a light floor for the machines. draw it square by square, anything can stand on it'});
  // the bell is not for sale, it is the gift of the very last town letter
  Object.assign(IT['rain bell'],{p:0,shop:'gift'})}
