@@ -51,5 +51,4 @@ function drawMine(){const sc=me.sc;C.drawImage(groundU(sc),0,0);digTick();const 
  for(const i in S.o){const o=S.o[i];if(o.s!=sc)continue;if(o.k=='glowing mushroom')G(o.x,o.y-10,46+Math.sin(now*2+o.x)*4,'80,240,215');else if(o.k=='rock'){const c={'pink quartz':'255,150,200',amethyst:'180,110,255',emerald:'70,230,140','gold ore':'255,210,90',amber:'255,170,60'}[o.v];if(c)G(o.x,o.y-12,o.v=='gold ore'||o.v=='amber'?24:36,c);if(c&&Math.random()<.012)PT.push({s:sc,x:o.x+R(24)-12,y:o.y-6-R(18),vx:0,vy:-4,g:0,c:'#fff',t:.4,z:1})}}
  axes(E);flats(sc);sorted(sc,E);
  for(let i=0;i<3;i++){const t=now*(.5+i*.13)+i*9,x=UW/2+Math.sin(t*.61+i)*UW*.42,y=60+Math.sin(t*1.7)*16+i*9;if(Math.sin(t*.23+i*2)>-.2){const s=ART[(now*9+i|0)%2?'bat2':'bat'];C.drawImage(s,x|0,y|0)}}
- if(!overUI&&!tool&&!panel&&!PAD.on&&mIn&&!digT){const o=hitObj(wx(),wy());if(o&&o.k=='rock')bub(o.x,o.y-46,()=>C.drawImage(ART[TL('iron pickaxe')?'iron pickaxe':'pick'],o.x-11|0,o.y-57|0))}
  if(Math.random()<.05)PT.push({s:sc,x:camX+R(VW),y:topU(camX+VW/2,sc)-10,vx:0,vy:20,g:200,c:'#9fc8e8',t:.8,z:1})}
