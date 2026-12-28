@@ -53,7 +53,7 @@ SEAGOODS(3,'green',[['holly',60,{}],['poinsettia',45,{}],['frost rose',200,{lit:
 SEAGOODS(3,'odd',[['snow globe',150,{say:['*shake shake*','a tiny us in there'],nt:42}],['aurora lamp',420,{lit:64,gc:'120,255,190'},'northern lights for the bedroom']]);
 {const Z_={'red sofa':[2,3],'persian rug':[2,3],fireplace:[2,3],aquarium:[0,1],gramophone:[0,2],tv:[1,3],fridge:[0,1],bathtub:[0,1],piano:[2,3],arcade:[1,3],teddy:[0,3],'potted palm':[1],clock:[2],'painting: sea':[1],'painting: cow':[0,2],'heart frame':[0,3],garland:[3],'disco ball':[1,3],fountain:[0,1],swing:[0],hammock:[1],gnome:[0,2],flamingo:[1],'string lights':[1,3],well:[0,2],picnic:[0,1],campfire:[2,3],umbrella:[1],statue:[2,3],greenhouse:[2,3],snowman:[3],'new year tree':[3],hydrangea:[1],moonflower:[2,3],lotus:[1],cactus:[1],bonsai:[0,2],flytrap:[2],'dragonfruit tree':[1],trampoline:[0,1],telescope:[2,3],boat:[0,1],'alien plant':[2]};for(const k in Z_)IT[k].se=Z_[k]}
 const LSE={ht:{2:[2,3],4:[0,1],6:[0],7:[3],8:[0],9:[2],11:[1],14:[2],15:[0,2],16:[0],17:[1],18:[1],19:[2],20:[3],21:[3]},gl:{},ex:{1:[2,3],3:[3,0],4:[0,1],7:[2],8:[0],9:[1],10:[2]},tp:{8:[0,2],9:[2,3]}};
-const LOOKP={ht:[0,0,90,150,120,140,160,90,220,180,260,200,600,170,240,130,280,220,190,140,110,650],gl:[0,0,80,120,160,-1],ex:[0,60,140,320,260,120,90,300,280,80,240,-1],tp:[0,0,0,0,0,0,0,150,130,120,-1]};
+const LOOKP={ht:[0,0,90,150,120,140,160,90,220,180,260,200,600,170,240,130,280,220,190,140,110,650,-1],gl:[0,0,80,120,160,-1],ex:[0,60,140,320,260,120,90,300,280,80,240,-1],tp:[0,0,0,0,0,0,0,150,130,120,-1]};
 const WALLS=[['cream','#ffe2c4','#f2cfa9'],['mint','#c8ead2','#b2dcc0'],['rose','#ffc9d6','#f5b3c4'],['sky','#c4e2f5','#aed2ea'],['night','#3a3a6a','#4a4a80'],['forest','#4f7a5a','#5f8c6a'],['wine','#7a2f45','#8c3f55'],['sun','#ffe08a','#f5d070']];
 const FLOORS=[['oak','#c98a55','#b3753f'],['dark oak','#7a4a32','#683c28'],['tile','#e8e4dc','#cfd6dc'],['pink tile','#ffd9e2','#f5c2d0'],['stone','#9a96a8','#868294'],['grass','#5fb05a','#4f9c4c']];
 const HOUSE=[[176,112],[240,136],[320,160],[416,190]],HUP=[400,1200,3000];
@@ -189,7 +189,7 @@ function slow(d){const se=season(),rain=S.wx&&S.wx.k=='rain',night=isNight();if(
  if(!S.dis&&S.day>S.dd+3&&S.day>17&&S.t>.3&&S.t<.75&&R(1)<.00025*d)forceDis(pick(['hurricane','hurricane','meteors','locusts','ufo']));
  for(const p of Object.values(PL)){if(p.by&&PL[p.by]){p.cy=(p.cy||0)+d;if(p.cy>=10)once('taxi')}else p.cy=0;if(p.und>now&&p.sc=='m')once('market')}
  for(const i in S.a){const a=S.a[i];if(a.k=='elephant'&&R(1)<d*.2){const B=Object.values(S.o).filter(o=>o.k=='bed'&&o.c&&dist(o.x,o.y,a.x,a.y)<85);if(B.length){const o=pick(B);puff('f',o.x,o.y-8,'#8fd8ff',10)}}}
- thieves(d);forageSim(d);
+ thieves(d);forageSim(d);forestSim(d);
  const capy=Object.values(S.a).filter(a=>a.k=='capybara');
  for(const i in S.o){const o=S.o[i];if(o.k=='bed'){if(o.c)growBed(o,rate(o,rain,se)*d)}else if(o.k=='tree'){const b=o.g<60?0:o.g<150?1:2;o.g=Math.min(999,o.g+d*(rain?2:1));if((o.g<60?0:o.g<150?1:2)!=b)DO.add(+i);if(b==2&&(se!=3||EVER.includes(o.t))&&FRUIT.includes(o.t)&&o.f<90){o.f+=d;if(o.f>=90)DO.add(+i)}}
   else if(o.k=='beehive'&&o.g<60){let s=0;for(const j in S.o){const b=S.o[j];if(b.k=='bed'&&b.c==6&&dist(b.x,b.y,o.x,o.y)<60)s++}o.g+=d*(1+Math.min(s,6)*.3);if(o.g>=60)DO.add(+i)}else if(o.c&&o.g<60&&['jam pot','cheese press','loom','oven'].includes(o.k)){o.g+=d;if(o.g>=60){DO.add(+i);snd(10,o.s)}}}

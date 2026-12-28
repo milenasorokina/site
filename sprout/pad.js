@@ -17,11 +17,15 @@ addEventListener('keydown',e=>{if(PAD.on&&e.isTrusted&&!/INPUT|TEXTAREA/.test(e.
 addEventListener('gamepadconnected',()=>{if(started)toast('Controller connected')});
 addEventListener('gamepaddisconnected',e=>{if(PAD.id==e.gamepad.index){PAD.b=[];PAD.id=-1;if(PAD.on){padMode(false);if(started)toast('The controller is gone','no')}}});
 // ---------- reading the buttons ----------
-function padRead(){let L=[];try{L=[...navigator.getGamepads()].filter(g=>g&&g.connected&&g.buttons.length>9)}catch(e){}
- const act=g=>g.buttons.some(b=>b.pressed||b.value>.5)||g.axes.slice(0,4).some(v=>Math.abs(v)>.5);
+// browsers name the buttons of unknown controllers in their own order, here they all become the usual one
+const hatD=v=>{const o=Array(4).fill(false);if(v==null||v>1.05||v<-1.05)return o;const k=Math.round((v+1)*3.5);o[0]=[7,0,1].includes(k);o[3]=[1,2,3].includes(k);o[1]=[3,4,5].includes(k);o[2]=[5,6,7].includes(k);return o};
+function pNorm(g){const p=g.buttons.map(b=>b.pressed||b.value>.5),a=[...g.axes];if(g.mapping=='standard')return{b:p,a:a.slice(0,4)};const k=padKind(g.id);let b=p.slice(),x=[a[0]||0,a[1]||0,a[2]||0,a.length>5?a[5]:a[3]||0];if(k=='ps'&&!/linux/i.test(navigator.platform))[b[0],b[1],b[2],b[3]]=[p[1],p[2],p[0],p[3]];else if(a.length>5&&k!='sw')x=[a[0],a[1],a[3],a[4]];if(a.length>9)hatD(a[9]).forEach((v,i)=>{b[12+i]=b[12+i]||v});else if(a.length>7&&b.length<14){b[14]=a[6]<-.5;b[15]=a[6]>.5;b[12]=a[7]<-.5;b[13]=a[7]>.5}return{b,a:x.map(v=>Math.abs(v)>.98&&g.mapping!='standard'&&!PAD.seen?0:v)}}
+const padList=()=>{try{return[...navigator.getGamepads()].filter(g=>g&&g.connected&&g.buttons.length>5)}catch(e){return[]}};
+function padRead(){const L=padList();
+ const act=g=>{const n=pNorm(g);return n.b.some(v=>v)||n.a.some(v=>Math.abs(v)>.5)};
  let g=L.find(g=>g.index==PAD.id);const o=L.find(act);if(!g||o&&!act(g))g=o||g||L[0];if(!g||!document.hasFocus()){PAD.pv=PAD.b;PAD.b=[];PAD.lx=PAD.ly=PAD.rx=PAD.ry=0;return 0}
- if(PAD.id!=g.index){PAD.id=g.index;PAD.t=padKind(g.id);PAD.b=g.buttons.map(b=>b.pressed||b.value>.5)}PAD.gp=g;PAD.pv=PAD.b;PAD.b=g.buttons.map(b=>b.pressed||b.value>.5);
- const dz=(x,y)=>{const m=Math.hypot(x,y);return m<.28?[0,0]:[x/m*Math.min(1,(m-.2)/.75),y/m*Math.min(1,(m-.2)/.75)]};[PAD.lx,PAD.ly]=dz(g.axes[0]||0,g.axes[1]||0);[PAD.rx,PAD.ry]=dz(g.axes[2]||0,g.axes[3]||0);
+ if(PAD.id!=g.index){PAD.id=g.index;PAD.t=padKind(g.id);PAD.b=pNorm(g).b}const N_=pNorm(g);if(N_.b.some(v=>v))PAD.seen=1;PAD.gp=g;PAD.pv=PAD.b;PAD.b=N_.b;
+ const dz=(x,y)=>{const m=Math.hypot(x,y);return m<.28?[0,0]:[x/m*Math.min(1,(m-.2)/.75),y/m*Math.min(1,(m-.2)/.75)]};[PAD.lx,PAD.ly]=dz(N_.a[0]||0,N_.a[1]||0);[PAD.rx,PAD.ry]=dz(N_.a[2]||0,N_.a[3]||0);
  if(act(g))padMode(true);return 1}
 // ---------- windows: jumping from button to button ----------
 const padBox=()=>panel?win:!started?$('#ttl'):null;
@@ -51,7 +55,7 @@ function waterPt(){const lim=me.sit?145:96;if(me.sc=='b'){if(me.y>104)return nul
  const T=[];if(!me.sit)T.push(PDIR[me.d]);const a=POND.x-me.x,b=POND.y-me.y,l=Math.hypot(a,b)||1;T.push([a/l,b/l]);for(const[dx,dy]of T)for(let t=22;t<(me.sit?130:64);t+=6)if(inPond(me.x+dx*t,me.y+dy*t,-7)){for(let u=t+26;u>=t;u-=6)if(inPond(me.x+dx*u,me.y+dy*u,-7)&&dist(0,0,dx*u,dy*u)<lim)return[me.x+dx*u,me.y+dy*u]}return null}
 const FARMM=['jam pot','cheese press','loom','oven','beehive'];
 // what A does with an object, or nothing
-function padUse(o){const I=IT[o.k]||{};if(o.k=='bed')return o.c?o.g>=growT(o)?'harvest':'':'plant '+CR[seed];if(o.sh||o.gr)return'pick up';if(o.k=='tree')return o.f>=90&&FRUIT.includes(o.t)?'pick fruit':'shake';if(o.k=='wardrobe')return'wardrobe';if(I.bed)return'lie down';
+function padUse(o){const I=IT[o.k]||{};if(o.k=='bed')return o.c?o.g>=growT(o)?'harvest':'':'plant '+CR[seed];if(o.sh||o.gr)return'pick up';if(o.k=='log fire')return Math.abs(me.x-o.x)>24?'sit':'add 3 wood';if(o.k=='tree')return o.f>=90&&FRUIT.includes(o.t)?'pick fruit':'shake';if(o.k=='wardrobe')return'wardrobe';if(I.bed)return'lie down';
  if(me.sc=='c'&&(I.st||I.seats)){const h=S.hd[me.id],L=o.in||[];if(I.seats)return h&&h.p?'serve':(!h||h.dt)&&o.ds&&o.ds.some(v=>v)?'take plates':'';if(I.st=='fridge')return h&&(h.x||!h.n)?'':'fridge';if(I.st=='rack')return h?h.dt?'put plates back':h.d&&!h.p?'put on a plate':'':'';if(I.st=='bin')return h&&!h.dt?'throw away':'';if(I.st=='counter'||I.st=='pass')return h?L.length<(I.st=='pass'?3:1)&&!h.dt?'put here':'':L.length?'take':'';if(I.st=='board')return h?h.n&&!h.x&&!L.length?'chop':'':o.done?'take':'';return o.done?h?'':'take':o.r?'':h?h.n?'put in':'':L.length?'take back':''}
  if(I.sit)return'sit';if(FARMM.includes(o.k))return'use';if(o.k=='rain bell')return'ring';if(I.ped)return'pedestal';if(I.say)return'touch';if(I.act)return'use';return''}
 function padTargets(alt){const L=[],[dx,dy]=PDIR[me.d]||[0,1],px=me.x+dx*13,py=me.y+dy*9,sc=me.sc;
@@ -70,13 +74,13 @@ function padTargets(alt){const L=[],[dx,dy]=PDIR[me.d]||[0,1],px=me.x+dx*13,py=m
  if(sc=='b'){add(24,106,36,24,94,'map',openMap);for(const[a,b,z]of[[252,82,-1],[272,82,-1],[283,102,3],[357,102,3],[351,18,8],[375,18,8]]){const pr=partner();if(pr&&pr.sit&&Math.abs(pr.x-a)<6&&Math.abs(pr.y-b)<8)continue;add(a,b<24?26:b,b<24?46:28,a,b-8,'sit',()=>sitAt(a,b,z,1))}}
  if(sc=='c'){const[w,h]=ROOM('c');add(CDX(),h-8,20,CDX(),h+26,' ',leaveCafe,4);add(CDX()+30,h-8,20,CDX()+30,h-14,S.cafe.open?'close the cafe':'open the cafe',()=>req({k:'copen'}),6);const g=Object.values(S.cu).find(g=>g.st==6&&!g.n);if(g&&me.x>cK())add(g.x,g.y,66,g.x,g.y+30,'take the order',()=>takeOrder(g),-26)}
  if(sc=='h'){const[w,h]=ROOM('h');add(w/2,h-6,22,w/2,h+26,' ',()=>GO.f(),4)}
- if(sc=='w'){if(!granHome())add(GRAN[0],GRAN[1],42,GRAN[0],GRAN[1]-20,'talk',()=>granTalk());add(MINE[0],MINE[1]+8,44,MINE[0],MINE[1]-40,'look',()=>clickWoods(MINE[0],MINE[1]-40));add(24,GRAN[1],38,24,GRAN[1]-14,'map',openMap)}
+ if(sc=='w'){if(!granHome())add(GRAN[0],GRAN[1],42,GRAN[0],GRAN[1]-20,granCan()?'give':'talk',()=>granTalk());WOODS.forEach((w,i)=>{if(Math.abs(w[1]-me.x)<40&&Math.abs(w[2]-me.y)<30&&!(chopT&&chopT.n==i)&&chopable(i))add(w[1],w[2],w[0]=='fallen log'?40:27,w[1],w[2]-12,'chop',()=>goChop(i),6)});add(MINE[0],MINE[1]+8,44,MINE[0],MINE[1]-40,'look',()=>clickWoods(MINE[0],MINE[1]-40));add(24,GRAN[1],38,24,GRAN[1]-14,'map',openMap)}
  const w=!me.ani&&waterPt();if(w)L.push({x:w[0],y:w[1],cx:w[0],cy:w[1],l:'fish',f:()=>startFish(w[0],w[1]),s:30,w:1});return L}
 const best=L=>L.reduce((a,b)=>!a||b.s<a.s?b:a,null);
 // ---------- every frame ----------
 const curX=()=>me.x+PAD.ox,curY=()=>me.y+PAD.oy;
 function padAim(){if(!PAD.on||!S||!started)return;mIn=true;overUI=false;let x,y;if(tool||PAD.cur){x=curX();y=curY()}else if(PAD.tg){x=PAD.tg.cx;y=PAD.tg.cy}else{x=-999;y=-999}M_.x=(x-camX)*Z;M_.y=(y-camY)*Z}
-function padTick(dt){if(!padRead()||!PAD.on){if(PAD.on&&M_.d)mUp();return}const ch=document.activeElement&&document.activeElement.id=='chat';if(ch){if(pHit('b'))closeChat();return}
+function padTick(dt){if(!started){const e=$('#tpad'),v=padList().length?'':'none';if(e&&e.style.display!=v)e.style.display=v}if(!padRead()||!PAD.on){if(PAD.on&&M_.d)mUp();return}const ch=document.activeElement&&document.activeElement.id=='chat';if(ch){if(pHit('b'))closeChat();return}
  if(padBox()){if(!PAD.lxw)PAD.hold=1;PAD.lxw=1;if(M_.d)mUp();const lx=PAD.lx,ly=PAD.ly;padWin(dt);PAD.lx=PAD.ly=0;return}
  if(!started||!S)return;if(PAD.el)padFocus(null);if(PAD.lxw){PAD.sig='';if(Math.hypot(PAD.lx,PAD.ly)<.1)PAD.lxw=0;PAD.lx=PAD.ly=0}
  // the pointer
@@ -97,7 +101,7 @@ function padTick(dt){if(!padRead()||!PAD.on){if(PAD.on&&M_.d)mUp();return}const 
  if(pHit('rb'))spaceAct();if(pHit('lb')&&tool)padFlip();
  for(const[k,t]of[['lt','bag'],['rt','shop'],['mn','menu'],['vw','book'],['up','map'],['rg','emo']])if(pHit(k)){padOpen(t);return}
  if(pHit('dn')){PAD.sig='';if(me.sc=='c')openDishes();else openOrder();return}
- if(pHit('lf')){PAD.sig='';if(me.sc=='h')openHouse();else if(me.sc=='c')openPaint();else if(me.sc=='m'||me.sc=='w')toast('Nothing can be moved here');else{const O=me.sc=='f'?['bed','pen','move']:['move'],i=tool?O.indexOf(tool.t):-1;setTool(i+1<O.length?{t:O[i+1]}:null)}}
+ if(pHit('lf')){PAD.sig='';if(me.sc=='h')openHouse();else if(me.sc=='c')openPaint();else if(me.sc=='w')req({k:'fire',x:me.x,y:me.y});else if(me.sc=='m')toast('Nothing can be moved here');else{const O=me.sc=='f'?['bed','pen','move']:['move'],i=tool?O.indexOf(tool.t):-1;setTool(i+1<O.length?{t:O[i+1]}:null)}}
  // a little shake in the hands
  if(fs&&fs.ph==1&&PAD.fp!=1)rum(.5,.9,260);PAD.fp=fs?fs.ph:0;if(shake>1.2&&!(PAD.sh>1.2))rum(.8,.5,220);PAD.sh=shake}
 function padFlip(){if(tool.t=='pen'||tool.t=='place'&&IT[tool.n].lay){tool.er=!tool.er;tool.lx=null;hint()}else{gho.f=!gho.f;sfx(3)}}
@@ -108,6 +112,7 @@ function padDraw(){if(!PAD.on||panel||!started||me.zz)return;if(tool||PAD.cur){c
  if(me.by||carried()){sign(me.x,me.y-62,'a',me.by?'jump off':'throw');return}if(fs)return;const t=PAD.tg;if(!t||M_.d&&t.o&&t.o.k=='bed')return;
  let top=t.cy-14;if(t.o&&t.o.k!='bed'){const s=t.o.sh||t.o.gr?icoOf(t.o.k):sprOf(t.o);top=Math.min(top,t.o.y-Math.min(s.height,46)-(IT[t.o.k]&&IT[t.o.k].st=='pass'?0:4))}else if(t.o)top=t.o.y-24;const b=Math.round(Math.sin(now*4));if(!t.l){return}sign(t.w&&me.sit?me.x:t.cx,Math.max(camY+12,(t.w&&me.sit?me.y-52:top-6)+b),'a',t.l)}
 // ---------- help ----------
-const PADHELP=[['ls','walk'],['rs','move the pointer: place things, draw paths, choose where to fish'],['a','use what is in front of you: plant, harvest, sit, fish, cook, serve. hold and walk to do many beds'],['b','back, close, put the tool away, stand up'],['x','move a thing or put it in the bag'],['y','your friend: hug, kiss, kick...'],['rb','put down, get off an animal'],['lb','turn a thing, or erase'],['lt','bag'],['rt','shop and seeds'],['up','map'],['rg','emotes'],['lf','bed, pen, move. in a room: walls and floor'],['dn','town letter. in the cafe: the menu'],['vw','book and awards'],['mn','game menu']];
-function openPad(){openP('<h2>Controller</h2>');const d=document.createElement('div');d.className='padh';d.innerHTML=PADHELP.map(([k,t])=>`<div><em class="pg" style="${PC[PAD.t][k]?'background:'+PC[PAD.t][k]+';color:#fff':''}">${k=='ls'?'left stick':k=='rs'?'right stick':pg(k)}</em><span>${t}</span></div>`).join('');win.append(d);const p=document.createElement('p');p.style.cssText='margin:12px 0;max-width:640px';p.innerHTML=`In windows: arrows or the left stick to choose, <b>${pg('a')}</b> to press, <b>${pg('b')}</b> to close, <b>${pg('lb')}</b> and <b>${pg('rb')}</b> to turn the pages.${PAD.id<0?' Connect a controller and press any button on it.':''}`;win.append(p,btn('Got it',closeP,'go'))}
-const PBAR={Bag:'lt',Shop:'rt','Go to':'up',Emotes:'rg',Book:'vw',Menu:'mn',Dishes:'dn',Paint:'lf',Room:'lf',Bed:'lf'};
+const PADHELP=[['ls','walk'],['rs','move the pointer: place things, draw paths, choose where to fish'],['a','use what is in front of you: plant, harvest, sit, fish, cook, serve. hold and walk to do many beds'],['b','back, close, put the tool away, stand up'],['x','move a thing or put it in the bag'],['y','your friend: hug, kiss, kick...'],['rb','put down, get off an animal'],['lb','turn a thing, or erase'],['lt','bag'],['rt','shop and seeds'],['up','map'],['rg','emotes'],['lf','bed, pen, move. in a room: walls and floor. in the forest: a fire'],['dn','town letter. in the cafe: the menu'],['vw','book and awards'],['mn','game menu']];
+function padState(){const e=$('#pst');if(!e)return;const L=padList(),b=L.length?pNorm(L.find(g=>g.index==PAD.id)||L[0]).b:[],on=Object.keys(PI).filter(k=>b[pIdx(k)]);e.className=L.length?'ok':'';e.innerHTML=L.length?'Found: <b>'+esc(L.map(g=>g.id.replace(/\(.*/,'').trim()||'controller').join(', '))+'</b>'+(on.length?' &nbsp; pressed: '+on.map(k=>`<em class="pg">${pg(k)}</em>`).join(' '):' &nbsp; press something to check it'):'The browser does not see a controller. Connect it, click on this page and press any button on it.'}
+function openPad(){openP('<h2>Controller</h2><p id="pst"></p>');padState();const tm=setInterval(()=>$('#pst')?padState():clearInterval(tm),120);const d=document.createElement('div');d.className='padh';d.innerHTML=PADHELP.map(([k,t])=>`<div><em class="pg" style="${PC[PAD.t][k]?'background:'+PC[PAD.t][k]+';color:#fff':''}">${k=='ls'?'left stick':k=='rs'?'right stick':pg(k)}</em><span>${t}</span></div>`).join('');win.append(d);const p=document.createElement('p');p.style.cssText='margin:12px 0;max-width:640px';p.innerHTML=`In windows: arrows or the left stick to choose, <b>${pg('a')}</b> to press, <b>${pg('b')}</b> to close, <b>${pg('lb')}</b> and <b>${pg('rb')}</b> to turn the pages.`;win.append(p,btn('Got it',closeP,'go'))}
+const PBAR={Bag:'lt',Shop:'rt','Go to':'up',Emotes:'rg',Book:'vw',Menu:'mn',Dishes:'dn',Paint:'lf',Room:'lf',Bed:'lf',Fire:'lf'};

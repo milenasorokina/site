@@ -29,7 +29,7 @@ const CLOTHC=['#ff004d','#ff77a8','#ffa300','#ffec27','#00b543','#125359','#29ad
 const HAIRS=['short','long','bob','curtain','ponytail','buns','braids','curly','messy','bald','mohawk','beard'];
 const TOPS=['tee','hoodie','striped','overalls','sweater','dress','plaid','suit','raincoat','knit star','robber suit'];
 const BOTS=['jeans','shorts','skirt','long skirt'];
-const HATS=['none','straw hat','beanie','cowboy hat','flower crown','cat ears','bunny ears','santa hat','frog hat','witch hat','chicken hat','strawberry hat','crown','headphones','pumpkin head','beret','halo','pirate hat','duck hat','leaf crown','earmuffs','ice crown'];
+const HATS=['none','straw hat','beanie','cowboy hat','flower crown','cat ears','bunny ears','santa hat','frog hat','witch hat','chicken hat','strawberry hat','crown','headphones','pumpkin head','beret','halo','pirate hat','duck hat','leaf crown','earmuffs','ice crown','grandma hat'];
 const GLS=['none','round glasses','sunglasses','heart glasses','monocle','robber mask'];
 const EXT=['none','scarf','cape','angel wings','bee wings','backpack','balloon','tiny crow','butterfly wings','flower lei','bat wings','money bag'];
 const _pc=new Map;
@@ -120,6 +120,7 @@ function drawPerson(L,dir,fr,pose){const sk=SKIN[L.sk],sd=shade(sk,-.16),hc=HAIR
   const H=hy-2;
   if(hat=='straw hat'){r(hx-3,H+2,18,2,'#e8b84a');r(hx+1,H-3,10,5,'#ffd86b');r(hx+1,H,10,2,'#ff004d')}
   if(hat=='beanie'){r(hx,H-1,12,4,tc);r(hx+2,H-3,8,2,tc);r(hx,H+2,12,2,tl);r(hx+4,H-5,4,2,'#fff')}
+  if(hat=='grandma hat'){r(hx-1,H-1,14,5,'#c8304a');r(hx,H-4,12,3,'#c8304a');r(hx+2,H-6,8,2,'#c8304a');r(hx-1,H+2,14,3,'#f4e6d0');for(let i=0;i<7;i++)r(hx-1+i*2,H+2,1,3,'#d8c4a4');for(let i=0;i<4;i++){r(hx+1+i*3,H-2,1,1,'#fff');r(hx+i*3,H-1,3,1,'#fff')}r(hx+4,H-9,4,4,'#fff');r(hx+4,H-9,4,1,'#f4e6d0')}
   if(hat=='cowboy hat'){r(hx-3,H+1,18,2,'#8f4a2b');r(hx-4,H,2,2,'#8f4a2b');r(hx+14,H,2,2,'#8f4a2b');r(hx+1,H-4,10,5,'#ab5e36');r(hx+4,H-5,4,2,'#8f4a2b');r(hx+1,H,10,1,'#ffec27')}
   if(hat=='flower crown')['#ff77a8','#fff','#ffec27','#ff77a8','#29adff','#fff'].forEach((c,i)=>{r(hx-1+i*2.4,H+1+(i%2),3,2,c)});
   if(hat=='cat ears'){for(const q of[hx,hx+8]){r(q,H-2,4,3,hc);r(q+1,H-3,2,1,hc);r(q+1,H-1,2,2,'#ff9dbd')}}
