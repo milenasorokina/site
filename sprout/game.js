@@ -67,7 +67,7 @@ function dP(p,x,y){y+=boatBob(p);const wd=wadeD(p);let lk=p.L||DEFL;const und=p.
  if(Object.values(PL).some(q=>q.by==p.id&&q.sc==p.sc))pose='carry';
  const A=p.ani&&S.a[p.ani];if(A&&A.md=='carry')pose='carry';
  const hd=S.hd&&p.sc=='c'&&!p.sit&&S.hd[p.id];if(hd&&pose=='walk')pose='reach';
- let lift=0;if(A&&A.md=='ride'){pose='ride';const c=aSpr(A);lift=AN[A.k]&&AN[A.k].back||Math.max(2,c.height-9);fr=0;oy+=p.m?-Math.abs(Math.sin(now*10))*2:0}
+ let lift=0;if(A&&A.md=='ride'){pose='ride';const c=aSpr(A);lift=AN[A.k]&&AN[A.k].back||Math.max(2,c.height-9);if(A.k=='dog'&&season()!=3&&inPond(x,y,-4))lift-=6;fr=0;oy+=p.m?-Math.abs(Math.sin(now*10))*2:0}
  const flip=dir==3,img=person(lk,dir==3?2:dir,fr,pose=='walk'&&fr==0&&!p.m?'walk':pose);
  if(!wd){C.fillStyle='rgba(20,20,40,.25)';pxe(x|0,y|0,8,3)}else{const w=9+Math.sin(now*(p.m?9:3));C.fillStyle='rgba(18,83,89,.35)';pxe(x|0,y|0,w,3);C.fillStyle='rgba(225,245,255,.75)';C.fillRect(x-w-2|0,y|0,4,1);C.fillRect(x+w-2|0,y|0,4,1);C.fillRect(x-4|0,(y|0)+3,8,1)}
  if(A&&A.md=='ride')dA(A,x,y,p.d==3?1:p.d==2?0:A.f,p.m);
@@ -87,8 +87,8 @@ function aSpr(a){const s=aSpr0(a);return a.cl&&DYES[a.cl]?dyed(s,a.k,a.cl):s}
 function aSpr0(a){const K=AN[a.k];if(!K)return person(guestL(a),0,0,'walk');const k=a.k=='sheep'&&a.t<K.t?'sheepraw':a.k;return a.w&&ART[k+'2']&&(now*(k=='horse'?8:6)|0)%2?ART[k+'2']:ART[k]}
 const _gl={};function guestL(a){if(_gl[a.lk])return _gl[a.lk];const q=rng(a.lk||a.i),r=n=>q()*n|0;return _gl[a.lk]={sk:r(6),hs:r(12),hc:r(7),ey:r(6),tp:r(8),tc:r(13),bt:r(4),bc:r(13),ht:r(3)?0:1+r(4),gl:r(3)?0:1,ex:r(4)?0:1}}
 function dA(a,x,y,f,w,noSh){if(!noSh&&a.k=='dog'&&isNight()&&a.s!='h'){const h=dogIn(a);if((h||!w)&&(now*1.2|0)%3)LBL.push([h?h.x+14:x+12,(h?h.y-40:y-24)-(now*3%6),'z z',7,'#fff']);if(h)return}if(a.k=='guest'){const m=a.w?(now*7|0)%4:0,i=person(guestL(a),a.w?2:0,m,'walk');C.fillStyle='rgba(20,20,40,.25)';pxe(x|0,y|0,8,3);C.save();C.translate(x|0,y|0);if(a.f&&a.w)C.scale(-1,1);C.drawImage(i,-17,-40);C.restore();if(a.hp!=S.day)bub(x,y-44,()=>C.drawImage(EM.heart,x-6|0,y-50|0));return}
- const s=aSpr(a),h=s.height,wt=a.k=='duck'&&inPond(x,y)&&!noSh,b=w&&(now*8|0)%2?1:0;if(!noSh&&!wt){C.fillStyle='rgba(20,20,40,.25)';pxe(x|0,y|0,s.width*.42,2.5)}
- C.save();C.translate(x|0,(y|0)-b);if(f)C.scale(-1,1);if(wt){C.drawImage(s,0,0,s.width,h-3,-(s.width>>1),-h+3,s.width,h-3);C.fillStyle='#c9f1ff';C.fillRect(-7,0,14,1)}else C.drawImage(s,-(s.width>>1),-h);C.restore();
+ const s=aSpr(a),h=s.height,wt=noSh?0:a.k=='duck'&&inPond(x,y)?3:a.k=='dog'&&season()!=3&&inPond(x,y,-4)?6:0,b=w&&(now*8|0)%2?1:0;if(!noSh&&!wt){C.fillStyle='rgba(20,20,40,.25)';pxe(x|0,y|0,s.width*.42,2.5)}
+ C.save();C.translate(x|0,(y|0)-b);if(f)C.scale(-1,1);if(wt){C.drawImage(s,0,0,s.width,h-wt,-(s.width>>1),-h+wt,s.width,h-wt);C.fillStyle='#c9f1ff';C.fillRect(wt>3?-10:-7,0,wt>3?20:14,1)}else C.drawImage(s,-(s.width>>1),-h);C.restore();
  const K=AN[a.k];if(!noSh&&!S.dis&&a.s!='h'&&crowd(a))crowdFace(a,x,y,h);else if(K&&K.g&&a.t>=K.t&&!noSh&&!S.dis&&bubOn)bub(x,y-h-9,()=>dIco(K.g,x,y-h-9));if(a.k=='guinea pig'&&!noSh||a.s=='h'&&!noSh)petFace(a,x,y,h);if(a.n&&!calm())LBL.push([x,y+8,a.n,6,'#ffec27'])}
 function bub(x,y,f){const y0=y|0;y+=Math.sin(now*4+x)*1.5;x|=0;y|=0;C.drawImage(ART.bubble,x-10,y-10);C.save();C.translate(0,y-y0);f();C.restore()}
 function dIco(n,x,y){const c=icoOf(n);if(!c)return;const k=Math.min(1,12/Math.max(c.width,c.height));C.drawImage(c,Math.round(x-c.width*k/2),Math.round(y-c.height*k/2),c.width*k,c.height*k)}
