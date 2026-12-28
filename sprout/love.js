@@ -14,7 +14,7 @@ function loveGive(at){if(at==15){WDR('tp',TOPS.indexOf('heart sweater'));once('l
 const loveNm=k=>{const p=Object.values(PL).find(p=>ckP(p.id)==k);if(p&&p.L&&p.L.nm){(S.lv=S.lv||{n:0,d:{}}).nm=Object.assign({},S.lv.nm,{[k]:p.L.nm})}return S.lv&&S.lv.nm&&S.lv.nm[k]||(k=='a'?'you':'your friend')};
 function lovePhoto(){const L={};for(const p of Object.values(PL))L[ckP(p.id)]=Object.assign({},p.L||DEFL,{un:0,nm:''});S.lv.ph=[L.a||DEFL,L.b||DEFL]}
 // host: adds points, once a day for each thing
-function loveAdd(k){const K=LOVEK[k];if(!K||!two())return 0;const L=S.lv=S.lv||{n:0,d:{}};if(L.d[k]===S.day)return 0;L.d[k]=S.day;loveNm('a');loveNm('b');const was=L.n;L.n=Math.min(100,L.n+K[1]);dG=true;ev({e:'love',k,q:L.n-was,n:L.n});for(const g of LGIFT)if(was<g[0]&&L.n>=g[0]){loveGive(g[0]);ev({e:'loveg',n:g[0]})}return 1}
+function loveAdd(k){const K=LOVEK[k];if(!K||!two())return 0;const L=S.lv=S.lv||{n:0,d:{}};if(L.d[k]===S.day)return 0;L.d[k]=S.day;loveNm('a');loveNm('b');const was=L.n;L.n=Math.min(100,L.n+K[1]*(wOn('love')?2:1));dG=true;ev({e:'love',k,q:L.n-was,n:L.n});for(const g of LGIFT)if(was<g[0]&&L.n>=g[0]){loveGive(g[0]);ev({e:'loveg',n:g[0]})}return 1}
 // what has to be counted during the day
 function loveCook(){if(Object.values(PL).filter(p=>p.sc=='c').length<2)return;const L=S.lv=S.lv||{n:0,d:{}};if(L.cd!==S.day){L.cd=S.day;L.c=0}if(++L.c>=3)loveAdd('cook');dG=true}
 function loveLap(p){const L=S.lv=S.lv||{n:0,d:{}};L.lp=L.lp||{};L.lp[ckP(p)]=S.day;if(L.lp.a===S.day&&L.lp.b===S.day)loveAdd('race')}
