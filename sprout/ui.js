@@ -141,7 +141,7 @@ function click(right){audioStart();const x=wx(),y=wy();M_.go=false;if(fs){fishCl
  if(me.sc=='c'&&clickCafe(x,y,right))return;if(me.sc=='w'&&!right&&clickWoods(x,y,right))return;
  if(!right&&me.sc=='s'&&clickShop(x,y))return;if(!right&&UG(me.sc)&&clickMine(x,y))return;if(!right&&clickAlien(x,y))return;if(me.sc=='t'&&(me.car||!right&&clickTrack(x,y)))return;if(!right&&me.sc=='f'&&Math.abs(x-WKX)<50&&y<WKY+3&&y>WKY-90&&!hitObj(x,y)){to(WKX-22,WKY+8,16,GO.s);return}
  if(me.sc=='h'&&y>HOUSE[S.house.lv][1]-10&&Math.abs(x-HOUSE[S.house.lv][0]/2)<16){to(HOUSE[S.house.lv][0]/2,HOUSE[S.house.lv][1]-10,12,()=>GO.f());return}
- if(me.sc=='b'){if(x<40&&y>84&&y<120){openMap();return}const seats=[[252,82,-1],[272,82,-1],[283,102,3],[357,102,3],[351,18,8],[375,18,8]];for(const[a,b,z]of seats)if(Math.abs(x-a)<12&&Math.abs(y-b)<12){const f=()=>sitAt(a,b,z,1);if(b<24)f();else to(a,b,60,f);return}if(shoot&&y<-34){beep(40,0,0,.2);beep(45,0,.1,.3);txt('b',x,y,'make a wish...','#ffec27');return}}
+ if(me.sc=='b'){if(x<40&&y>84&&y<120){openMap();return}const seats=[[252,82,-1],[272,82,-1],[283,102,3],[357,102,3],[351,18,1],[375,18,1]];for(const[a,b,z]of seats)if(Math.abs(x-a)<12&&Math.abs(y-b)<12){const f=()=>sitAt(a,b,z,1);if(b<24)f();else to(a,b,60,f);return}if(shoot&&y<-34){beep(40,0,0,.2);beep(45,0,.1,.3);txt('b',x,y,'make a wish...','#ffec27');return}}
  const o=hitObj(x,y);if(o){if(right&&IT[o.k]&&IT[o.k].fix)return;if(right){if(o.k=='bed'&&!o.c)openSeeds(o.i);else openObj(o);return}if(o.k=='bed')M_.go=true;if(useObj(o,right))return}
  if(right){if(me.sc=='c')openShop('cafe');else openSeeds();return}
  if((me.sc=='f'&&inPond(x,y,-4))||(me.sc=='b'&&y<18&&y>-34)){to(x,y,98,()=>startFish(x,y));return}
