@@ -6,7 +6,7 @@ function mk(w,h,fn,o=1){const c=document.createElement('canvas');c.width=w;c.hei
   e(cx,cy,rx,ry,k){x.fillStyle=k;for(let y=Math.floor(cy-ry);y<=cy+ry;y++){const t=1-((y+.5-cy)/ry)**2;if(t<=0)continue;const d=Math.sqrt(t)*rx,a=Math.round(cx-d),b=Math.round(cx+d);if(b>a)x.fillRect(a,y,b-a,1)}},
   l(a,b,p,q,k){x.fillStyle=k;const n=Math.max(Math.abs(p-a),Math.abs(q-b),1);for(let i=0;i<=n;i++)x.fillRect(Math.round(a+(p-a)*i/n),Math.round(b+(q-b)*i/n),1,1)},
   clr(a,b,p,q){x.clearRect(a,b,p,q)}};
- fn(g);if(o)outline(c,typeof o=='string'?o:OUT);const f=document.createElement('canvas');f.width=w;f.height=h;f.getContext('2d').drawImage(c,0,0);return f}
+ fn(g);x.setTransform(1,0,0,1,0,0);if(o)outline(c,typeof o=='string'?o:OUT);const f=document.createElement('canvas');f.width=w;f.height=h;f.getContext('2d').drawImage(c,0,0);return f}
 function outline(c,k){const x=c.getContext('2d',{willReadFrequently:true}),w=c.width,h=c.height,d=x.getImageData(0,0,w,h),a=d.data,L=[];
  const f=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&a[(j*w+i)*4+3]>40;
  for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(!f(i,j)&&(f(i-1,j)||f(i+1,j)||f(i,j-1)||f(i,j+1)))L.push([i,j]);
