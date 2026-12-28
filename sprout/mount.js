@@ -126,8 +126,8 @@ function mountArt(){const A=(n,w,h,f,o)=>ART[n]=mk(w,h,f,o),W='#a9643a',WL='#c98
  A('ski ramp',46,18,g=>{for(let i=0;i<12;i++)g.r(4+i*.4,4+i,38-i*.8,1,i<3?'#ffffff':i<9?'#c8d8ec':'#a0b4d0');g.r(6,14,34,2,'#8098b8');for(let i=0;i<4;i++)g.r(8+i*9,6,5,2,'#4a90e8')})}
 // one piece of cable and the cabins on it
 const cabRope=()=>{C.fillStyle='#4a5266';for(let y=KST[1][1]-46;y<KST[0][1]-44;y++){C.fillRect(85,y,1,1);C.fillRect(94,y,1,1)}};
-// the car as it was on the first day, only in its own shape and paint: no crowns, ducks and spoilers
-const parkCar=(c,a)=>carSpr(Object.assign(NEWCAR('a'),{sh:c.sh,co:c.co,sc:c.sc,st:c.st,ra:c.ra,fx:6}),a,1);
+// the plain car from the very first choice: only the shape and the body colour, nothing else
+const parkCar=(c,a)=>carSpr(Object.assign(NEWCAR('a'),{sh:c.sh,co:c.co,fx:6,ws:1}),a,1);
 function drawMtn(){C.drawImage(groundK(),0,0);drawSteps('k');const E=[],nt=isNight()||S.t>.77;if(nt)for(let i=0;i<40;i++){const q=rng(i+5),x=q()*MTW|0,y=q()*70|0;if(Math.sin(now*1.5+i)>-.6){C.fillStyle='#fff';C.fillRect(x,y,1,1)}}
  for(const[x,y,k]of KTR)E.push([y,()=>{const s=ART[k?'ski rock':'pine3'];C.fillStyle='rgba(40,60,110,.2)';pxe(x,y-1,k?12:14,4);if(!k&&Object.values(PL).some(p=>p.sc=='k'&&Math.abs(p.x-x)<20&&p.y<y&&p.y>y-60))C.globalAlpha=.42;C.drawImage(s,x-(s.width>>1),y-s.height+2)}]);
  E.push([LDG[1],()=>{const s=ART.lodge;C.fillStyle='rgba(40,60,110,.2)';C.fillRect(LDG[0]-62,LDG[1]-3,130,7);C.drawImage(s,LDG[0]-75,LDG[1]-115);if((now*2|0)!=drawMtn.s){drawMtn.s=now*2|0;PT.push({s:'k',x:LDG[0]+36,y:LDG[1]-114,vx:5,vy:-13,g:0,c:'#e8eef6',t:2.4,z:3})}for(const x of[-34,36])glows.push([LDG[0]+x-camX,LDG[1]-32-camY,54]);LBL.push([LDG[0],LDG[1]-46,'LODGE',7,'#fff6e6'])}]);
