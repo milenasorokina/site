@@ -1,6 +1,8 @@
 'use strict';
 // ---------- the town: a map, streets, a park, twelve houses you can walk into ----------
-const TWW=1480,TWH=1000,TPKX=740,TPKY=548,TRV=[928,1000],TLOT=[60,838,420,910],TCAR=[[118,880],[186,880]],TRA=[300,356],TRB=[742,800],TSG=[470,846],TICE=[890,640];
+const TWW=1480,TWH=1000,TPKX=740,TPKY=548,TRV=[928,1000],TLOT=[60,838,420,910],TCAR=[[118,880],[186,880]],TRA=[300,356],TRB=[742,800],TSG=[470,846],TICE=[890,640],TVR=[[396,444],[1034,1082]],TZB=[364,722,543];
+// the two streets on both sides of the park, they join the upper and the lower one
+const inVR=(x,y)=>y>=TRA[1]-1&&y<=TRB[0]&&TVR.some(([a,b])=>x>=a&&x<b);
 // id, name, door, who lives or works there
 const TH_L=[['nb','the bakery',150,262],['ns','the school',430,262],['nm','the town hall',740,262],['nl','the library',1040,262],['nw','the boutique',1310,262],['nt',"old tom's house",128,532],['ne',"granny bea's house",312,532],['nk','the knitting club',128,706],['nu',"felix's studio",312,706],['ng','the game center',1262,532],['nh','the hair salon',1160,706],['nv','the vet',1350,706]];
 const TNH=Object.fromEntries(TH_L.map(([id,nm,x,y])=>[id,{id,nm,x,y}])),inTown=sc=>sc=='n'||!!TNH[sc];
@@ -15,6 +17,7 @@ const TBEDS=[[-256,-68,18,9],[-62,-58,20,9],[62,-58,20,9],[252,-64,20,9],[-40,58
 function townG(){const se=season();if(_tgr[se])return _tgr[se];const c=document.createElement('canvas');c.width=TWW;c.height=TWH;const g=c.getContext('2d'),im=g.createImageData(TWW,TWH),D=im.data,W_=se==3,P={g:['#3f9f5c','#2f8f52','#b0913c','#e4eefa'],d:['#338a4e','#267a45','#96792e','#c8d8ec'],l:['#5cbb6c','#4aa95e','#cfae52','#ffffff']},gC=tHex(P.g[se]),gD=tHex(P.d[se]),gL=tHex(P.l[se]),px=(i,a,m=1)=>{D[i]=a[0]*m;D[i+1]=a[1]*m;D[i+2]=a[2]*m;D[i+3]=255};
  const slab=W_?[226,232,242]:[206,198,186],slabD=W_?[200,210,226]:[182,172,160],slabL=W_?[244,248,252]:[222,216,205],asp=W_?[104,108,124]:[78,78,92],curb=[232,226,214],curbD=[140,132,126],cob=W_?[214,218,230]:[220,190,152],cobD=W_?[186,194,212]:[194,160,124],cobL=W_?[238,242,250]:[236,212,178],wat=[52,130,190],watL=[92,170,220],pl=[196,168,136];
  for(let y=0;y<TWH;y++)for(let x=0;x<TWW;x++){const i=(y*TWW+x)*4,n=tN(x,y),n2=tN(x>>2,y>>1);let k=null;
+  if(inVR(x,y)){const[a,b]=TVR[x<740?0:1],m=(a+b)/2,w=y>=TRA[1]&&y<TRB[0];k=asp;let q=n>.9?1.12:n<.1?.9:1;if(w&&(x<a+3||x>=b-3)){k=x==a+2||x==b-3?curbD:curb;q=1}else if(w&&TZB.some(z=>y>=z&&y<z+16)){if((x-a)%9<5&&n>.08)k=[236,236,240]}else if(w&&Math.abs(x-m)<1.2&&(y-TRA[1])%26<15)k=[240,232,200];else if(W_&&(Math.abs(x-a-10)<3||Math.abs(x-b+10)<3)&&n2>.35)k=[196,204,220];px(i,k,q);continue}
   // streets
   for(const[a,b]of[TRA,TRB]){if(y>=a-38&&y<a||y>=b&&y<b+26){const s=y<a?a-38:b,Y=y-s,X=x+((Y/10|0)%2)*9,e=X%18==0||Y%10==0;k=e?slabD:n>.93?slabD:n<.05||X%18==1&&!e?slabL:slab;if(y>=a-4&&y<a)k=y==a-1?curbD:curb;if(y>=b&&y<b+4)k=y==b+3?curbD:curb;if(W_&&n2>.75&&!(y>=a-4&&y<b+4))k=slabL}
    else if(y>=a&&y<b){k=asp;const m=(a+b)/2;let q=1;if(n>.9)q=1.12;else if(n<.1)q=.9;if(Math.abs(y-m)<1.2&&x%26<15)k=[240,232,200];if(y==a||y==b-1){q=.8}
@@ -24,9 +27,9 @@ function townG(){const se=season();if(_tgr[se])return _tgr[se];const c=document.
   // the park and the paths between the streets
   if(y>TRA[1]+26&&y<TRB[0]-38&&x>448&&x<1032){const p=tPath_(x,y);if(p<0){const X=x+((y/6|0)%2)*5,e=X%10==0||y%6==0;px(i,p>-2.2?(p>-1.1?curbD:curb):e?cobD:n>.85?cobL:n<.12?cobD:cob);continue}}
   // paved ways to the houses on the sides
-  let w=9;for(const h of TH_L){if(h[3]<300)continue;const cx=h[2],by=h[3];if(y>=by-2&&y<(by<600?by+30:by+4)&&Math.abs(x-cx)<(by<600?16:18))w=Math.min(w,0);if(by<600&&y>=by+8&&y<by+30&&(x>40&&x<440||x>1036&&x<1450))w=Math.min(w,0)}
+  let w=9;for(const h of TH_L){if(h[3]<300)continue;const cx=h[2],by=h[3];if(y>=by-2&&y<(by<600?by+30:by+4)&&Math.abs(x-cx)<(by<600?16:18))w=Math.min(w,0);if(by<600&&y>=by+8&&y<by+30&&(x>40&&x<460||x>1018&&x<1450))w=Math.min(w,0)}
   if(y>=TRB[1]+26&&y<900&&(Math.abs(x-740)<14||Math.abs(x-486)<11||Math.abs(x-1180)<11))w=0;
-  if(x>=426&&x<446&&y>=TRA[1]+20&&y<TRB[0]-30||x>=1034&&x<1054&&y>=TRA[1]+20&&y<TRB[0]-30)w=0;
+  if((x>=444&&x<461||x>=1017&&x<1034||x>=388&&x<396||x>=1082&&x<1090)&&y>=TRA[1]+20&&y<TRB[0]-30)w=0;
   if(!w){const X=x+((y/8|0)%2)*7,e=X%14==0||y%8==0;px(i,e?slabD:n>.9?slabL:n<.07?slabD:slab);continue}
   // the car park
   if(x>=TLOT[0]&&x<TLOT[2]&&y>=TRB[1]+26&&y<TLOT[3]){let q=n>.9?1.1:n<.1?.9:1,kk=asp;if(y>TLOT[1]+6&&y<TLOT[3]-8&&(x-TLOT[0]-24)%68<2&&x>TLOT[0]+20&&x<TLOT[2]-24)kk=[240,236,220];if(y>=TLOT[3]-3)kk=curb;if(x<TLOT[0]+3||x>=TLOT[2]-3)kk=curb;px(i,kk,q);continue}
