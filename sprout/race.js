@@ -3,7 +3,7 @@
 const TW=1120,TH=872,TQ=[0],GARG=[106,800],STRT=[440,748],WSGN=[312,800];
 const CSH=['old hatchback','pickup','beetle','roadster','van'],CCO=['#c8503c','#e08a2a','#e8c83a','#6aa84a','#3f9a8a','#4a86d0','#5a5ac0','#9a5ac0','#e07aa8','#f0ece4','#8a93a0','#3a3844'],CST=['none','two stripes','one stripe','flames','stars','checkers','flowers'],CTP=['none','spoiler','rubber duck','golden crown','flag','surfboard','flower pot','taxi light','pumpkin'];
 const CCOST={sh:400,co:50,st:80,sc:30,wh:40,tp:[0,220,180,900,60,150,90,120,140]};
-const CUP_={en:['Engine',[900,2600,7000],'more top speed'],ty:['Tyres',[600,1800,4500],'better grip in the corners']};
+const CUP_={en:['Engine',[900,2600,7000],'more top speed'],ty:['Tires',[600,1800,4500],'better grip in the corners']};
 const CPT={'turbo':['tu','pulls away much faster',{'iron bar':10,'copper bar':8,'gold bar':2}],'racing suspension':['su','holds the road and does not mind the grass',{'iron bar':14,'copper bar':4,'pink quartz':3}],'nitro bottles':['ni','press Space (or A) for a boost, three times a lap',{'iron bar':8,'copper bar':10,glass:6,amethyst:3}],'golden engine':['ge','the fastest thing on four wheels',{'gold bar':12,'iron bar':16,emerald:2}]};
 for(const n in CPT){it(n,{s:0,part:CPT[n][0],d:CPT[n][1]});RECP[n]=[CPT[n][2],1];MATN.push(n)}CRAFT.push(['Car parts',Object.keys(CPT).map(n=>[n,CPT[n][2]])]);
 it('winner certificate',{shop:'home',pl:1,mk:1,wall:1,cert:1,s:0,d:'hang it on the wall, click to read'});it('second place certificate',{shop:'home',pl:1,mk:1,wall:1,cert:2,s:0,d:'hang it on the wall, click to read'});

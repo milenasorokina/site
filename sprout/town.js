@@ -2,7 +2,7 @@
 // ---------- the town: a map, streets, a park, twelve houses you can walk into ----------
 const TWW=1480,TWH=1000,TPKX=740,TPKY=548,TRV=[928,1000],TLOT=[60,838,420,910],TCAR=[[118,880],[186,880]],TRA=[300,356],TRB=[742,800],TSG=[470,846],TICE=[890,640];
 // id, name, door, who lives or works there
-const TH_L=[['nb','the bakery',150,262],['ns','the school',430,262],['nm','the town hall',740,262],['nl','the library',1040,262],['nw','the boutique',1310,262],['nt',"old tom's house",128,532],['ne',"granny bea's house",312,532],['nk','the knitting club',128,706],['nu',"felix's studio",312,706],['ng','the game centre',1262,532],['nh','the hair salon',1160,706],['nv','the vet',1350,706]];
+const TH_L=[['nb','the bakery',150,262],['ns','the school',430,262],['nm','the town hall',740,262],['nl','the library',1040,262],['nw','the boutique',1310,262],['nt',"old tom's house",128,532],['ne',"granny bea's house",312,532],['nk','the knitting club',128,706],['nu',"felix's studio",312,706],['ng','the game center',1262,532],['nh','the hair salon',1160,706],['nv','the vet',1350,706]];
 const TNH=Object.fromEntries(TH_L.map(([id,nm,x,y])=>[id,{id,nm,x,y}])),inTown=sc=>sc=='n'||!!TNH[sc];
 const TLIT={};
 // ---------- the ground, drawn point by point once for each season ----------

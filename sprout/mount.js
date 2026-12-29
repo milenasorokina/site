@@ -1,5 +1,5 @@
 'use strict';
-// ---------- the mountains: winter tyres open the road. A cable car, a ski run, thyme for tea and a lodge with a red telephone ----------
+// ---------- the mountains: winter tires open the road. A cable car, a ski run, thyme for tea and a lodge with a red telephone ----------
 const MTW=640,MTH=720,LDG=[446,232],KST=[[86,640],[86,214]],SKG=[236,240],KBR=[322,226],KPK=[430,668],KFIN=[566,660],LROOM=[250,150],WTY=1200;
 const mtOK=()=>!!(S.wty&&(S.wty.a||S.wty.b)),KCL=[[338,374,470,560],[548,584,180,262]];
 const TASTE=['mushroom soup','truffle toast','pancakes with jam','stuffed tomatoes','pumpkin pie'],tasted=r=>S.tst&&S.tst[r]||0,knows=r=>townRec(r)&&(!TASTE.includes(r)||tasted(r)>=3);
@@ -19,7 +19,7 @@ let ldT=0;function mountSim(d){if(S.ld&&typeof S.ld=='object'){S.lg=S.ld;delete 
  if(L.tb&&P.length){L.tb.e+=d;if(L.tb.e>=9){const r=L.tb.d;L.tb=null;L.ate=S.day;dG=true;if(TASTE.includes(r)){S.tst=S.tst||{};const was=knows(r);S.tst[r]=Math.min(3,(S.tst[r]||0)+1);ev({e:'yum',r,n:S.tst[r],w:!was&&knows(r)?1:0});if(TASTE.every(knows))once('cuis')}else ev({e:'yum',r,n:0})}}
  if(P.length>1){ldT+=d;if(ldT>16&&L.ate===S.day){ldT=0;if(loveAdd('cosy'))bump('couch')}}else ldT=0}
 Object.assign(ACT,{
- wty(p,a,o,A,no){const k=ckP(p),c=getCar(p);if(c.fx<6)return;S.wty=S.wty||{};if(S.wty[k])return;if(S.money<WTY)return no('you need $'+WTY);money(-WTY);S.wty[k]=1;dG=true;snd(10,'t');ev({e:'toast',m:plName(p)+' has winter tyres now. The road to the mountains is open!'})},
+ wty(p,a,o,A,no){const k=ckP(p),c=getCar(p);if(c.fx<6)return;S.wty=S.wty||{};if(S.wty[k])return;if(S.money<WTY)return no('you need $'+WTY);money(-WTY);S.wty[k]=1;dG=true;snd(10,'t');ev({e:'toast',m:plName(p)+' has winter tires now. The road to the mountains is open!'})},
  lord(p,a,o,A,no){const L=S.lg=S.lg||{tv:0};if(!PHONE.includes(a.d))return;if(L.o)return no('the skier is on the way already');if(L.tb)return no('finish what is on the table first');const c=phPr(a.d);if(S.money<c)return no('you need $'+c);money(-c);L.o={d:a.d,t:11};dG=true;ev({e:'lord',d:a.d})},
  ltv(){const L=S.lg=S.lg||{tv:0};L.tv=((L.tv|0)+1)%SHOWS.length;dG=true;snd(3,'l')},
  // a run is over: alone with the goose, or a race of two. The second one to arrive closes the race
@@ -35,7 +35,7 @@ let COUR=-99;const SKR={},SKPAY=[40,25];
 // a yellow sign with any text
 function loveSign_(a,b,c,i){if(achB){setTimeout(()=>loveSign_(a,b,c,i),300);return}achB=1;const d=document.createElement('div');d.className='ach';d.innerHTML=`<span class="ai">${ico(i,2)}</span><span><small>${a}</small><b>${b}</b><i>${c}</i></span>`;document.body.append(d);[28,33,36,40].forEach((q,i)=>beep(q,0,i*.1,.22,6));setTimeout(()=>d.classList.add('out'),5200);setTimeout(()=>{d.remove();achB=0;achPop()},5700)}
 // ---------- walking, clicking ----------
-function noRoad(){openP('<h2>The mountain road</h2>');const c=carOf(carK(me)),d=document.createElement('div');d.className='row';d.style.cssText='align-items:center;gap:18px;flex-wrap:nowrap;max-width:600px';d.innerHTML=`${cImg(ART['no road'],'noroad',3)}<p style="font-size:18px;line-height:1.35">Snow and ice all the way up. Without <b>winter tyres</b> nobody gets there.<br><br>${c&&c.fx>=6?`The mechanic at the race track sells them for <b>$${WTY}</b>. Your car is ready for them.`:'The mechanic at the race track has them, but only for a car that is fully repaired. One car is enough for both of you.'}</p>`;win.append(d);if(trOpen()){const b=btn('To the race track',()=>{closeP();GO.t()},'go');b.style.marginTop='14px';win.append(b)}}
+function noRoad(){openP('<h2>The mountain road</h2>');const c=carOf(carK(me)),d=document.createElement('div');d.className='row';d.style.cssText='align-items:center;gap:18px;flex-wrap:nowrap;max-width:600px';d.innerHTML=`${cImg(ART['no road'],'noroad',3)}<p style="font-size:18px;line-height:1.35">Snow and ice all the way up. Without <b>winter tires</b> nobody gets there.<br><br>${c&&c.fx>=6?`The mechanic at the race track sells them for <b>$${WTY}</b>. Your car is ready for them.`:'The mechanic at the race track has them, but only for a car that is fully repaired. One car is enough for both of you.'}</p>`;win.append(d);if(trOpen()){const b=btn('To the race track',()=>{closeP();GO.t()},'go');b.style.marginTop='14px';win.append(b)}}
 function goMt(){if(!mtOK())return noRoad();if(me.sc=='k')return;go('k',KPK[0],KPK[1]+26);if(!(S.cn&&S.cn.mtn))req({k:'mtn'});setTimeout(()=>{if(me.sc=='k'){for(let i=0;i<5;i++)beep(10+i%2*2,6,i*.12,.1,2)}},200)}
 ACT.mtn=()=>once('mtn');
 function cabGo(i){me.cab={i,t:-9,w:0};me.ps='cab';me.x=KST[i][0];me.y=KST[i][1]+10;me.d=0;me.m=0;q=null;sfx(3)}
