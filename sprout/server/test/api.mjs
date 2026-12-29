@@ -1,0 +1,28 @@
+// talks to "npm run dev"
+const U = process.env.URL_ || 'http://127.0.0.1:8790', O = 'http://127.0.0.1:8124'; let ok = 0, bad = 0;
+const q = async (m, p, b, t, o = O) => { const r = await fetch(U + p, { method: m, headers: { origin: o, 'content-type': 'application/json', ...(t ? { authorization: 'Bearer ' + t } : {}) }, body: m == 'GET' ? undefined : JSON.stringify(b || {}) }); return { s: r.status, c: r.headers.get('access-control-allow-origin'), ...(await r.json()) }; };
+const is = (n, a, b) => { JSON.stringify(a) === JSON.stringify(b) ? ok++ : (bad++, console.log('BAD', n, a, 'instead of', b)); };
+const n = 'T' + Math.random().toString(36).slice(2, 9), A = 'window-aaaa', B = 'window-bbbb', st = d => JSON.stringify({ day: d });
+is('hello', (await q('GET', '/api/hello')).s, 200); is('other site', (await q('GET', '/api/hello', 0, 0, 'https://evil.example')).s, 403);
+is('short pass', (await q('POST', '/api/signup', { name: n, pass: '123' })).s, 400); is('bad name', (await q('POST', '/api/signup', { name: '<b>', pass: 'longenough' })).s, 400);
+const a = await q('POST', '/api/signup', { name: n, pass: 'first password' }); is('signup', [a.s, a.me.name, a.me.farm.role, a.c], [200, n, 'a', O]);
+is('taken', (await q('POST', '/api/signup', { name: n.toUpperCase(), pass: 'first password' })).s, 409);
+is('wrong pass', (await q('POST', '/api/login', { name: n, pass: 'nope nope' })).s, 401); is('no such', (await q('POST', '/api/login', { name: n + 'x', pass: 'nope nope' })).s, 401);
+const a2 = await q('POST', '/api/login', { name: n.toLowerCase(), pass: 'first password' }); is('login', a2.s, 200); is('no token', (await q('GET', '/api/me')).s, 401);
+const b = await q('POST', '/api/signup', { name: n + 'b', pass: 'second password' }); is('b', b.s, 200); const T = a.token, V = b.token;
+is('wrong code', (await q('POST', '/api/join', { code: 'ZZZZZZZZ' }, V)).s, 404); is('asks before moving', (await q('POST', '/api/join', { code: a.me.farm.code }, V)).s, 428);
+const j = await q('POST', '/api/join', { code: a.me.farm.code.toLowerCase(), leave: 1 }, V); is('join', [j.s, j.me.farm.role, j.me.farm.who.length], [200, 'b', 2]);
+const c = await q('POST', '/api/signup', { name: n + 'c', pass: 'third password' }); is('third', (await q('POST', '/api/join', { code: a.me.farm.code, leave: 1 }, c.token)).s, 409);
+let t = await q('POST', '/api/farm/take', { sid: A }, T); is('take', [t.host, t.rev, t.state], [true, 0, null]); t = await q('POST', '/api/farm/take', { sid: B }, V); is('b is a guest', [t.host, t.by === a.me.id], [false, true]);
+is('save', (await q('PUT', '/api/farm', { sid: A, rev: 0, state: st(1) }, T)).rev, 1); is('guest cannot save', (await q('PUT', '/api/farm', { sid: B, rev: 1, state: st(9) }, V)).s, 409);
+is('old number', (await q('PUT', '/api/farm', { sid: A, rev: 0, state: st(5) }, T)).s, 412); is('not a farm', (await q('PUT', '/api/farm', { sid: A, rev: 1, state: 'hello' }, T)).s, 400);
+is('guest reads', (await q('GET', '/api/farm', 0, V)).state, st(1)); is('stranger reads own', (await q('GET', '/api/farm', 0, c.token)).state, null);
+await q('POST', '/api/farm/free', { sid: A }, T); t = await q('POST', '/api/farm/take', { sid: B }, V); is('b runs it alone', [t.host, t.rev, t.state], [true, 1, st(1)]); is('b saves', (await q('PUT', '/api/farm', { sid: B, rev: 1, state: st(2) }, V)).rev, 2);
+is('big', (await q('PUT', '/api/farm', { sid: B, rev: 2, state: JSON.stringify({ x: 'я'.repeat(400000) }) }, V)).rev, 3); is('too big', (await q('PUT', '/api/farm', { sid: B, rev: 3, state: JSON.stringify({ x: 'y'.repeat(1900000) }) }, V)).s, 413);
+is('erase needs pass', (await q('POST', '/api/farm/erase', { sid: A, pass: 'x' }, T)).s, 401); is('erase', (await q('POST', '/api/farm/erase', { sid: A, pass: 'first password' }, T)).rev, 4); is('old window cannot restore', (await q('PUT', '/api/farm', { sid: B, rev: 3, state: st(2) }, V)).s, 412); is('empty', (await q('GET', '/api/farm', 0, V)).state, null);
+const pw = await q('POST', '/api/password', { pass: 'first password', next: 'another password' }, T); is('new password', pw.s, 200); is('old sessions end', (await q('GET', '/api/me', 0, a2.token)).s, 401);
+is('delete needs pass', (await q('POST', '/api/delete', { pass: 'first password' }, pw.token)).s, 401); is('delete', (await q('POST', '/api/delete', { pass: 'another password' }, pw.token)).s, 200); is('gone', (await q('POST', '/api/login', { name: n, pass: 'another password' })).s, 401);
+const m = await q('GET', '/api/me', 0, V); is('farm stays with b', [m.me.farm.role, m.me.farm.who.length], ['b', 1]); const d = await q('POST', '/api/signup', { name: n, pass: 'first password' }); is('name is free again', d.s, 200);
+is('new one takes the free place', (await q('POST', '/api/join', { code: m.me.farm.code, leave: 1 }, d.token)).me.farm.role, 'a'); const o = await q('POST', '/api/moveout', {}, d.token); is('move out', [o.me.farm.role, o.me.farm.who.length], ['a', 1]);
+let last = 0; for (let i = 0; i < 12; i++) last = (await q('POST', '/api/login', { name: n + 'c', pass: 'guess ' + i })).s; is('guessing stops', last, 429);
+await q('POST', '/api/logout', {}, V); is('logout', (await q('GET', '/api/me', 0, V)).s, 401); console.log(ok + ' good, ' + bad + ' bad'); process.exit(bad ? 1 : 0);

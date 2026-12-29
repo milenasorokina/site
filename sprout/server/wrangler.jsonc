@@ -1,0 +1,10 @@
+{
+  "name": "sprout-server",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": { "ORIGINS": "https://milenasorokina.com,https://www.milenasorokina.com,https://sprout.milenasorokina.com" },
+  "durable_objects": { "bindings": [ { "name": "HUB", "class_name": "Hub" }, { "name": "FARM", "class_name": "Farm" } ] },
+  "migrations": [ { "tag": "v1", "new_sqlite_classes": ["Hub", "Farm"] } ]
+}
