@@ -4,7 +4,7 @@ const TW0={jb:{},fi:{},f:{},mt:{},q:{},dn:{},ls:{},ch:{},gv:{},tk:0,pz:{},st:{}}
 // people whose request on the farm was fulfilled long ago already open their doors
 function twUp(){const t=S.tw=S.tw||{};if(!t.jb){t.jb={};for(let i=0;i<Math.min(S.on-1,TXTL.length);i++)t.jb[FOLK[+TXTL[i][0]-1].id]=1;for(const id in t.mt||{}){t.jb[id]=1;(t.fi=t.fi||{})[id]='ab'}dG=true}for(const k in TW0)if(t[k]==null)t[k]=typeof TW0[k]=='object'?{}:TW0[k];wdUp();return t}
 const fP=id=>TWS().f[id]||0,fKnown=id=>!!TWS().mt[id],fMet=id=>(TWS().mt[id]||'').includes(carK(me)),fSix=id=>!!STORY[id].fi,fDone=id=>!fSix(id)||!!TWS().jb[id],fSeen=id=>!fSix(id)||(TWS().fi[id]||'').includes(carK(me)),fName=id=>fMet(id)||fSix(id)&&fSeen(id),FLV=[20,45,70,100];
-const fSpaceOK=()=>typeof spAny=='function'&&spAny(),fCan=q=>{const c=q[2]||{};return(!c.se||c.se.includes(season()))&&(!c.need||c.need=='mtn'&&mtOK()||c.need=='space'&&fSpaceOK())};
+const fSpaceOK=()=>typeof spAny=='function'&&spAny(),fCan=q=>{const c=q[2]||{};return(!c.se||c.se.includes(season()))&&(!c.need||c.need=='crop'&&unC(11)||c.need=='mtn'&&mtOK()||c.need=='space'&&fSpaceOK())};
 // the next request: the same for both of you, not one of the last four
 function fNext(id){const f=FK[id],L=TWS().ls[id]||[],T=f.q.map((q,i)=>i).filter(i=>fCan(f.q[i])&&!L.includes(i));return T.length?T[(S.day*7+f.vo)%T.length]:-1}
 const fQ=id=>{const q=TWS().q[id];return q?FK[id].q[q-1]:null},fNew=id=>fKnown(id)&&fDone(id)&&!fQ(id)&&(TWS().dn[id]||0)<S.day&&fNext(id)>=0;

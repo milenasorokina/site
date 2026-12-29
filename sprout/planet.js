@@ -100,7 +100,7 @@ let _gy=null;function groundY(){if(_gy)return _gy;const Q=rng(55);return _gy=mk(
   {const[x,y,a,b]=YPD;g.e(x,y,a+5,b+4,'#5a7ac8');g.e(x,y,a+2,b+2,'#a8c8ff');g.e(x,y,a,b,'#2ab8b0');g.e(x,y+2,a-5,b-4,'#5fe8d8');g.e(x-10,y-1,18,5,'#b8fff4')}
   for(let i=0;i<360;i++){const x=Q()*YW,y=112+Q()*(YH-114),f=x>480&&x<1050;if(y<YTOP(x)+10||solidY(x,y)||Math.abs(y-yR(x))<9||!f&&i%2||x>180&&x<384&&y<244)continue;const c=f?['#5fe0c8','#7af0ff','#8fa8ff'][Q()*3|0]:['#5fe0c8','#8ff0dc','#ff9ae0'][Q()*3|0];g.r(x,y-3,1,3,c);g.r(x+2,y-4,1,4,c);g.r(x+4,y-2,1,2,c)}
   g.x.drawImage(ART['y house'],YHX-105,YHY-100)},0)}
-function planetArt(){const A=(n,w,h,f,o)=>ART[n]=mk(w,h,f,o);wellArt();teleArt();townHouses();roomArts();roomArts2();gcArts();navArt();giftArt();iceArt();discInit();
+function planetArt(){const A=(n,w,h,f,o)=>ART[n]=mk(w,h,f,o);wellArt();teleArt();townHouses();cropArt2();roomArts();roomArts2();gcArts();navArt();giftArt();iceArt();discInit();
  ART.ufoS=mk(94,54,g=>{const S1='#b8c4dc',S2='#eef4ff',S3='#6a7694';g.r(26,43,3,7,'#4a5468');g.r(64,43,3,7,'#4a5468');g.r(22,49,10,2,'#4a5468');g.r(61,49,10,2,'#4a5468');g.e(47,33,44,13,S3);g.e(47,30,44,12,S1);g.e(45,27.6,38,8,S2);g.e(47,18,22,15,'#5ab8a0');g.e(47,17.6,21,14,'#a8f4de');g.e(41,11,9,5,'#e8fff8');for(let i=0;i<8;i++)g.e(10+i*10.6,33+Math.sin(i/7*3.14)*4,2.3,2.2,['#ffe04a','#ff77a8','#5affc8'][i%3])});
  // neighbours in other colours
  [['1',(r,g,b)=>[g,r*.8|0,b]],['2',(r,g,b)=>[b*.7|0,g*.8|0,Math.min(255,g*1.15|0)]],['3',(r,g,b)=>[Math.min(255,g*1.1|0),g*.86|0,r*.6|0]],['4',(r,g,b)=>[g*.8|0,r*.7|0,Math.min(255,g*1.1|0)]]].forEach(([n,f])=>ART['neigh'+n]=recolor(ART.alien,(r,g,b)=>g>r+14&&g>b-30&&g>80?f(r,g,b):null));
@@ -180,3 +180,9 @@ function drawY(){C.drawImage(groundY(),0,0);const E=[],t=now,on=(x,m=60)=>x>camX
  if(Math.random()<.2)PT.push({s:'y',x:camX+R(VW),y:camY+80+R(VH-90),vx:R(6)-3,vy:-5-R(6),g:0,c:pick(['#8fe8d8','#ffb8f0','#c8a8ff']),t:2.6,z:1});if(now-(drawY.t0||0)<9&&me.sc=='y'&&!FLY&&!me.sit&&!panel)LBL.push([me.x,me.y-54-(me.z||0),PAD.on?'jump!':'Space: jump',7,'#fff'])}
 Object.assign(GO,{y:()=>me.sc=='y'?0:flyAsk(0,0)});
 const moonHud=()=>{return`<p>the shop on the right takes carrots</p><span class="it">${ico('carrot',2)}${S.inv.carrot||0}</span> <span class="it">${ico('golden carrot',2)}${S.inv['golden carrot']||0}</span>`};
+
+// how the two new plants stand in a bed when they are ripe
+function cropArt2(){const lf=(g,x,y,a,b,c)=>{g.e(x,y,a,b,'#1f7a3a');g.e(x,y-.4,a-.6,b-.6,c)},eg=(g,x,y)=>{g.e(x,y+2.6,2.7,3,'#3a1d56');g.e(x,y,1.9,2.2,'#3a1d56');g.e(x-.2,y+2.4,2.1,2.4,'#5a2f86');g.e(x-.2,y+.2,1.3,1.6,'#5a2f86');g.r(x-1,y+1,1,2,'#c49cec');g.r(x-1,y-3,3,2,'#3fae4a');g.r(x,y-4,1,1,'#1f7a3a')};
+ S0[201]=mk(17,22,g=>{g.r(8,5,2,16,'#2a8f44');lf(g,3.6,8,3.4,2.2,'#3fae4a');lf(g,13.4,7,3.4,2.2,'#3fae4a');lf(g,8.5,4,4,2.6,'#5fc060');lf(g,4.6,4.4,3,1.8,'#4fb854');lf(g,12.4,3.8,3,1.8,'#4fb854');eg(g,4,12.5);eg(g,13,11.6);eg(g,8.5,14.4);g.r(11,2,2,2,'#d8a8f4');g.r(12,2,1,1,'#ffe06a')});
+ S0[202]=mk(17,24,g=>{for(const[a,b,x,y,c]of[[7,20,1,12,'#1f7a3a'],[10,20,15,12,'#1f7a3a'],[7,21,0,17,'#2a8f44'],[10,21,16,17,'#2a8f44']]){g.l(a,b,x,y,c);g.l(a,b+1,x,y+1,'#3fae4a')}for(const[x,y,c]of[[3,4,'#1f7a3a'],[13,4,'#1f7a3a'],[5,2,'#3fae4a'],[11,2,'#3fae4a'],[8,0,'#7ed957']]){g.l(8,9,x,y,c);g.l(9,9,x+1,y,c)}g.e(8.5,14.4,4.8,6,'#b86a1c');g.e(8.3,14.2,4,5.2,'#eda52a');g.e(7.4,13,2.6,3.4,'#ffc94a');for(const[x,y]of[[7,10],[10,10],[5,12],[8,12],[11,12],[7,14],[10,14],[5,16],[8,16],[11,16],[7,18],[10,18]]){g.r(x,y,1,1,'#b86a1c');g.r(x-1,y-1,1,1,'#fff0b8')}});
+ S0[203]=ART['i:eggplant'];S0[204]=ART['i:pineapple']}

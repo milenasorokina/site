@@ -1,21 +1,23 @@
 'use strict';
 // ---------- content ----------
-const CR=['','carrot','radish','strawberry','tomato','corn','sunflower','cabbage','blueberry','pumpkin','watermelon'];
+const CR=['','carrot','radish','strawberry','tomato','corn','sunflower','cabbage','blueberry','pumpkin','watermelon','eggplant','pineapple'];
 //            price sell sec mature raw seasons
-const CROP=[0,[2,6,20,5,15,[3,0]],[3,9,25,6,16,[3,0]],[5,15,40,7,17,[0]],[7,21,50,8,18,[1]],[9,27,60,9,19,[1]],[10,32,75,10,20,[1,2]],[12,38,85,11,21,[3,2]],[15,48,100,12,22,[0,1]],[20,70,140,13,23,[2]],[30,110,180,14,24,[1]]];
+const CROP=[0,[2,6,20,5,15,[3,0]],[3,9,25,6,16,[3,0]],[5,15,40,7,17,[0]],[7,21,50,8,18,[1]],[9,27,60,9,19,[1]],[10,32,75,10,20,[1,2]],[12,38,85,11,21,[3,2]],[15,48,100,12,22,[0,1]],[20,70,140,13,23,[2]],[30,110,180,14,24,[1]],[38,140,215,201,203,[1,2]],[45,170,250,202,204,[0,1]]];
+// the seeds: 1-10 come with the letters, the last two together with the watermelon
+const unC=c=>c>10?S.un[10]:S.un[c];
 const PROD=['egg','feather','wool','truffle','milk','honey','jam','cheese','scarf','cake'];
-const RN=[...CR.slice(1),...PROD];RN.unshift('');
+const RN=[...CR.slice(1,11),...PROD,...CR.slice(11)];RN.unshift('');
 const RSP=[0,15,16,17,18,19,20,21,22,23,24,26,27,28,29,30,31,55,56,57,58];
 const REW=['','','','','','','','','','','','chicken','duck','sheep','pig','cow','sprinkler','beehive','bench','lantern','jam pot','cheese press','loom','oven','scarecrow','rain bell','flowers','stone path','dog'];
 const IT={},SEAS=['spring','summer','autumn','winter'];
 const it=(n,o)=>{IT[n]=Object.assign({n},o)};
-for(let i=1;i<11;i++){it(CR[i],{s:CROP[i][1],sp:CROP[i][4],crop:i});it('diamond '+CR[i],{s:CROP[i][1]*25+100,dia:CROP[i][3],pl:1,lit:18,d:'one in three hundred'})}
+for(let i=1;i<CR.length;i++){it(CR[i],{s:CROP[i][1],sp:CROP[i][4],crop:i});it('diamond '+CR[i],{s:CROP[i][1]*25+100,dia:CROP[i][3],pl:1,lit:18,d:'one in three hundred'})}
 [8,14,30,50,45,25,60,150,110,50].forEach((s,i)=>it(PROD[i],{s,sp:RSP[11+i]}));
 [['apple',12],['cherry',16],['peach',20],['dragonfruit',60],['lemon',18],['orange',18],['raspberry',9],['currant',8],['blackberry',12],['shell',6],['blue shell',14],['golden shell',60],['starfish',20],['pearl',120],['starstone',60],['horseshoe',45]].forEach(([n,s])=>it(n,{s}));
 for(const f of FISH)it(f.n,{s:f.v,fish:f});
 // trophies: golden, big and giant vegetables. They can be sold, placed, carried or shown
 const BIGN=['big ','giant '],CQ=['','golden ','diamond '];
-for(let i=1;i<11;i++)for(let q=0;q<3;q++)for(let z=0;z<3;z++){if(z==0&&q!=1)continue;const n=CR[i],v=CROP[i][1];it(CQ[q]+(z?BIGN[z-1]:'')+n,{tr:1,pl:1,z,q,crop:0,cr:i,s:Math.round(q==2?v*(z>1?80:45)+200:q==1?v*[7,18,45][z]:v*[0,5,14][z]),lit:q?z>1?40:20:0,gc:q==2?'150,230,255':'255,220,130',d:z>1?'too big to believe':z?'bigger than it should be':'shines on a pedestal'})}
+for(let i=1;i<CR.length;i++)for(let q=0;q<3;q++)for(let z=0;z<3;z++){if(z==0&&q!=1)continue;const n=CR[i],v=CROP[i][1];it(CQ[q]+(z?BIGN[z-1]:'')+n,{tr:1,pl:1,z,q,crop:0,cr:i,s:Math.round(q==2?v*(z>1?80:45)+200:q==1?v*[7,18,45][z]:v*[0,5,14][z]),lit:q?z>1?40:20:0,gc:q==2?'150,230,255':'255,220,130',d:z>1?'too big to believe':z?'bigger than it should be':'shines on a pedestal'})}
 const bedName=o=>CQ[o.q||0]+(o.z?BIGN[o.z-1]:'')+CR[o.c];
 // animals: price, seconds, product, speed
 const AN={chicken:{p:40,t:30,g:'egg',sp:'chicken',v:20},duck:{p:70,t:45,g:'feather',sp:'duck',v:17},sheep:{p:120,t:60,g:'wool',sp:'sheep',back:12,v:10},pig:{p:180,t:80,g:'truffle',sp:'pig',back:9,v:12},cow:{p:250,t:70,g:'milk',sp:'cow',back:15,v:8},dog:{p:350,sp:'dog',v:34,back:9},horse:{p:450,t:90,g:'horseshoe',v:26,sp:'horse',back:17,d:'the fastest ride. drops lucky horseshoes'},
@@ -82,7 +84,7 @@ function ev(e){EV.push(e)}
 const say=(s,x,y,m,c)=>ev({e:'txt',s,x,y,m,c}),snd=(n,s)=>ev({e:'sfx',n,s}),puff=(s,x,y,c,n)=>ev({e:'puff',s,x,y,c,n:n||10});
 function nextOrder(){const n=S.on;let it_=[],rw=0,mon=0,who,txt;
  if(n<=ORDL.length){const[a,b,c]=ORDL[n-1].split('/'),q=a.split(',').map(Number);for(let i=0;i<q.length;i+=2)it_.push([RN[q[i]],q[i+1]]);rw=+b;{let v=0;for(const[k,q]of it_)v+=IT[k].s*q;mon=Math.max(+c,Math.round(v*1.1/5)*5)}who=+TXTL[n-1][0];txt=TXTL[n-1].slice(1)}
- else{const ok=RN.slice(1).filter(r=>{const c=CR.indexOf(r);return c>0?S.un[c]:(S.book[r]||0)>0});for(let i=0;i<2+n%2&&ok.length;i++){const k=ok.splice(R(ok.length)|0,1)[0];it_.push([k,3+(R(6)|0)])}let v=0;for(const[k,q]of it_)v+=IT[k].s*q;mon=Math.round(v*1.35+20);who=1+(R(6)|0);txt=pick(TXT2L)}
+ else{const ok=RN.slice(1).filter(r=>{const c=CR.indexOf(r);return c>0?unC(c):(S.book[r]||0)>0});for(let i=0;i<2+n%2&&ok.length;i++){const k=ok.splice(R(ok.length)|0,1)[0];it_.push([k,3+(R(6)|0)])}let v=0;for(const[k,q]of it_)v+=IT[k].s*q;mon=Math.round(v*1.35+20);who=1+(R(6)|0);txt=pick(TXT2L)}
  S.ord={it:it_,rw,mon,who,txt};dG=true}
 const canOrder=()=>S.ord.it.every(([k,q])=>(S.inv[k]||0)>=q);
 const near=(o,k,r)=>{for(const i in S.o){const p=S.o[i];if(p.k==k&&p.s==o.s&&dist(p.x,p.y,o.x,o.y)<r)return p}};
@@ -118,7 +120,7 @@ function award(n){const k='award: '+n;if(S.book[k])return;S.book[k]=1;dG=true;ev
 const ACT={
  bed(p,a,o,A,no){const c=bedPrice();if(!bedOK(a.x,a.y))return;if(S.money<c)return no('bed costs $'+c);money(-c);putO('bed','f',a.x,a.y,{c:0,g:0,q:0});snd(2,'f');puff('f',a.x,a.y,'#ab5236')},
  pen(p,a,o,A,no){const C_=[];for(let i=0;i<Math.max(1,Math.round((a.w||1)/PT_));i++)for(let j=0;j<Math.max(1,Math.round((a.h||1)/PT_));j++)C_.push([Math.round(a.x)+i*PT_,Math.round(a.y)+j*PT_]);for(const[x,y]of C_){if(!penOK(x,y))continue;if(S.money<PENP)return no('one square costs $'+PENP);money(-PENP);putO('pen','f',x,y,{w:PT_,h:PT_});snd(2,'f');puff('f',x+PT_/2,y+PT_-4,'#ab5236',6)}},
- plant(p,a,o,A,no){if(!o||o.k!='bed'||o.c)return;const c=CROP[a.c];if(!c||!S.un[a.c])return;if(S.money<c[0])return no('not enough money for '+CR[a.c]);money(-c[0]);o.c=a.c;o.g=0;o.q=0;o.z=0;DO.add(o.i);snd(0,'f');puff('f',o.x,o.y,'#742f29',5)},
+ plant(p,a,o,A,no){if(!o||o.k!='bed'||o.c)return;const c=CROP[a.c];if(!c||!unC(a.c))return;if(S.money<c[0])return no('not enough money for '+CR[a.c]);money(-c[0]);o.c=a.c;o.g=0;o.q=0;o.z=0;DO.add(o.i);snd(0,'f');puff('f',o.x,o.y,'#742f29',5)},
  harv(p,a,o){if(!o||o.k!='bed'||!o.c||o.g<growT(o))return;const n=CR[o.c];if(o.z){const m=bedName(o),big=o.z>1;inv(m,1);inv(n,big?8:3);if(o.q)book(CQ[o.q]+n);if(o.q)book((big?'giant ':'big ')+n);say('f',o.x,o.y-(big?50:28),(o.q==2?'DIAMOND ':o.q?'GOLDEN ':'')+(big?'GIANT ':'big ')+n+'!',o.q==2?'#8ff0ff':o.q?'#ffec27':'#fff');if(big||o.q)ev({e:'toast',m:'A '+m+'! Sell it, place it anywhere or carry it over your head'});snd(10,'f');puff('f',o.x,o.y-10,o.q==2?'#8ff0ff':o.q?'#ffec27':'#8fe05a',big?60:26)}else if(o.q==2){inv('diamond '+n,1);say('f',o.x,o.y-16,'DIAMOND '+n+'!!','#8ff0ff');ev({e:'toast',m:'A diamond '+n+'! Sell it, or show it off on a pedestal'});snd(10,'f');puff('f',o.x,o.y,'#8ff0ff',40)}else if(o.q==1){inv(n,2);inv('golden '+n,1);say('f',o.x,o.y-12,'golden '+n+'!','#ffec27');snd(10,'f');puff('f',o.x,o.y,'#ffec27',24)}else{inv(n,1);say('f',o.x,o.y-10,'+1 '+n,'#fff');snd(9,'f')}
   o.c=0;o.g=0;o.q=0;o.z=0;DO.add(o.i)},
  pull(p,a,o){if(o&&o.k=='bed'&&o.c){o.c=0;o.g=0;DO.add(o.i);snd(2,'f')}},

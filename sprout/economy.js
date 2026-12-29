@@ -2,7 +2,7 @@
 // ---------- one place for all the prices. Simple work pays a little, long and clever work pays well ----------
 {const s=(o)=>{for(const n in o)if(IT[n])IT[n].s=o[n]},p=o=>{for(const n in o)if(IT[n])IT[n].p=o[n]},rd=v=>v<60?Math.max(5,Math.round(v/5)*5):v<1000?Math.round(v/10)*10:Math.round(v/50)*50;
  // beds: the longer it grows, the better it pays for a minute
- const C0={};CR.forEach((n,i)=>i&&(C0[n]=IT[n].s));s({carrot:5,radish:8,strawberry:14,tomato:20,corn:27,sunflower:33,cabbage:42,blueberry:55,pumpkin:82,watermelon:130});
+ const C0={};CR.forEach((n,i)=>i&&(C0[n]=IT[n].s));s({carrot:5,radish:8,strawberry:14,tomato:20,corn:27,sunflower:33,cabbage:42,blueberry:55,pumpkin:82,watermelon:130,eggplant:168,'pineapple':205});
  for(const n in IT){const I=IT[n];if(I.tr||I.dia||n.startsWith('golden ')&&CR.includes(n.slice(7)))I.s=Math.round(I.s*(I.dia&&!I.tr?1.2:.6)/5)*5||5}
  // animals give less by themselves, the workshop makes it worth something
  const A={chicken:[60,45],duck:[110,85],sheep:[260,110],pig:[480,150],cow:[650,110],dog:[900],horse:[1800,150],'guinea pig':[150],goat:[800,100],cat:[300],alpaca:[1400,90],capybara:[2200],peacock:[2400,75],bunny:[260],parrot:[900,95],turtle:[400],fox:[900],hedgehog:[800,190],penguin:[1200],reindeer:[2600],camel:[2800],elephant:[6500]};for(const k in A){AN[k].p=A[k][0];IT[k+'*'].p=A[k][0];if(A[k][1]&&AN[k].t)AN[k].t=A[k][1]}
