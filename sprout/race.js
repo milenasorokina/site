@@ -8,7 +8,7 @@ const CPT={'turbo':['tu','pulls away much faster',{'iron bar':10,'copper bar':8,
 for(const n in CPT){it(n,{s:0,part:CPT[n][0],d:CPT[n][1]});RECP[n]=[CPT[n][2],1];MATN.push(n)}CRAFT.push(['Car parts',Object.keys(CPT).map(n=>[n,CPT[n][2]])]);
 it('winner certificate',{shop:'home',pl:1,mk:1,wall:1,cert:1,s:0,d:'hang it on the wall, click to read'});it('second place certificate',{shop:'home',pl:1,mk:1,wall:1,cert:2,s:0,d:'hang it on the wall, click to read'});
 const NEWCAR=k=>({sh:k=='a'?0:1,co:k=='a'?8:5,st:0,sc:9,wh:10,tp:0,own:{},v:2,hl:0,lc:0,gr:0,bp:0,tl:0,mr:0,wl:0,gl:0,an:0,en:0,gb:0,bk:0,ty:0,fx:0,ra:0,ne:0,sm:0,ho:0,tu:0,su:0,ni:0,ge:0,seen:0});
-const carK=p=>(p==me)==!!host?'a':'b',carOf=k=>S.car&&S.car[k]||NEWCAR(k),trR=()=>S.trk||{};
+const carK=p=>p==me?myR():myR()=='a'?'b':'a',carOf=k=>S.car&&S.car[k]||NEWCAR(k),trR=()=>S.trk||{};
 const cStat=(c,B=CSB[c.sh]||CSB[0])=>({vm:116+B[0]-(6-c.fx)*3+c.en*18+(c.gb|0)*5+c.tu*16+c.ge*26,ac:62+B[1]+c.en*8+(c.gb|0)*12+c.tu*28+c.ge*16,br:160+(c.sh==4?-20:c.sh==2?15:0)+(c.bk|0)*58,tn:2.3+B[3]+c.ty*.16,gr:2.9+B[2]+c.ty*1.1+c.su*1.5+(c.bk|0)*.2,of:.42+B[4]+c.su*.26,ni:c.ni?3:0});
 // ---------- the road ----------
 const TPT=[[170,626],[400,650],[640,640],[800,570],[735,455],[590,455],[500,365],[585,255],[770,275],[905,375],[1020,300],[985,140],[800,86],[570,112],[380,88],[185,128],[105,255],[225,360],[205,470],[95,540]];
@@ -40,7 +40,7 @@ const _cs=new Map,carKey=c=>[c.sh,c.co,c.st,c.sc,c.wh,c.tp,c.fx,c.ty>1?1:0,c.tu,
 function carSpr(c,a,big){const N=big?64:40,k=((Math.round(a/6.2832*N)%N)+N)%N,key=carKey(c)+'|'+k+(big?'b':'');let s=_cs.get(key);if(s)return s;if(_cs.size>600)_cs.clear();const A=k/N*6.2832;if(big){const q=carShot(carModel(c),A,1.15,.5,1.1);s=mk(108,104,g=>g.x.drawImage(q,Math.round(54-q.cx),Math.round(76-q.cy)),0);_cs.set(key,s);return s}const vk='v'+carKey(c);let G=_cs.get(vk);if(!G){G=carVox(c);_cs.set(vk,G)}s=voxPic(G,VL,VW_,VH_,54,58,27,38,A,.74,.92);_cs.set(key,s);return s}
 // ---------- host ----------
 const TGT=30;
-const ckP=p=>p==NET.id?'a':'b',getCar=p=>{const k=ckP(p);S.car=S.car||{};return S.car[k]=S.car[k]||NEWCAR(k)};
+const ckP=p=>p==NET.id?myR():myR()=='a'?'b':'a',getCar=p=>{const k=ckP(p);S.car=S.car||{};return S.car[k]=S.car[k]||NEWCAR(k)};
 const trWinr=()=>{const t=trR();return t.a&&t.b?t.a<=t.b?'a':'b':null},trNm=k=>trR()['n'+k]||'...';
 Object.assign(ACT,{
  cset(p,a,o,A,no){const c=getCar(p),f=a.f;if(!['sh','co','st','sc','wh','tp','ra'].includes(f)&&!CDT[f])return;const v=a.v|0,id=f+v,pr=cPr(f,v);if(!a.free&&c.fx<6)return no('repair the car first');if(f=='ra'){pcOf(p);if(!rareOK(v,ckP(p)))return no('this paint is not opened yet');c.ra=v;dG=true;snd(3,'t');return}if(f=='sh'&&!a.free)return;if(f=='co')c.ra=0;if(a.free&&!c.seen){c[f]=v;dG=true;return}if(!c.own[id]&&c[f]!=v){if(S.money<pr)return no('you need $'+pr);money(-pr);c.own[id]=1}c.own[f+c[f]]=1;c[f]=v;dG=true;snd(3,'t')},
