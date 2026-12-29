@@ -1,6 +1,6 @@
 'use strict';
 // ---------- the town: a map, streets, a park, twelve houses you can walk into ----------
-const TWW=1480,TWH=1000,TPKX=740,TPKY=548,TRV=[928,1000],TLOT=[60,838,420,910],TCAR=[[118,880],[186,880]],TRA=[300,356],TRB=[742,800],TSG=[470,846],TICE=[884,610];
+const TWW=1480,TWH=1000,TPKX=740,TPKY=548,TRV=[928,1000],TLOT=[60,838,420,910],TCAR=[[118,880],[186,880]],TRA=[300,356],TRB=[742,800],TSG=[470,846],TICE=[890,640];
 // id, name, door, who lives or works there
 const TH_L=[['nb','the bakery',150,262],['ns','the school',430,262],['nm','the town hall',740,262],['nl','the library',1040,262],['nw','the boutique',1310,262],['nt',"old tom's house",128,532],['ne',"granny bea's house",312,532],['nk','the knitting club',128,706],['nu',"felix's studio",312,706],['ng','the game centre',1262,532],['nh','the hair salon',1160,706],['nv','the vet',1350,706]];
 const TNH=Object.fromEntries(TH_L.map(([id,nm,x,y])=>[id,{id,nm,x,y}])),inTown=sc=>sc=='n'||!!TNH[sc];
@@ -10,8 +10,8 @@ const _tgr={};const tN=(x,y)=>{let n=Math.imul(x,374761393)+Math.imul(y,66826526
 const tV=(x,y)=>{const a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b,p=u*u*(3-2*u),q=v*v*(3-2*v);return(tN(a,b)*(1-p)+tN(a+1,b)*p)*(1-q)+(tN(a,b+1)*(1-p)+tN(a+1,b+1)*p)*q};
 const tHex=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]};
 // where people walk in the park: an oval, a cross and a square in the middle. Less than 0 is a path
-function tPath_(x,y){const dx=x-TPKX,dy=(y-TPKY)*1.55,r=Math.hypot(dx,dy),q=[];q.push(Math.abs(r-206)-13);q.push(r-74);q.push(Math.max(Math.abs(dx)-15,60-r));q.push(Math.max(Math.abs(dy)-19,60-r));const a=Math.abs(Math.abs(dx)*.62-Math.abs(dy))*.85;q.push(Math.max(a-9,196-r,r-330));return Math.min(...q)}
-const TBEDS=[[-132,-52,26,13],[132,-52,26,13],[-132,62,26,13],[132,62,26,13],[-60,-108,22,9],[60,-108,22,9],[-60,112,22,9],[60,112,22,9],[-252,-20,14,9],[252,-20,14,9],[-252,26,14,9],[252,26,14,9]];
+function tPath_(x,y){const E=(a,b,r)=>Math.hypot(x-a,(y-b)*1.55)-r,V=(a,y0,y1,w)=>Math.max(Math.abs(x-a)-w,(y0-y)*1.2,(y-y1)*1.2);return Math.min(E(TPKX,TPKY,78),Math.abs(x-TPKX)-15,(Math.abs(y-TPKY)-13)*1.3,E(590,506,70),V(590,506,548,12),E(890,490,50),V(890,490,548,12),E(890,650,74),V(890,548,650,12),E(575,644,46)+200)}
+const TBEDS=[[-256,-68,18,9],[-62,-58,20,9],[62,-58,20,9],[252,-64,20,9],[-40,58,18,8],[40,58,18,8],[-40,-134,17,8],[40,-134,17,8],[236,76,17,8],[-200,52,20,9]];
 function townG(){const se=season();if(_tgr[se])return _tgr[se];const c=document.createElement('canvas');c.width=TWW;c.height=TWH;const g=c.getContext('2d'),im=g.createImageData(TWW,TWH),D=im.data,W_=se==3,P={g:['#3f9f5c','#2f8f52','#b0913c','#e4eefa'],d:['#338a4e','#267a45','#96792e','#c8d8ec'],l:['#5cbb6c','#4aa95e','#cfae52','#ffffff']},gC=tHex(P.g[se]),gD=tHex(P.d[se]),gL=tHex(P.l[se]),px=(i,a,m=1)=>{D[i]=a[0]*m;D[i+1]=a[1]*m;D[i+2]=a[2]*m;D[i+3]=255};
  const slab=W_?[226,232,242]:[206,198,186],slabD=W_?[200,210,226]:[182,172,160],slabL=W_?[244,248,252]:[222,216,205],asp=W_?[104,108,124]:[78,78,92],curb=[232,226,214],curbD=[140,132,126],cob=W_?[214,218,230]:[220,190,152],cobD=W_?[186,194,212]:[194,160,124],cobL=W_?[238,242,250]:[236,212,178],wat=[52,130,190],watL=[92,170,220],pl=[196,168,136];
  for(let y=0;y<TWH;y++)for(let x=0;x<TWW;x++){const i=(y*TWW+x)*4,n=tN(x,y),n2=tN(x>>2,y>>1);let k=null;

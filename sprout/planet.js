@@ -100,7 +100,7 @@ let _gy=null;function groundY(){if(_gy)return _gy;const Q=rng(55);return _gy=mk(
   {const[x,y,a,b]=YPD;g.e(x,y,a+5,b+4,'#5a7ac8');g.e(x,y,a+2,b+2,'#a8c8ff');g.e(x,y,a,b,'#2ab8b0');g.e(x,y+2,a-5,b-4,'#5fe8d8');g.e(x-10,y-1,18,5,'#b8fff4')}
   for(let i=0;i<360;i++){const x=Q()*YW,y=112+Q()*(YH-114),f=x>480&&x<1050;if(y<YTOP(x)+10||solidY(x,y)||Math.abs(y-yR(x))<9||!f&&i%2||x>180&&x<384&&y<244)continue;const c=f?['#5fe0c8','#7af0ff','#8fa8ff'][Q()*3|0]:['#5fe0c8','#8ff0dc','#ff9ae0'][Q()*3|0];g.r(x,y-3,1,3,c);g.r(x+2,y-4,1,4,c);g.r(x+4,y-2,1,2,c)}
   g.x.drawImage(ART['y house'],YHX-105,YHY-100)},0)}
-function planetArt(){const A=(n,w,h,f,o)=>ART[n]=mk(w,h,f,o);wellArt();teleArt();townHouses();roomArts();giftArt();iceArt();discInit();
+function planetArt(){const A=(n,w,h,f,o)=>ART[n]=mk(w,h,f,o);wellArt();teleArt();townHouses();roomArts();roomArts2();giftArt();iceArt();discInit();
  ART.ufoS=mk(94,54,g=>{const S1='#b8c4dc',S2='#eef4ff',S3='#6a7694';g.r(26,43,3,7,'#4a5468');g.r(64,43,3,7,'#4a5468');g.r(22,49,10,2,'#4a5468');g.r(61,49,10,2,'#4a5468');g.e(47,33,44,13,S3);g.e(47,30,44,12,S1);g.e(45,27.6,38,8,S2);g.e(47,18,22,15,'#5ab8a0');g.e(47,17.6,21,14,'#a8f4de');g.e(41,11,9,5,'#e8fff8');for(let i=0;i<8;i++)g.e(10+i*10.6,33+Math.sin(i/7*3.14)*4,2.3,2.2,['#ffe04a','#ff77a8','#5affc8'][i%3])});
  // neighbours in other colours
  [['1',(r,g,b)=>[g,r*.8|0,b]],['2',(r,g,b)=>[b*.7|0,g*.8|0,Math.min(255,g*1.15|0)]],['3',(r,g,b)=>[Math.min(255,g*1.1|0),g*.86|0,r*.6|0]],['4',(r,g,b)=>[g*.8|0,r*.7|0,Math.min(255,g*1.1|0)]]].forEach(([n,f])=>ART['neigh'+n]=recolor(ART.alien,(r,g,b)=>g>r+14&&g>b-30&&g>80?f(r,g,b):null));
