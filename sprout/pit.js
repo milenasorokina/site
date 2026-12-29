@@ -21,7 +21,7 @@ const honk=i=>{for(const[p,t,d]of(HORN[i|0]||HORN[0])())beep(p,i==2?3:i==5?0:2,t
 Object.assign(ACT,{
  horn(p){ev({e:'horn',p,h:getCar(p).ho|0})},
  cswap(p,a,o,A,no){const c=getCar(p),v=a.v|0,pr=CCOST.sh;if(!c.seen||!CSH[v]||v==c.sh)return;if(S.money<pr)return no('you need $'+pr);money(-pr);let n=0;for(const q in CPT)if(c[CPT[q][0]]){S.inv[q]=(S.inv[q]||0)+1;n++}const k=ckP(p);S.car[k]=Object.assign(NEWCAR(k),{sh:v,co:R(CCO.length)|0,seen:1});dG=true;snd(10,'t');ev({e:'cfix',m:plName(p)+' took a '+CSH[v]+' home. It is very dirty'+(n?'. The handmade parts are in the bag':'')})}});
-function pitEv(e){if(e.e=='horn'&&me.sc=='t'){honk(e.h);const p=PL[e.p];if(p)txt('t',p.x,p.y-34,['beep!','HOOONK','quack','ta-da-da','mooo','ding dong'][e.h|0],'#ffec27')}}
+function pitEv(e){if(e.e=='horn'&&PL[e.p]&&PL[e.p].sc==me.sc){honk(e.h);const p=PL[e.p];if(p)txt(me.sc,p.x,p.y-34,['beep!','HOOONK','quack','ta-da-da','mooo','ding dong'][e.h|0],'#ffec27')}}
 // ---------- the picture of the car, any angle and any size ----------
 const _vm=new Map;
 function carModel(c){const key=carKey(c);let M=_vm.get(key);if(M)return M;if(_vm.size>24)_vm.clear();const G=fineCar(c,carVox(c,1)),L_=VL*2,W_=VW_*2,H_=VH_*2,ix=new Int32Array(L_*W_*H_),R_=[],G_=[],B_=[],NX=[],NY=[],NZ=[],GL=[],ZF=[];const at=(x,y,z)=>x>=0&&y>=0&&z>=0&&x<L_&&y<W_&&z<H_&&G[z][y*L_+x];

@@ -145,7 +145,7 @@ Object.assign(ACT,{
  notv(p){S.tvp=Object.assign({},S.tvp,{[ckP(p)]:{}});dG=true;say_f('tv')},
  nolove(p,a,o,A,no){if(!loveTop())return no('there are no hearts to lose');Object.assign(S.lv,{n:0,mx:0,d:{},fl:{},lp:{},c:0});dG=true;say_f('love')},
  nohw(p){S.gq=null;S.mq=null;if(S.on>ORDL.length)nextOrder();if(S.sea){S.sea.q=[];S.sea.d=-1}dG=true;say_f('hw')},
- allhw(p){const no=()=>0,give=L=>L.forEach(([k,q])=>inv(k,Math.max(0,q-(S.inv[k]||0))));if(S.gq&&!S.gq.ok){S.gq.on=1;give(S.gq.it);ACT.gpay(p,{},null,null,no)}if(S.mq&&!S.mq.ok&&!S.mq.no){S.mq.on=1;give(S.mq.it);ACT.mpay(p,{},null,null,no)}if(S.sea&&S.sea.q.length){for(const q of S.sea.q){q.st='c';q.p=p}ACT.sup(p)}if(S.ord){give(S.ord.it);ACT.order(p,{},null,null,no)}dG=true;say_f('hwd')},
+ allhw(p){const no=()=>0,give=L=>L.forEach(([k,q])=>inv(k,Math.max(0,q-(S.inv[k]||0))));if(S.gq&&!S.gq.ok){S.gq.on=1;give(S.gq.it);ACT.gpay(p,{},null,null,no)}if(S.mq&&!S.mq.ok&&!S.mq.no){S.mq.on=1;give(S.mq.it);ACT.mpay(p,{},null,null,no)}if(S.sea&&S.sea.q.length){for(const q of S.sea.q){q.st='c';q.p=p}ACT.sup(p)}if(S.ord){give(S.ord.it);ACT.order(p,{ch:1},null,null,no)}dG=true;say_f('hwd')},
  noawd(p){S.rok=RARE.map((_,i)=>i).filter(i=>i&&['a','b'].some(k=>rareOK(i,k)));for(const k in S.book)if(k.startsWith('award: '))delete S.book[k];S.cn={};dG=true;say_f('id')},
  allawd(p){for(const w of AWARDS)S.book['award: '+w[0]]=1;dG=true;snd(10);say_f('all')}});
 // nobody loses a hundred hearts by a wrong click: these ask first

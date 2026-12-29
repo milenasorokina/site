@@ -106,7 +106,7 @@ const wayH=Q=>wayR(Q,me,me.sc);
 function solid(x,y){if(me.sc=='f'){if(x<8||y<16||x>FW-8||y>FH-3)return 1;const A=me.ani&&S.a[me.ani];if(A&&A.k!='duck'&&A.k!='dog'&&inPond(x,y,-2))return 1;if(x>HX-40&&x<HX+40&&y>HY-34&&y<HY+2)return 1;if(x>WKX-46&&x<WKX+46&&y>WKY-44&&y<WKY+2)return 1}else if(me.sc=='w')return solidW(x,y);else if(me.sc=='n')return solidN(x,y);else if(me.sc=='k')return solidK(x,y);else if(me.sc=='d')return solidD(x,y);else if(me.sc=='y')return solidY(x,y);else if(UG(me.sc))return solidU(x,y);else if(me.sc=='t')return solidT(x,y);else if(INR(me.sc)){if(wallH(x,y))return 1;if(furnAt(x,y)&&!furnAt(me.x,me.y))return 1}else if(me.sc=='m'){if(x<8||x>752||y<76||y>352||x>604&&x<732&&y>120&&y<210)return 1;if(solidM(x,y))return 1}else{if(x<8||x>642||y>121||x>552&&y<42)return 1;if(y<24&&!(x>423&&x<467&&y>-15))return 1}return 0}
 function moveMe(dt){
  if(me.ice&&!me.by){me.m=0;return}
- if(me.car&&me.sc=='t'){drive(dt);return}if(me.sc=='j'){skiMove(dt);return}if(me.cab){cabMove(dt);return}if(FLY){me.m=0;return}if(me.sc=='y')yMove(dt);
+ if(me.car&&(me.sc=='t'||me.sc=='n'&&me.car.tw)){drive(dt);return}if(me.sc=='j'){skiMove(dt);return}if(me.cab){cabMove(dt);return}if(FLY){me.m=0;return}if(me.sc=='y')yMove(dt);
  if(me.by){const p=PL[me.by];if(!p||p.sc!=me.sc&&!p.sc){me.by=null}else{if(p.sc!=me.sc){me.sc=p.sc;camSnap=1}me.x=p.x;me.y=p.y;me.d=p.d;me.m=0;return}}
  // whoever sits stays on the seat. A kick, a fright or a meteor throws him off
  if(me.sit){if((me.vz||0)>=140||Math.abs(me.vx||0)>20)stand();else{me.vz=me.vx=me.vy=0;me.m=0;return}}
@@ -135,7 +135,7 @@ function hitAni(x,y){if(me.sc!='h'&&(me.sc!='f'||S.dis))return null;let b=null;f
 // ---------- clicking ----------
 const walk=(x,y)=>{M_.go=true;q={x,y,r:2.5,t:12,w:1,f:()=>{}}};
 function click(right){audioStart();const x=wx(),y=wy();M_.go=false;if(fs){fishClick();return}
- if(me.by){const A=PL[me.by];me.by=null;me.vz=120;me.z=20;me.vx=R(80)-40;me.ps='walk';if(A)A.an=null;return}
+ if(me.car&&me.car.tw)return;if(me.by&&me.pas){rideOut();return}if(me.by){const A=PL[me.by];me.by=null;me.vz=120;me.z=20;me.vx=R(80)-40;me.ps='walk';if(A)A.an=null;return}
  const car=carried();if(car&&!right){req({k:'soc',s:'toss',b:car.id});car.by=null;return}
  // fishing works from a bench, a boat or a blanket too
  if(me.sit&&!right&&me.ps!='lie'&&!tool&&(me.sc=='f'&&inPond(x,y,-4)||me.sc=='b'&&y<18&&y>-34)&&dist(x,y,me.x,me.y-10)>16&&dist(x,y,me.x,me.y)<150){startFish(x,y);return}
@@ -145,10 +145,10 @@ function click(right){audioStart();const x=wx(),y=wy();M_.go=false;if(fs){fishCl
  if(Math.abs(x-me.x)<9&&y<me.y+2&&y>me.y-36&&right){openEmo();return}
  const a=hitAni(x,y);if(a){const K=AN[a.k];if(a.k=='guest'){if(a.hp!=S.day)to(a.x,a.y,24,()=>req({k:'pet',i:a.i}));return}if(!right&&K.g&&a.t>=K.t){to(a.x,a.y,26,()=>req({k:'col',i:a.i}));return}openAni(a);return}
  if(me.sc=='f'){if(S.crow&&!S.crow.l&&dist(x,y,S.crow.x,S.crow.y-5)<16){req({k:'crow'});return}if(S.hog&&!S.hog.p&&dist(x,y,S.hog.x,S.hog.y-6)<16){to(S.hog.x,S.hog.y,30,()=>req({k:'hog'}));return}
-  if(Math.abs(x-HX)<38&&y>HY-76&&y<HY+2){to(HX,HY+6,16,GO.h);return}if(Math.abs(x-HX+64)<14&&y>HY-26&&y<HY+36){openOrder();return}if(Math.abs(x-HX-53)<10&&y>HY-2&&y<HY+26){openMail();return}if(x>FW-48&&y>300&&y<342){openMap();return}}
+  if(Math.abs(x-HX)<38&&y>HY-76&&y<HY+2){to(HX,HY+6,16,GO.h);return}if(!isNight()&&Math.abs(x-HX+64)<14&&y>HY-26&&y<HY+36){openOrder();return}if(Math.abs(x-HX-53)<10&&y>HY-2&&y<HY+26){openMail();return}if(x>FW-48&&y>300&&y<342){openMap();return}}
  if(me.sc=='m'){const i=stallAt(x,y);if(i>=0){const[a,b]=stFront(STALL[i]);to(a,b,22,()=>openStall(i));return}if(x<42&&y>200&&y<240){openMap();return}if(Math.abs(x-290)<34&&y>148&&y<216){req({k:'wish',s:'m',x:290,y:196});return}}
  if(me.sc=='m'&&x>610&&x<728&&y>96&&y<210){to(668,216,20,GO.c);return}
- if(me.sc=='n'&&!right&&clickTown(x,y))return;if(TRM[me.sc]&&!right&&clickRoom(x,y))return;if(me.sc=='f'&&!right&&clickVis(x,y))return;if(me.sc=='c'&&clickCafe(x,y,right))return;if(me.sc=='w'&&!right&&clickWoods(x,y,right))return;if(me.sc=='j'){skiGo();return}if(me.cab){if(me.cab.t<0)me.cab.w=99;return}if(me.sc=='k'&&clickMt(x,y))return;if(me.sc=='l'&&clickLodge(x,y))return;if(me.sc=='d'&&clickSea(x,y,right))return;if(me.sc=='y'&&!right&&clickY(x,y))return;
+ if(!right&&clickRoam(x,y))return;if(me.sc=='n'&&!right&&clickTown(x,y))return;if(TRM[me.sc]&&!right&&clickRoom(x,y))return;if(me.sc=='f'&&!right&&clickVis(x,y))return;if(me.sc=='c'&&clickCafe(x,y,right))return;if(me.sc=='w'&&!right&&clickWoods(x,y,right))return;if(me.sc=='j'){skiGo();return}if(me.cab){if(me.cab.t<0)me.cab.w=99;return}if(me.sc=='k'&&clickMt(x,y))return;if(me.sc=='l'&&clickLodge(x,y))return;if(me.sc=='d'&&clickSea(x,y,right))return;if(me.sc=='y'&&!right&&clickY(x,y))return;
  if(!right&&me.sc=='s'&&clickShop(x,y))return;if(!right&&UG(me.sc)&&clickMine(x,y))return;if(!right&&clickAlien(x,y))return;if(me.sc=='t'&&(me.car||!right&&clickTrack(x,y)))return;if(!right&&me.sc=='f'&&Math.abs(x-WKX)<50&&y<WKY+3&&y>WKY-90&&!hitObj(x,y)){to(WKX-22,WKY+8,16,GO.s);return}
  if(me.sc=='h'&&y>HOUSE[S.house.lv][1]-10&&Math.abs(x-HOUSE[S.house.lv][0]/2)<16){to(HOUSE[S.house.lv][0]/2,HOUSE[S.house.lv][1]-10,12,()=>GO.f());return}
  if(me.sc=='b'){if(x>424&&x<490&&y<-6&&y>-52){to(445,-6,14,dive);return}if(Math.abs(x-SBRD[0])<26&&y>SBRD[1]-46&&y<SBRD[1]+4){to(SBRD[0],SBRD[1]+12,20,openSea);return}if(x<40&&y>84&&y<120){openMap();return}const seats=[[252,82,-1],[272,82,-1],[283,102,3],[357,102,3],[351,18,1],[375,18,1]];for(const[a,b,z]of seats)if(Math.abs(x-a)<12&&Math.abs(y-b)<12){const f=()=>sitAt(a,b,z,1);if(b<24)f();else to(a,b,60,f);return}if(shoot&&y<-34){beep(40,0,0,.2);beep(45,0,.1,.3);txt('b',x,y,'make a wish...','#ffec27');return}}
