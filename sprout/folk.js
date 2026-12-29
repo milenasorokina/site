@@ -55,7 +55,7 @@ const FOLK=[
 ];
 const FK=Object.fromEntries(FOLK.map(f=>[f.id,f])),fNm=f=>f.nm;
 // ---------- where they are now. Everybody walks by the clock of the farm, so both of you see the same ----------
-const TSP={cart:[890,658,1],statue:[866,502,2],plaza:[822,600,3],pier:[640,918,0],bench1:[849,579,0,"sit"],bench1b:[849,533,0,"sit"],bench2:[631,579,0,"sit"],lawn:[1390,560,0],stage:[590,510,0],news:[640,298,3],listen1:[566,530,1],listen2:[612,532,1],plaza2:[676,612,2],ng:[1262,546,1]};
+const TSP={cart:[890,658,1],statue:[866,502,2],plaza:[822,600,3],pier:[640,918,0],bench1:[853,579,0,"sit"],bench1b:[835,579,0,"sit"],bench2:[627,579,0,"sit"],lawn:[1390,560,0],stage:[590,510,0],news:[640,298,3],listen1:[566,530,1],listen2:[612,532,1],plaza2:[676,612,2],ng:[1262,546,1]};
 const GCS={mia:0,tom:1,noor:2};
 function fkAt(f){const vi=S&&visAt(f);if(vi)return vi;const h=TNH[f.h],t=fTm(f.id),hq=S&&S.tw&&S.tw.hd&&S.tw.hd[f.id];for(const[a,b,sp]of f.day){if(t<a-.0001)continue;const s=TSP[sp],w=tWay(h.x,h.y+8,s[0],s[1]),d=w.len/34/DAY;if(t<a+d){const[x,y,dr]=tOn(w,(t-a)*DAY*34);return{sc:"n",x,y,d:dr,m:!S.ts&&!hq}}if(t<b){if(sp=="ng"){const g=gcSlot(GCS[f.id]||0);return{sc:"ng",x:g[0],y:g[1],d:g[2],p:"reach",m:0,pl:1}}return{sc:"n",x:s[0],y:s[1],d:s[2],m:0,p:s[3]||"walk",at:sp}}if(t<b+d){const[x,y,dr]=tOn(w,w.len-(t-b)*DAY*34);return{sc:"n",x,y,d:dr<2?1-dr:5-dr,m:!S.ts&&!hq}}}
  if(f.id=='mia'){const q=miaGo();if(q)return q}const s=f.seat;return{sc:f.h,x:s[0],y:s[1],d:s[2],p:s[3]||"walk",m:0,hm:1}}
