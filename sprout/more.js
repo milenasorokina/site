@@ -22,7 +22,7 @@ Object.assign(ACT,{ufoin(p,a,o,A,no){if(S.dis)return no('something is happening 
   // the seeds from this visit, then what was planted, then the one who grew out of them
   const q=Math.min(n,S.inv['alien plant']||0);if(q){inv('alien plant',-q);n-=q}for(const i in S.o)if(n&&S.o[i].k=='alien plant'){puff(S.o[i].s,S.o[i].x,S.o[i].y-10,'#5affc8',24);delO(i);n--}if(n&&S.al){for(const k of['a','b']){const B=alV(k);if(B)puff('f',B.x,B.y-20,'#5affc8',50)}S.al=null}S.ufc=0;dG=true;ev({e:'sys',m:pick(SAYD)})}});
 function moreEv(e){if(e.e=='sys'){chatLog('',e.m,null,'alien');beep(30,2,0,.3,4);beep(37,2,.2,.4,4)}}
-const CMDS={'/bagwithillegalmoney':'rob a bank','/returnmoney':'give $10,000 back','/ufoinvasion':'call the saucer','/mysteriousdisappearance':'nothing happened here'};
+const CMDS={'/bagwithillegalmoney':'$10,000 out of nowhere, for both of you','/returnmoney':'gives those $10,000 back','/ufoinvasion':'the flying saucer comes right now','/mysteriousdisappearance':'as if the saucer you called never came: it leaves, and its plants and its alien go too'};
 const CMDR={'/bagwithillegalmoney':'rob','/returnmoney':'unrob','/ufoinvasion':'ufoin','/mysteriousdisappearance':'ufoout'},runCmd=c=>()=>CASK[c]?setTimeout(()=>askCmd(c),0):req({k:CMDR[c]});
 // a list of commands over the chat line
 let cmI=0;const cmL=()=>{const v=$('#chat').value.trim().toLowerCase();return v[0]=='/'?Object.keys(CMDS).filter(c=>c.startsWith(cmL.b!=null?cmL.b:v)):[]};

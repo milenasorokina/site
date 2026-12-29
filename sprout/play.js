@@ -25,3 +25,4 @@ function playArt(){ART['swing base']=mk(34,42,g=>{const W='#a9643a',WL='#c98a54'
 AWARDS.push(['Never too old','go down the slide in the town 10 times','slide',10,'t slide']);ACT.slided=()=>bump('slide');
 // big things with room for one person only
 const ONE1=/throne$|^knitted armchair$|^gaming chair$|^pumpkin carriage$|^(copper )?bathtub$|^kiddie pool$/;
+AWARDS.push(['Singing in the rain','finish a lap on a wet track','wetlap',1,'ic_wheel'],['Ice dance','finish a lap on an icy track','icelap',1,'ski rock']);
