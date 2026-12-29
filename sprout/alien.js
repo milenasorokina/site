@@ -27,7 +27,7 @@ const ALGOOD=['My antennas are tingling!','I will write this down.','You are my 
 const ALIDLE=['beep','la la la, dirt','so many carrots','hm. gravity again','I love this shovel','what a nice potato. oh, a stone','working is like dancing but worse'],ALSLACK=['I am a rock. Do not look at me','five more earth minutes','photosynthesis break','I am not lazy, I am charging','the sun is doing its job, so am I'];
 const ALNEED={jam:[['strawberry',2]],cheese:[['milk',2]],scarf:[['wool',2]],cake:[['egg',2]],pizza:[['tomato',1],['cheese',1]]},alHas=(c,kp)=>!ALNEED[c]||ALNEED[c].every(([n,q])=>(S.inv[n]||0)-(kp?alKeep(n):0)>=q);
 // what the town, grandma and Gus are waiting for stays in the bag
-const alKeep=n=>{let k=0;for(const L of[S.ord&&S.ord.it,...[S.gq,S.mq].map(g=>g&&g.on&&!g.ok&&g.it)])for(const[m,q]of L||[])if(m==n)k+=q;return k};
+const alKeep=n=>{let k=0;for(const L of[S.ord&&S.ord.it,...[S.gq,S.mq].map(g=>g&&g.on&&!g.ok&&g.it),...Object.entries(S.tw&&S.tw.q||{}).map(([id,q])=>FK[id]&&FK[id].q[q-1]&&FK[id].q[q-1][1])])for(const[m,q]of L||[])if(m==n)k+=q;return k};
 const ALMAKE={jam:'jam pot',cheese:'cheese press',scarf:'loom',cake:'oven',pizza:'pizza oven',honey:'beehive'};
 // each of you has an alien of your own, the other one is never seen: S.al.P.a and S.al.P.b hold the friendship, the answered
 // questions and B, the alien himself: where he is, his name, his job

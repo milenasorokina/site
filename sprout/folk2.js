@@ -39,7 +39,7 @@ Object.assign(ACT,{
  fno(p,a){const t=twUp(),q=t.q[a.id];if(!q)return;t.ls[a.id]=[...(t.ls[a.id]||[]),q-1].slice(-4);t.dn[a.id]=S.day;delete t.q[a.id];dG=true},
  fgive(p,a,o,A,no){const t=twUp(),q=t.q[a.id];if(!q)return;const Q=FK[a.id].q[q-1];if(!fHas(Q))return no('something is still missing');const pay=fPay(Q);for(const[k,n]of Q[1])inv(k,-n);money(pay);t.ls[a.id]=[...(t.ls[a.id]||[]),q-1].slice(-4);t.dn[a.id]=S.day;delete t.q[a.id];dG=true;bump('frq');snd(1);const pl=PL[p],P=pl&&pl.sc;if(P){hearts_(P,pl.x,pl.y-30);say(P,pl.x,pl.y-44,'+$'+pay,'#ffec27')}ev({e:'fdone',id:a.id,by:p,pay});fAdd(a.id,10)}});
 const hearts_=(s,x,y)=>ev({e:'fhe',s,x,y});
-function folkEv(e){if(e.e=='bsv'){bakeEv(e);return 1}if(e.e=='fhe'){hearts(e.s,e.x,e.y,8);return 1}
+function folkEv(e){if(e.e=='taxi'){taxiEv(e);return 1}if(e.e=='bsv'){bakeEv(e);return 1}if(e.e=='fhe'){hearts(e.s,e.x,e.y,8);return 1}
  if(e.e=='fup'){fUp={id:e.id,t:now};if(pkind=='dlg'&&dlg&&dlg.id==e.id||pkind=='friends')setTimeout(fBars,80);return 1}
  if(e.e=='fdone'){if(e.by!=NET.id)toast(`${FK[e.id].nm} got everything. +$${e.pay}`);return 1}
  if(e.e=='fgift'){const g=FGIFT[e.id][e.i],n=FK[e.id].nm;setTimeout(()=>loveSign_(n+(e.i==3?' is your best friend':e.i==1?' will visit your farm':' has a present'),g[0]=='p'?g[3][0].toUpperCase()+g[3].slice(1):(g[0]=='w'?g[2]:g[1]).replace(/^./,c=>c.toUpperCase()),g[0]=='r'?'a new recipe for the cafe':g[0]=='w'?'it is in the wardrobe, for both of you':g[0]=='i'?'it is in the bag. '+g[2]:'from now on, for ever',fArt(g)),700);return 1}}
@@ -99,7 +99,13 @@ function fBtns(id){const f=FK[id],q=fQ(id),B=[],v=fkAt(f);if(q&&fHas(q))B.push([
  if(q&&!fHas(q))B.push(['What did you need?',()=>dSay(q[0],'',[['We will bring it',()=>fMenu(id)],['We cannot get it',()=>{req({k:'fno',id});dSay(pkL(["That's all right, really. I'll manage somehow. Come by tomorrow!","No problem, it wasn't urgent. Thanks for telling me."],'no'),'',[['Thanks',dBye]])}]],q[1])]);
  else if(!q&&fNew(id))B.push(['Do you need help?',()=>fAsk(id),'go']);
  else if(!q)B.push(['Do you need help?',()=>dSay(pkL(["Not today, thank you. Ask me again tomorrow!","You've helped me enough for one day. Maybe tomorrow?"],'nt'),'laugh',fBtns(id))]);
- if(v.sc=='ng')B.push(["Let's play!",()=>playW(id)]);if(id=='zoe'&&v.sc=='ng')B.push(['Prizes',()=>{dBye();openPrz()}]);if(id=='mia'&&v.hm)B.push(['What is fresh?',()=>{dBye();openBake()}]);B.push(['Bye',dBye]);return B}
+ if(v.sc=='ng')B.push(["Let's play!",()=>playW(id)]);if(id=='zoe'&&v.sc=='ng')B.push(['Prizes',()=>{dBye();openPrz()}]);if(id=='rosa'&&v.hm)B.push(['We knitted something',()=>rosaBuy(),(S.inv.scarf||0)>alKeep('scarf')?'go':'']);if(id=='mia'&&v.hm)B.push(['What is fresh?',()=>{dBye();openBake()}]);B.push(['Bye',dBye]);return B}
+// Rosa pays more for knitted things than anybody else
+const KNIT=['scarf'],shopP=()=>Math.round(IT.scarf.s*(1+Math.min(cozy(),20)/40)),rosaP=()=>Math.round(shopP()*1.35);
+ACT.rosak=(p,a,o,A,no)=>{const n=Math.min(a.n|0,Math.max(0,(S.inv.scarf||0)-(a.n>1?alKeep('scarf'):0)));if(n<1||!fKnown('rosa'))return no('there is nothing to sell');const v=n*rosaP();inv('scarf',-n);money(v);for(let i=0;i<n;i++)bump('rosak');snd(1);const pl=PL[p];if(pl)say(pl.sc,pl.x,pl.y-44,'+$'+v,'#ffec27')};
+function rosaBuy(){const h=S.inv.scarf||0,k=Math.max(0,h-alKeep('scarf')),pr=rosaP(),ty=n=>{req({k:'rosak',n});dSay(pkL(["Good, even stitches. I'll put your name on the label.","This is nice work. Somebody will be very warm this winter.","Lovely. Bring me more, I'll always take them."],'rk'),'laugh',[['Thank you!',()=>fMenu('rosa')]])};
+ if(!h)return dSay("Did you? Show me! Oh, you've got nothing with you. If you ever make scarves, bring them to me and not to the shop. I pay $"+pr+" for each one, because I know how much work it is.",'',fBtns('rosa'));
+ dSay("Let me feel it. That's proper wool. The shop gives you $"+shopP()+", and I'll give you $"+pr+' for each one.','wow',[['Sell one, $'+pr,()=>ty(1),'go'],...(k>1?[[`Sell ${k}, $${k*pr}`,()=>ty(k),'go']]:[]),['Not now',()=>fMenu('rosa')]],[['scarf',1]])}
 const playW=id=>{const f=FK[id];dSay(pkL(["Sure! What do you want to play?","Okay, you choose the game."],'pg'),'laugh',[...['hockey','bowl','pool'].map(g=>[GNM[g]+' $'+GCO[g],()=>{dBye();gcStart(g,{t:'f',id,nm:f.nm,L:f.L,sk:FSK[id]||.5})}]),['Not now',dBye]])};
 function fLine(id){const f=FK[id],w=f.wx,T=[];if(S.wx&&S.wx.k=='rain')T.push(w.r);if(season()==3)T.push(w.w);if(isNight())T.push(w.n);if(T.length&&R(1)<.3)return pick(T);const L=[...f.sm,...(fP(id)>=45?f.hot:[])];return pkL(L,'s'+id)}
 // ---------- the phone ----------

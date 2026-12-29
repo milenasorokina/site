@@ -21,7 +21,7 @@ function loveLose(k,p,b){const L=S.lv;if(!LOVEB[k]||!L||!L.n)return;L.mx=loveTop
 // what has to be counted during the day
 function loveCook(){if(Object.values(PL).filter(p=>p.sc=='c').length<2)return;const L=S.lv=S.lv||{n:0,d:{}};if(L.cd!==S.day){L.cd=S.day;L.c=0}if(++L.c>=3)loveAdd('cook');dG=true}
 function loveLap(p){const L=S.lv=S.lv||{n:0,d:{}};L.lp=L.lp||{};L.lp[ckP(p)]=S.day;if(L.lp.a===S.day&&L.lp.b===S.day)loveAdd('race')}
-let swT=0;function loveSlow(d){if(!two())return;const P=Object.values(PL);const[a,b]=P,sit=p=>p&&(p.sit||p.st)&&p.ps!='lie';if(sit(a)&&sit(b)&&a.sc==b.sc&&dist(a.x,a.y,b.x,b.y)<30&&Object.values(S.o).some(o=>o.s==a.sc&&(o.k=='porch swing'||o.k=='gazebo')&&dist(o.x,o.y,a.x,a.y)<34)){swT+=d;if(swT>12){swT=0;loveAdd('swing')}}else swT=0}
+let swT=0;function loveSlow(d){if(!two())return;const P=Object.values(PL);const[a,b]=P,sit=p=>p&&(p.sit||p.st)&&p.ps!='lie';if(sit(a)&&sit(b)&&a.sc==b.sc&&dist(a.x,a.y,b.x,b.y)<30&&(a.sc=='n'&&TPROP.some(p=>/swing|gazebo/.test(p.k)&&dist(p.x,p.y,a.x,a.y)<46)||Object.values(S.o).some(o=>o.s==a.sc&&(o.k=='porch swing'||o.k=='gazebo')&&dist(o.x,o.y,a.x,a.y)<34))){swT+=d;if(swT>12){swT=0;loveAdd('swing')}}else swT=0}
 // ---------- roses: a rose bush gives them the way the berry bushes do ----------
 const roseUp=(o,d,se)=>{if(se==3||o.f==null||o.f>=90)return;o.f+=d;if(o.f>=90)DO.add(o.i)},roseOn=o=>o.k=='rose bush'&&o.i>0&&(o.f==null||o.f>=90);
 Object.assign(ACT,{rose(p,a,o){if(!o||!roseOn(o))return;o.f=0;inv('rose',4);say(o.s,o.x,o.y-26,'+4 roses','#ff8fb0');snd(9,o.s);DO.add(o.i)},
